@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/recipe.dart';
 import 'api_client.dart';
+import 'device_features_service.dart';
 
 /// Uses TheMealDB's free development key. Keep this service replaceable so a
 /// production API key/proxy can be configured without changing the UI.
@@ -10,10 +11,11 @@ class RecipeService {
   static const _base = 'https://www.themealdb.com/api/json/v1/1';
   final http.Client _client;
   final ApiClient _api = ApiClient();
+  final Map<String, Future<Recipe>> _pendingTranslations = {};
   RecipeService({http.Client? client}) : _client = client ?? http.Client();
 
-  Future<List<String>> areas() async {
-    final json = await _get('/list.php', {'a': 'list'});
+  Future<List<String>> areas({bool forceRefresh = false}) async {
+    final json = await _get('/list.php', {'a': 'list'}, forceRefresh: forceRefresh);
     return (json['meals'] as List? ?? [])
         .map((e) => (e as Map<String, dynamic>)['strArea'] as String)
         .toList()
@@ -25,13 +27,13 @@ class RecipeService {
     return _recipes(json);
   }
 
-  Future<List<Recipe>> byArea(String area) async {
-    final json = await _get('/filter.php', {'a': area});
+  Future<List<Recipe>> byArea(String area, {bool forceRefresh = false}) async {
+    final json = await _get('/filter.php', {'a': area}, forceRefresh: forceRefresh);
     return _recipes(json);
   }
 
-  Future<List<Recipe>> byCategory(String category) async {
-    final json = await _get('/filter.php', {'c': category});
+  Future<List<Recipe>> byCategory(String category, {bool forceRefresh = false}) async {
+    final json = await _get('/filter.php', {'c': category}, forceRefresh: forceRefresh);
     return _recipes(json);
   }
 
@@ -51,7 +53,7 @@ class RecipeService {
     final prefs = await SharedPreferences.getInstance();
     final cacheKeys = {
       for (final recipe in recipes)
-        recipe.id: 'caloai_recipe_title_${language}_${recipe.id}',
+        recipe.id: 'yakurtlife_recipe_title_v2_${language}_${recipe.id}',
     };
     final translations = <String, Map<String, dynamic>>{};
     final pending = <Recipe>[];
@@ -70,8 +72,42 @@ class RecipeService {
       }
     }
 
-    for (var start = 0; start < pending.length; start += 30) {
-      final batch = pending.skip(start).take(30).toList();
+    // Prefer Android's on-device translator so every recipe gets the same
+    // translation behavior without a billable/network request per item.
+    if (pending.isNotEmpty) {
+      try {
+        for (var start = 0; start < pending.length; start += 30) {
+          final batch = pending.skip(start).take(30).toList();
+          final values = <String>[
+            for (final recipe in batch) ...[
+              recipe.sourceName ?? recipe.name,
+              recipe.sourceCategory ?? recipe.category,
+            ],
+          ];
+          final localized = await DeviceFeaturesService.translateTexts(
+            language: language,
+            texts: values,
+          );
+          for (var i = 0; i < batch.length; i++) {
+            final recipe = batch[i];
+            final translation = <String, dynamic>{
+              'id': recipe.id,
+              'name': localized[i * 2],
+              'category': localized[i * 2 + 1],
+            };
+            translations[recipe.id] = translation;
+            await prefs.setString(cacheKeys[recipe.id]!, jsonEncode(translation));
+          }
+        }
+      } catch (_) {
+        // Unsupported platforms/languages and model download failures use the
+        // existing server translation as a fallback.
+      }
+    }
+
+    final stillPending = pending.where((recipe) => !translations.containsKey(recipe.id)).toList();
+    for (var start = 0; start < stillPending.length; start += 30) {
+      final batch = stillPending.skip(start).take(30).toList();
       try {
         final result = await _api.translateRecipeTitles(
           language: language,
@@ -109,10 +145,19 @@ class RecipeService {
     }).toList();
   }
 
-  Future<Recipe> localized(Recipe recipe, String language) async {
-    if (language == 'en' || recipe.id.isEmpty) return recipe;
+  Future<Recipe> localized(Recipe recipe, String language) {
+    if (language == 'en' || recipe.id.isEmpty) return Future.value(recipe);
+    final requestKey = '$language:${recipe.id}';
+    final pending = _pendingTranslations[requestKey];
+    if (pending != null) return pending;
+    final request = _localizedUncached(recipe, language);
+    _pendingTranslations[requestKey] = request;
+    return request.whenComplete(() => _pendingTranslations.remove(requestKey));
+  }
+
+  Future<Recipe> _localizedUncached(Recipe recipe, String language) async {
     final prefs = await SharedPreferences.getInstance();
-    final key = 'caloai_recipe_${recipe.id}_$language';
+    final key = 'yakurtlife_recipe_v2_${recipe.id}_$language';
     final cached = prefs.getString(key);
     if (cached != null) {
       try {
@@ -125,11 +170,47 @@ class RecipeService {
       }
     }
     try {
+      final sourceIngredients = recipe.ingredients;
+      final sourceTags = recipe.tags;
+      final sourceTexts = <String>[
+        recipe.sourceName ?? recipe.name,
+        recipe.area,
+        recipe.sourceCategory ?? recipe.category,
+        recipe.instructions,
+        for (final ingredient in sourceIngredients) ingredient.$1,
+        for (final ingredient in sourceIngredients) ingredient.$2,
+        ...sourceTags,
+      ];
+      try {
+        final values = await DeviceFeaturesService.translateTexts(
+          language: language,
+          texts: sourceTexts,
+        );
+        var offset = 0;
+        final translated = <String, dynamic>{
+          'name': values[offset++],
+          'area': values[offset++],
+          'category': values[offset++],
+          'instructions': values[offset++],
+          'ingredients': [
+            for (var i = 0; i < sourceIngredients.length; i++)
+              {
+                'name': values[offset + i],
+                'measure': values[offset + sourceIngredients.length + i],
+              },
+          ],
+          'tags': values.sublist(offset + sourceIngredients.length * 2),
+        };
+        await prefs.setString(key, jsonEncode(translated));
+        return _translatedCopy(recipe, translated);
+      } catch (_) {
+        // Fall back to the server for unsupported device languages/platforms.
+      }
       final translated = await _api.translateRecipe({
         'language': language,
-        'name': recipe.name,
+        'name': recipe.sourceName ?? recipe.name,
         'area': recipe.area,
-        'category': recipe.category,
+        'category': recipe.sourceCategory ?? recipe.category,
         'instructions': recipe.instructions,
         'ingredients': [
           for (final item in recipe.ingredients)
@@ -168,6 +249,7 @@ class RecipeService {
   Future<Map<String, dynamic>> _get(
     String path,
     Map<String, String> params,
+    {bool forceRefresh = false}
   ) async {
     final uri = Uri.parse('$_base$path').replace(queryParameters: params);
     final prefs = await SharedPreferences.getInstance();
@@ -175,7 +257,7 @@ class RecipeService {
         'caloai_recipe_cache_${Uri.encodeComponent(uri.toString())}';
     final cached = prefs.getString(cacheKey);
     final cachedAt = prefs.getInt('${cacheKey}_time');
-    if (cached != null &&
+    if (!forceRefresh && cached != null &&
         cachedAt != null &&
         DateTime.now().millisecondsSinceEpoch - cachedAt <
             const Duration(hours: 24).inMilliseconds) {

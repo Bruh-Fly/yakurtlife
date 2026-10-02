@@ -1,11 +1,11 @@
 {
-    "name": "calo_ai",
-    "short_name": "calo_ai",
+    "name": "YakurtLife",
+    "short_name": "YakurtLife",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "YakurtLife nutrition and lifestyle tracker.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

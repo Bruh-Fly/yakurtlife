@@ -10,7 +10,7 @@ class ProScreen extends StatelessWidget {
       SliverPadding(
           padding: const EdgeInsets.fromLTRB(22, 28, 22, 120),
           sliver: SliverList.list(children: [
-            Text('CaloAI Pro',
+            Text('YakurtLife Pro',
                 style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text('Cá nhân hóa hành trình dinh dưỡng của bạn',
@@ -107,7 +107,7 @@ class ProScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: p.surface, borderRadius: BorderRadius.circular(18)),
                 child: Text(
-                    '“Ứng dụng giúp tôi nhìn rõ hơn thói quen ăn uống mỗi ngày.”\n\n— Người dùng CaloAI',
+                    '“Ứng dụng giúp tôi nhìn rõ hơn thói quen ăn uống mỗi ngày.”\n\n— Người dùng YakurtLife',
                     style: TextStyle(color: p.textSecondary, height: 1.5)))
           ]))
     ]);

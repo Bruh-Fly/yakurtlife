@@ -93,14 +93,14 @@ class _RecipesScreenState extends State<RecipesScreen> {
     super.dispose();
   }
 
-  Future<void> _loadAreas() async {
+  Future<void> _loadAreas({bool forceRefresh = false}) async {
     try {
-      final a = await _service.areas();
+      final a = await _service.areas(forceRefresh: forceRefresh);
       if (!mounted) return;
       setState(() => _areas = a);
       final life = context.read<LifestyleProvider>();
       if (life.recipeDiet == 'Vegetarian' || life.recipeDiet == 'Vegan') {
-        await _loadCategory(life.recipeDiet);
+        await _loadCategory(life.recipeDiet, forceRefresh: forceRefresh);
         return;
       }
       final chosen = a.firstWhere(
@@ -109,24 +109,41 @@ class _RecipesScreenState extends State<RecipesScreen> {
       );
       if (chosen.isNotEmpty) {
         setState(() => _area = chosen);
-        await _loadArea(chosen);
+        await _loadArea(chosen, forceRefresh: forceRefresh);
       }
     } catch (e) {
-      if (mounted)
-        setState(
-          () => _error = context.tr(
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = context.tr(
             'Could not reach the recipe catalog. Check your internet connection.',
             'Không kết nối được danh sách món ăn. Hãy kiểm tra Internet.',
-          ),
-        );
+          );
+        });
+      }
     }
   }
 
-  Future<void> _loadArea(String area) async {
+  Future<void> _refreshInitialRecipes() async {
+    _debounce?.cancel();
+    _search.clear();
+    setState(() {
+      _favorites = false;
+      _filterCalories = false;
+      _calorieRange = const RangeValues(100, 900);
+      _error = '';
+      _loading = true;
+      _area = 'Vietnamese';
+    });
+    // _loadAreas reapplies the user's initial diet preference and default area.
+    await _loadAreas(forceRefresh: true);
+  }
+
+  Future<void> _loadArea(String area, {bool forceRefresh = false}) async {
     final generation = ++_catalogGeneration;
     setState(() => _loading = true);
     try {
-      final list = await _service.byArea(area);
+      final list = await _service.byArea(area, forceRefresh: forceRefresh);
       if (mounted && generation == _catalogGeneration) {
         setState(() {
           _recipes = list;
@@ -150,11 +167,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
     }
   }
 
-  Future<void> _loadCategory(String category) async {
+  Future<void> _loadCategory(String category, {bool forceRefresh = false}) async {
     final generation = ++_catalogGeneration;
     setState(() => _loading = true);
     try {
-      final list = await _service.byCategory(category);
+      final list = await _service.byCategory(category, forceRefresh: forceRefresh);
       if (mounted && generation == _catalogGeneration) {
         setState(() {
           _recipes = list;
@@ -568,9 +585,15 @@ class _RecipesScreenState extends State<RecipesScreen> {
             return estimate >= _calorieRange.start &&
                 estimate <= _calorieRange.end;
           }).toList();
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
+    return RefreshIndicator(
+      color: p.brand,
+      backgroundColor: p.surface,
+      onRefresh: _refreshInitialRecipes,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
           sliver: SliverList.list(
@@ -779,7 +802,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ],
           ),
         ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1019,28 +1043,28 @@ class _RecipesScreenState extends State<RecipesScreen> {
       return;
     }
     final language = Localizations.localeOf(context).languageCode;
-    if (language != 'en') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 45),
-          content: Text(
-            context.tr('Translating recipe…', 'Đang dịch công thức…'),
-          ),
-        ),
-      );
-    }
-    final recipe = await _service.localized(source, language);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    if (language != 'en' && identical(recipe, source)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.tr(
-              'Recipe translation is unavailable; showing the original text.',
-              'Chưa thể dịch công thức; đang hiển thị nội dung gốc.',
-            ),
-          ),
+    var recipe = source;
+    var translating = language != 'en';
+    var translationFailed = false;
+    StateSetter? updateModal;
+    BuildContext? modalContext;
+    final translation = translating
+        ? _service.localized(source, language)
+        : Future<Recipe>.value(source);
+    if (translating) {
+      unawaited(
+        translation.then(
+          (localized) {
+            recipe = localized;
+            translating = false;
+            translationFailed = identical(localized, source);
+            if (modalContext?.mounted == true) updateModal?.call(() {});
+          },
+          onError: (_) {
+            translating = false;
+            translationFailed = true;
+            if (modalContext?.mounted == true) updateModal?.call(() {});
+          },
         ),
       );
     }
@@ -1048,7 +1072,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: context.palette.surface,
-      builder: (sheet) => SafeArea(
+      builder: (sheet) => StatefulBuilder(
+        builder: (sheet, setModalState) {
+          modalContext = sheet;
+          updateModal = setModalState;
+          return SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             20,
@@ -1082,6 +1110,18 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   '${recipe.area} · ${recipe.category}',
                   style: TextStyle(color: sheet.palette.textSecondary),
                 ),
+                if (translating || translationFailed) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    translating
+                        ? sheet.tr('Translating recipe…', 'Đang dịch công thức…')
+                        : sheet.tr(
+                            'Translation unavailable; showing the original.',
+                            'Chưa dịch được; đang hiển thị nội dung gốc.',
+                          ),
+                    style: TextStyle(color: sheet.palette.textSecondary),
+                  ),
+                ],
                 const SizedBox(height: 19),
                 Text(
                   sheet.tr('Ingredients', 'Nguyên liệu'),
@@ -1164,6 +1204,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ),
           ),
         ),
+      );
+        },
       ),
     );
   }

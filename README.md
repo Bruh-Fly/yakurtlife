@@ -1,6 +1,6 @@
-# CaloAI
+# YakurtLife
 
-Flutter calorie tracker with a FastAPI backend, PostgreSQL storage and replaceable food-recognition providers.
+Nutrition and lifestyle tracker built with Flutter, a FastAPI backend, PostgreSQL storage and replaceable food-recognition providers.
 
 ## Architecture
 

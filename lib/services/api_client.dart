@@ -248,12 +248,12 @@ class ApiClient {
             itemId: itemId,
             mealId: meal['id'] as String,
             name: item['name'] as String,
-            calories: (item['calories'] as num).toInt(),
-            protein: (item['protein'] as num).toDouble(),
-            carbs: (item['carbs'] as num).toDouble(),
-            fat: (item['fat'] as num).toDouble(),
+            calories: _number(item['calories']).round(),
+            protein: _number(item['protein']),
+            carbs: _number(item['carbs']),
+            fat: _number(item['fat']),
             serving: item['serving'] as String? ?? '1 serving',
-            servingGrams: (item['serving_grams'] as num?)?.toDouble(),
+            servingGrams: _optionalNumber(item['serving_grams']),
             timestamp: timestamp,
             mealType: meal['meal_type'] as String? ?? 'other',
           ),
@@ -295,6 +295,14 @@ class ApiClient {
     ).firstMatch(serving);
     if (match == null) return null;
     return double.tryParse(match.group(1)!.replaceAll(',', '.'));
+  }
+
+  static double _number(Object? value) => _optionalNumber(value) ?? 0;
+
+  static double? _optionalNumber(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
   }
 
   Future<http.Response> _sendJson(

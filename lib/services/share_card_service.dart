@@ -5,9 +5,48 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../models/food_result.dart';
 import '../models/meal_entry.dart';
 
 class ShareCardService {
+  static Future<void> shareFoodAnalysis({
+    required FoodResult result,
+    required String imagePath,
+    required String caloriesLabel,
+    required String proteinLabel,
+    required String carbsLabel,
+    required String fatLabel,
+    required String footer,
+  }) async {
+    final serving = result.servingGrams == null
+        ? result.serving
+        : '${result.serving} · ${result.servingGrams!.round()} g';
+    final file = await _render(
+      heading: result.name,
+      subheading: serving,
+      calories: result.calories,
+      protein: result.protein,
+      carbs: result.carbs,
+      fat: result.fat,
+      imagePath: imagePath,
+      mealNames: const [],
+      footer: footer,
+      proteinLabel: proteinLabel,
+      carbsLabel: carbsLabel,
+      fatLabel: fatLabel,
+    );
+    final caption =
+        '${result.name} · ${result.calories} $caloriesLabel · '
+        '$proteinLabel ${result.protein.toStringAsFixed(1)} g · '
+        '$carbsLabel ${result.carbs.toStringAsFixed(1)} g · '
+        '$fatLabel ${result.fat.toStringAsFixed(1)} g';
+    await Share.shareXFiles(
+      [XFile(file.path)],
+      text: caption,
+      subject: result.name,
+    );
+  }
+
   static Future<void> shareMeal({
     required String title,
     required List<MealEntry> meals,
@@ -27,7 +66,8 @@ class ShareCardService {
       carbs: carbs,
       fat: fat,
       imagePath: imagePath,
-      footer: 'Tracked with CaloAI',
+      mealNames: [for (final meal in meals) meal.name],
+      footer: 'Tracked with YakurtLife',
     );
     await Share.shareXFiles([XFile(file.path)],
         text: '$title · $calories kcal');
@@ -51,11 +91,11 @@ class ShareCardService {
       carbs: 0,
       fat: 0,
       footer:
-          '$meals meals logged  ·  $greenDays green days  ·  ${weightChange >= 0 ? '+' : ''}${weightChange.toStringAsFixed(1)} kg  ·  CaloAI',
+          '$meals meals logged  ·  $greenDays green days  ·  ${weightChange >= 0 ? '+' : ''}${weightChange.toStringAsFixed(1)} kg  ·  YakurtLife',
       imagePath: null,
       goal: goal,
     );
-    await Share.shareXFiles([XFile(file.path)], text: 'My CaloAI progress');
+    await Share.shareXFiles([XFile(file.path)], text: 'My YakurtLife progress');
   }
 
   static Future<File> _render({
@@ -68,6 +108,10 @@ class ShareCardService {
     required String footer,
     required String? imagePath,
     int? goal,
+    List<String> mealNames = const [],
+    String proteinLabel = 'PROTEIN',
+    String carbsLabel = 'CARBS',
+    String fatLabel = 'FAT',
   }) async {
     const size = Size(1080, 1350);
     final recorder = ui.PictureRecorder();
@@ -83,7 +127,7 @@ class ShareCardService {
         ).createShader(bounds),
     );
     final card = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(54, 76, 972, 1198),
+      const Rect.fromLTWH(54, 76, 972, 1258),
       const Radius.circular(56),
     );
     canvas.drawRRect(card, Paint()..color = Colors.white.withOpacity(.94));
@@ -148,20 +192,22 @@ class ShareCardService {
           color: const Color(0xFFC7E5DC));
     } else {
       final macroY = kcalY + 220;
-      _macro(canvas, 'PROTEIN', '${protein.toStringAsFixed(1)} g',
+      _macro(canvas, proteinLabel.toUpperCase(), '${protein.toStringAsFixed(1)} g',
           Offset(110, macroY));
-      _macro(canvas, 'CARBS', '${carbs.toStringAsFixed(1)} g',
+      _macro(canvas, carbsLabel.toUpperCase(), '${carbs.toStringAsFixed(1)} g',
           Offset(408, macroY));
-      _macro(canvas, 'FAT', '${fat.toStringAsFixed(1)} g', Offset(706, macroY));
-      final names = subheading.split(' · ');
-      _text(canvas, 'TODAY\'S PLATE', const Offset(110, 1040), 22,
-          color: const Color(0xFF138E72), weight: FontWeight.w700);
-      for (var i = 0; i < names.length && i < 3; i++) {
-        _text(canvas, '•  ${names[i]}', Offset(112, 1080 + i * 46), 27,
-            color: const Color(0xFF263A35), maxWidth: 820);
+      _macro(canvas, fatLabel.toUpperCase(), '${fat.toStringAsFixed(1)} g',
+          Offset(706, macroY));
+      if (mealNames.isNotEmpty) {
+        _text(canvas, 'TODAY\'S PLATE', const Offset(110, 1110), 22,
+            color: const Color(0xFF138E72), weight: FontWeight.w700);
+        for (var i = 0; i < mealNames.length && i < 3; i++) {
+          _text(canvas, '•  ${mealNames[i]}', Offset(112, 1148 + i * 40), 24,
+              color: const Color(0xFF263A35), maxWidth: 820);
+        }
       }
     }
-    _text(canvas, footer, const Offset(110, 1190), 23,
+    _text(canvas, footer, Offset(110, mealNames.isEmpty ? 1180 : 1280), 21,
         color: const Color(0xFF72817D), maxWidth: 850);
 
     final picture = recorder.endRecording();

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/food_result.dart';
-import '../models/meal_entry.dart';
 import '../providers/app_provider.dart';
+import '../services/app_text.dart';
 import '../services/share_card_service.dart';
 import '../theme/app_theme.dart';
 
@@ -28,6 +28,7 @@ class _ResultScreenState extends State<ResultScreen>
   late final AnimationController _countController;
   late Animation<int> _calorieCount;
   bool _saving = false;
+  bool _sharing = false;
   bool _saved = false;
   late String _mealType = widget.mealType ?? _suggestMealType();
 
@@ -219,21 +220,11 @@ class _ResultScreenState extends State<ResultScreen>
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             OutlinedButton.icon(
-              onPressed: () => ShareCardService.shareMeal(
-                title: _result.name,
-                meals: [
-                  MealEntry.fromFoodResult(
-                    _result,
-                    id: 'share-preview',
-                    timestamp: DateTime.now(),
-                    imagePath: widget.imageFile.path,
-                    mealType: _mealType,
-                  )
-                ],
-                imagePath: widget.imageFile.path,
-              ),
-              icon: const Icon(Icons.ios_share),
-              label: const Text('Share to Locket / apps'),
+              onPressed: _sharing ? null : _shareAnalysis,
+              icon: const Icon(Icons.share_rounded),
+              label: Text(_sharing
+                  ? context.tr('Preparing share…', 'Đang tạo ảnh chia sẻ…')
+                  : context.tr('Share', 'Chia sẻ')),
             ),
             const SizedBox(height: 5),
             SizedBox(
@@ -255,6 +246,35 @@ class _ResultScreenState extends State<ResultScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _shareAnalysis() async {
+    setState(() => _sharing = true);
+    try {
+      await ShareCardService.shareFoodAnalysis(
+        result: _result,
+        imagePath: widget.imageFile.path,
+        caloriesLabel: 'kcal',
+        proteinLabel: context.tr('Protein', 'Chất đạm'),
+        carbsLabel: context.tr('Carbohydrates', 'Tinh bột'),
+        fatLabel: context.tr('Fat', 'Chất béo'),
+        footer: context.tr(
+          'Nutrition estimate · YakurtLife',
+          'Dinh dưỡng ước tính · YakurtLife',
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.tr(
+            'Could not prepare the share image.',
+            'Không thể tạo ảnh để chia sẻ.',
+          ))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   Future<void> _logMeal() async {

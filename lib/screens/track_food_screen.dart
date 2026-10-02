@@ -117,7 +117,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           'lc': context.read<LanguageProvider>().code,
         });
         final response = await http.get(uri, headers: {
-          'User-Agent': 'CaloAI/1.0 (food tracker)'
+          'User-Agent': 'YakurtLife/1.0 (food tracker)'
         }).timeout(const Duration(seconds: 12));
         if (response.statusCode != 200)
           throw Exception('Search service is unavailable.');

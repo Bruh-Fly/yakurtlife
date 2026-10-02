@@ -110,13 +110,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             p,
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: Text(context.tr('About CaloAI', 'Về CaloAI')),
+              title: Text(context.tr('About YakurtLife', 'Về YakurtLife')),
               subtitle: Text(context.tr(
                   'Nutrition estimates are informational.',
                   'Thông tin dinh dưỡng chỉ mang tính ước tính.')),
               onTap: () => showAboutDialog(
                 context: context,
-                applicationName: 'CaloAI',
+                applicationName: 'YakurtLife',
                 applicationVersion: '1.0.0',
                 children: [
                   Text(context.tr('Track meals, calories and nutrition goals.',

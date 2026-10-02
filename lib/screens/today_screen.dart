@@ -903,7 +903,7 @@ class _ProBanner extends StatelessWidget {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text('Khám phá CaloAI Pro',
+                        Text('Khám phá YakurtLife Pro',
                             style: TextStyle(fontWeight: FontWeight.w700)),
                         Text('Kế hoạch và công thức phù hợp với bạn',
                             style: TextStyle(fontSize: 11))

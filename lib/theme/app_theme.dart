@@ -184,9 +184,20 @@ class AppTheme {
       scaffoldBackgroundColor: p.background,
       fontFamily: 'Inter',
       extensions: [p],
+      iconTheme: IconThemeData(color: p.brand, size: 24),
     );
     final text = base.textTheme;
     return base.copyWith(
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: p.brand,
+          backgroundColor: p.brandSoft,
+          minimumSize: const Size(44, 44),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+      ),
       textTheme: text.copyWith(
         headlineLarge: text.headlineLarge
             ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -1.2),

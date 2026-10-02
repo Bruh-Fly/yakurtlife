@@ -56,20 +56,20 @@ void main() async {
         ChangeNotifierProvider.value(value: lifestyleProvider),
         ChangeNotifierProvider.value(value: languageProvider),
       ],
-      child: CaloAIApp(skipOnboarding: onboarded),
+      child: YakurtLifeApp(skipOnboarding: onboarded),
     ),
   );
 }
 
-class CaloAIApp extends StatelessWidget {
+class YakurtLifeApp extends StatelessWidget {
   final bool skipOnboarding;
-  const CaloAIApp({super.key, required this.skipOnboarding});
+  const YakurtLifeApp({super.key, required this.skipOnboarding});
 
   @override
   Widget build(BuildContext context) {
     final language = context.watch<LanguageProvider>();
     return MaterialApp(
-      title: 'CaloAI',
+      title: 'YakurtLife',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -98,7 +98,9 @@ class CaloAIApp extends StatelessWidget {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(
-              MediaQuery.of(context).textScaler.scale(1.0).clamp(0.85, 1.15),
+              (MediaQuery.of(context).textScaler.scale(1.0) * 1.08)
+                  .clamp(1.0, 1.25)
+                  .toDouble(),
             ),
           ),
           child: child!,

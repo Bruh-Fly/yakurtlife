@@ -125,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             _SettingsRow(
                 icon: Icons.info_outline,
-                title: 'Về CaloAI',
+                title: 'Về YakurtLife',
                 subtitle: 'Theo dõi dinh dưỡng của bạn'),
             const SizedBox(height: 8),
             _SettingsRow(
@@ -321,7 +321,7 @@ class _BuddyCard extends StatelessWidget {
           TextButton(
               onPressed: () async {
                 await Clipboard.setData(const ClipboardData(
-                    text: 'Cùng mình theo dõi dinh dưỡng với CaloAI!'));
+                    text: 'Cùng mình theo dõi dinh dưỡng với YakurtLife!'));
                 if (context.mounted)
                   ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Đã sao chép lời mời')));
@@ -345,7 +345,7 @@ class _AccountCard extends StatelessWidget {
           final user = snapshot.data;
           final name = user?.displayName?.trim().isNotEmpty == true
               ? user!.displayName!
-              : 'Tài khoản CaloAI';
+              : 'Tài khoản YakurtLife';
           final email = user?.email ?? 'Google đã kết nối';
           return Row(
             children: [

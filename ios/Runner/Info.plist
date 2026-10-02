@@ -6,7 +6,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>CaloAI</string>
+	<string>YakurtLife</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -14,7 +14,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>calo_ai</string>
+	<string>YakurtLife</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -26,17 +26,17 @@
 
 	<!-- ─── Permissions (REQUIRED for image_picker) ─── -->
 	<key>NSCameraUsageDescription</key>
-	<string>CaloAI cần truy cập camera để chụp ảnh món ăn và phân tích dinh dưỡng.</string>
+	<string>YakurtLife cần truy cập camera để chụp ảnh món ăn và phân tích dinh dưỡng.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>CaloAI cần truy cập thư viện ảnh để bạn chọn ảnh món ăn cần phân tích.</string>
+	<string>YakurtLife cần truy cập thư viện ảnh để bạn chọn ảnh món ăn cần phân tích.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>CaloAI cần quyền lưu ảnh vào thư viện của bạn.</string>
+	<string>YakurtLife cần quyền lưu ảnh vào thư viện của bạn.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>CaloAI cần quyền microphone khi quay video thức ăn.</string>
+	<string>YakurtLife cần quyền microphone khi quay video thức ăn.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>CaloAI đọc số bước từ Apple Health để theo dõi hoạt động hằng ngày.</string>
+	<string>YakurtLife đọc số bước từ Apple Health để theo dõi hoạt động hằng ngày.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>CaloAI chỉ cập nhật dữ liệu sức khỏe khi bạn yêu cầu.</string>
+	<string>YakurtLife chỉ cập nhật dữ liệu sức khỏe khi bạn yêu cầu.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

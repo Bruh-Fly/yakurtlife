@@ -46,14 +46,23 @@ class FoodResult {
     return FoodResult(
       analysisId: json['analysis_id'] as String?,
       name: json['name'] as String? ?? 'Món ăn không xác định',
-      calories: (json['calories'] as num?)?.toInt() ?? 0,
-      protein: (json['protein'] as num?)?.toDouble() ?? 0.0,
-      carbs: (json['carbs'] as num?)?.toDouble() ?? 0.0,
-      fat: (json['fat'] as num?)?.toDouble() ?? 0.0,
+      // FastAPI/Pydantic can serialize Decimal values as JSON strings. Accept
+      // both strings and numbers so one response format difference cannot
+      // break the camera flow after the image has already been analyzed.
+      calories: _asDouble(json['calories'])?.round() ?? 0,
+      protein: _asDouble(json['protein']) ?? 0.0,
+      carbs: _asDouble(json['carbs']) ?? 0.0,
+      fat: _asDouble(json['fat']) ?? 0.0,
       serving: json['serving'] as String? ?? '1 khẩu phần',
       description: json['description'] as String?,
-      servingGrams: (json['serving_grams'] as num?)?.toDouble(),
+      servingGrams: _asDouble(json['serving_grams']),
     );
+  }
+
+  static double? _asDouble(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
   }
 
   Map<String, dynamic> toJson() => {

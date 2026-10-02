@@ -96,7 +96,7 @@ class _CameraScreenState extends State<CameraScreen>
   String _cameraMessage(CameraException error) {
     if (error.code.toLowerCase().contains('permission') ||
         error.code.toLowerCase().contains('denied')) {
-      return 'CaloAI cần quyền Camera. Hãy cấp quyền trong Cài đặt của điện thoại.';
+      return 'YakurtLife cần quyền Camera. Hãy cấp quyền trong Cài đặt của điện thoại.';
     }
     return error.description ?? 'Không thể mở camera trên thiết bị này.';
   }
@@ -393,7 +393,7 @@ class _CameraScreenState extends State<CameraScreen>
           'Ảnh sau khi chuyển đổi bị rỗng. Hãy chụp hoặc chọn lại ảnh.');
     }
     throw Exception(
-        'Không thể chuẩn hóa ảnh này. Hãy chọn JPEG, PNG hoặc WebP, hoặc chụp trực tiếp trong CaloAI.');
+        'Không thể chuẩn hóa ảnh này. Hãy chọn JPEG, PNG hoặc WebP, hoặc chụp trực tiếp trong YakurtLife.');
   }
 
   Future<String?> _imageFormat(File file) async {
@@ -460,7 +460,7 @@ class _CameraScreenState extends State<CameraScreen>
       setState(() => _analyzing = false);
       final message = e.toString().replaceAll('Exception: ', '');
       _showError(message.contains('Upload a JPEG, PNG, or WebP')
-          ? 'Ảnh chưa được chuyển về JPEG phù hợp. Hãy chọn lại ảnh hoặc chụp trực tiếp trong CaloAI.'
+          ? 'Ảnh chưa được chuyển về JPEG phù hợp. Hãy chọn lại ảnh hoặc chụp trực tiếp trong YakurtLife.'
           : message);
     }
   }

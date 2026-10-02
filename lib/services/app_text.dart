@@ -784,6 +784,13 @@ const _translations = <String, Map<String, String>>{
     'hi': 'अनुवाद उपलब्ध नहीं है; मूल सामग्री दिखाई जा रही है।',
     'ar': 'الترجمة غير متاحة؛ يتم عرض النص الأصلي.',
   },
+  'Translation unavailable; showing the original.': {
+    'es': 'Traducción no disponible; se muestra el original.',
+    'fr': 'Traduction indisponible ; affichage de l’original.',
+    'zh': '暂时无法翻译，正在显示原文。',
+    'hi': 'अनुवाद उपलब्ध नहीं; मूल सामग्री दिखाई जा रही है।',
+    'ar': 'الترجمة غير متاحة؛ يتم عرض النص الأصلي.',
+  },
   'Recipe instructions provided by TheMealDB. Nutrition information may not be available.': {
     'es':
         'Instrucciones de TheMealDB. Puede que no haya información nutricional.',
