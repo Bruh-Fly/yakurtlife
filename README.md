@@ -55,7 +55,21 @@ The FastAPI service hosts a public Google Play account-deletion page at `/delete
 
 ## Early product-quality signal
 
-After a food scan, users can optionally rate whether the estimate was accurate and select the main issue when it was not. The API stores one response per analysis and exposes a 30-day aggregate at `GET /api/v1/admin/metrics/food-analysis-feedback`; no user IDs or individual meal details are returned by that endpoint. Set `BUSINESS_ADMIN_EMAILS` on Render to a comma-separated list of owner Google-account emails to authorize access. An authenticated owner can inspect the endpoint in `/docs`. This is an early accuracy signal, not proof of willingness to pay; validate pricing separately with users.
+After a food scan, users can optionally rate whether the estimate was accurate and select the main issue when it was not. The API stores one response per analysis and exposes 30-day aggregates in the Admin Center; no user IDs or individual meal details are returned by the metrics endpoints.
+
+## Admin Center
+
+The Flutter app shows **Admin Center** in the Profile tab for accounts with an admin role. Permissions are checked by the API on every protected request:
+
+- `owner`: overview, AI feedback, user list, role and account-status management, and audit log.
+- `admin`: overview, AI feedback, user list, and account-status management.
+- `analyst`: aggregate product metrics and AI feedback.
+- `support`: user lookup only.
+- `user`: no admin access.
+
+Configure `SUPER_ADMIN_EMAILS` in the Render service as a comma-separated list of Google account emails that should be Owners. An existing user receives the Owner role on their next Google sign-in; a new user is created as Owner on first sign-in. Remove an email from this setting before changing its role, or sign-in will promote it again. `BUSINESS_ADMIN_EMAILS` remains a temporary compatibility alias for existing deployments; migrate its emails to `SUPER_ADMIN_EMAILS` and then clear it. Keep both settings secret and limited to trusted operators. The API prevents an Owner from removing their own role and prevents removing or disabling the last active Owner.
+
+The dashboard only presents aggregate analytics and account metadata. It does not expose personal food diaries, weight records, or individual analysis feedback. Role changes and account enable/disable actions are recorded in the Owner-only audit log.
 
 ## Flutter setup
 

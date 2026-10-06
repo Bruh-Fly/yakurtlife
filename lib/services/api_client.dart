@@ -56,6 +56,55 @@ class ApiClient {
     return _decode(response) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> getAdminCapabilities() async {
+    final response = await _send('GET', '/api/v1/me/admin-capabilities');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getAdminOverview() async {
+    final response = await _send('GET', '/api/v1/admin/overview');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getAdminFeedbackMetrics() async {
+    final response = await _send(
+      'GET',
+      '/api/v1/admin/metrics/food-analysis-feedback',
+    );
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getAdminUsers({String query = ''}) async {
+    final suffix = query.trim().isEmpty
+        ? ''
+        : '?query=${Uri.encodeQueryComponent(query.trim())}';
+    final response = await _send('GET', '/api/v1/admin/users$suffix');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<void> updateAdminUserRole(String userId, String role) async {
+    final response = await _sendJson(
+      'PATCH',
+      '/api/v1/admin/users/$userId/role',
+      body: {'role': role},
+    );
+    _decode(response);
+  }
+
+  Future<void> updateAdminUserStatus(String userId, bool isActive) async {
+    final response = await _sendJson(
+      'PATCH',
+      '/api/v1/admin/users/$userId/status',
+      body: {'is_active': isActive},
+    );
+    _decode(response);
+  }
+
+  Future<Map<String, dynamic>> getAdminAuditEvents() async {
+    final response = await _send('GET', '/api/v1/admin/audit-events');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
   Future<void> deleteAccount() async {
     final response = await _send('DELETE', '/api/v1/me/account');
     _decode(response);

@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/auth_service.dart';
+import '../services/api_client.dart';
+import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 import 'welcome_screen.dart';
 import 'settings_screen.dart';
+import 'admin_center_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -122,6 +125,8 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const SettingsScreen())),
             ),
+            const SizedBox(height: 8),
+            const _AdminCenterEntry(),
             const SizedBox(height: 8),
             _SettingsRow(
                 icon: Icons.info_outline,
@@ -296,6 +301,40 @@ class ProfileScreen extends StatelessWidget {
         MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
         (_) => false);
   }
+}
+
+class _AdminCenterEntry extends StatefulWidget {
+  const _AdminCenterEntry();
+
+  @override
+  State<_AdminCenterEntry> createState() => _AdminCenterEntryState();
+}
+
+class _AdminCenterEntryState extends State<_AdminCenterEntry> {
+  late final Future<Map<String, dynamic>> _capabilities =
+      ApiClient().getAdminCapabilities();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+        future: _capabilities,
+        builder: (context, snapshot) {
+          if (snapshot.data?['capabilities']?['view_admin'] != true) {
+            return const SizedBox.shrink();
+          }
+          return _SettingsRow(
+            icon: Icons.admin_panel_settings_outlined,
+            title: context.tr('Admin Center', 'Trung tâm quản trị'),
+            subtitle: context.tr(
+              'Manage users and review product metrics',
+              'Quản lý người dùng và xem số liệu sản phẩm',
+            ),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminCenterScreen()),
+            ),
+          );
+        },
+      );
 }
 
 class _BuddyCard extends StatelessWidget {

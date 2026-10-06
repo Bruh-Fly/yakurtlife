@@ -19,6 +19,14 @@ class FoodAnalysisFeedbackIn(BaseModel):
     reason: Literal["wrong_food", "portion", "nutrition", "other"] | None = None
 
 
+class AdminUserRoleIn(BaseModel):
+    role: Literal["user", "support", "analyst", "admin", "owner"]
+
+
+class AdminUserStatusIn(BaseModel):
+    is_active: bool
+
+
 class TokenPair(BaseModel):
     access_token: str
     refresh_token: str

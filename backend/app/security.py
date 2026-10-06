@@ -82,6 +82,8 @@ async def current_user(
     user = await db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=401, detail="User account no longer exists")
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="This YakurtLife account is disabled")
     return user
 
 

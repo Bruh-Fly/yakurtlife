@@ -14,6 +14,7 @@ from app.db import get_db
 from app.core.config import get_settings
 from app.food_image import normalize_food_image
 from app.models import (
+    AdminAuditEvent,
     AuthIdentity,
     AuthSession,
     DailyNutrition,
@@ -27,6 +28,8 @@ from app.models import (
 )
 from app.recognition.factory import get_food_recognition_service
 from app.schemas import (
+    AdminUserRoleIn,
+    AdminUserStatusIn,
     AccountDeletionRequest,
     FoodAnalysisOut,
     FoodAnalysisFeedbackIn,
@@ -60,6 +63,33 @@ logger = logging.getLogger(__name__)
 BUSINESS_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
+def require_admin_roles(*allowed_roles: str):
+    async def authorize(user: User = Depends(current_user)) -> User:
+        if user.role not in allowed_roles:
+            raise HTTPException(status_code=403, detail="Admin permission required")
+        return user
+
+    return authorize
+
+
+async def _record_admin_action(
+    db: AsyncSession,
+    actor_id: UUID,
+    action: str,
+    *,
+    target_id: UUID | None = None,
+    metadata: dict | None = None,
+) -> None:
+    db.add(
+        AdminAuditEvent(
+            actor_user_id=actor_id,
+            target_user_id=target_id,
+            action=action,
+            metadata_json=metadata or {},
+        )
+    )
+
+
 @router.post("/auth/google", response_model=TokenPair)
 async def google_login(body: GoogleLoginRequest, db: AsyncSession = Depends(get_db)) -> TokenPair:
     claims = await asyncio.to_thread(verify_google_id_token, body.id_token)
@@ -86,6 +116,17 @@ async def google_login(body: GoogleLoginRequest, db: AsyncSession = Depends(get_
         db.add(AuthIdentity(user_id=user.id, provider_subject=subject))
     if user is None:
         raise HTTPException(status_code=401, detail="Google identity is not linked to a user")
+    configured_owners = {
+        email.strip().lower()
+        for email in (
+            get_settings().super_admin_emails + "," + get_settings().business_admin_emails
+        ).split(",")
+        if email.strip()
+    }
+    if user.email.lower() in configured_owners:
+        user.role = "owner"
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="This YakurtLife account is disabled")
     raw_refresh, refresh_hash, expiry = create_refresh_token(user.id)
     db.add(AuthSession(user_id=user.id, refresh_token_hash=refresh_hash, expires_at=expiry))
     await db.commit()
@@ -104,6 +145,9 @@ async def refresh_session(body: RefreshRequest, db: AsyncSession = Depends(get_d
     now = datetime.now(UTC)
     if session is None or session.revoked or session.expires_at <= now:
         raise HTTPException(status_code=401, detail="Refresh session is invalid or expired")
+    user = await db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=401, detail="User account is unavailable")
     session.revoked = True
     raw_refresh, refresh_hash, expiry = create_refresh_token(user_id)
     db.add(AuthSession(user_id=user_id, refresh_token_hash=refresh_hash, expires_at=expiry))
@@ -217,6 +261,22 @@ async def get_usage(
     }
 
 
+@router.get("/me/admin-capabilities")
+async def get_admin_capabilities(user: User = Depends(current_user)) -> dict:
+    role = user.role
+    return {
+        "role": role,
+        "capabilities": {
+            "view_admin": role != "user",
+            "view_metrics": role in {"owner", "admin", "analyst"},
+            "view_users": role in {"owner", "admin", "support"},
+            "manage_users": role in {"owner", "admin"},
+            "manage_roles": role == "owner",
+            "view_audit": role == "owner",
+        },
+    }
+
+
 @router.post("/me/food/analyses/{analysis_id}/feedback")
 async def submit_food_analysis_feedback(
     analysis_id: UUID,
@@ -259,17 +319,9 @@ async def submit_food_analysis_feedback(
 
 @router.get("/admin/metrics/food-analysis-feedback")
 async def get_food_analysis_feedback_metrics(
-    user: User = Depends(current_user),
+    user: User = Depends(require_admin_roles("owner", "admin", "analyst")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    admin_emails = {
-        email.strip().lower()
-        for email in get_settings().business_admin_emails.split(",")
-        if email.strip()
-    }
-    if user.email.lower() not in admin_emails:
-        raise HTTPException(status_code=403, detail="Business metrics access is not enabled")
-
     since = datetime.now(UTC) - timedelta(days=30)
     total = await db.scalar(
         select(func.count(FoodAnalysisFeedback.id)).where(
@@ -296,6 +348,184 @@ async def get_food_analysis_feedback_metrics(
         "accurate_responses": accurate,
         "accuracy_rate_percent": round(accurate / total * 100, 1) if total else None,
         "inaccuracy_reasons": {reason: count for reason, count in reason_rows.all()},
+    }
+
+
+@router.get("/admin/overview")
+async def get_admin_overview(
+    user: User = Depends(require_admin_roles("owner", "admin", "analyst")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    now = datetime.now(UTC)
+    since = now - timedelta(days=30)
+    today_vn = now.astimezone(BUSINESS_TIMEZONE).date()
+    user_count = await db.scalar(select(func.count(User.id))) or 0
+    new_users = await db.scalar(
+        select(func.count(User.id)).where(User.created_at >= since)
+    ) or 0
+    scans_30d = await db.scalar(
+        select(func.count(FoodAnalysisRow.id)).where(FoodAnalysisRow.created_at >= since)
+    ) or 0
+    scans_today = await db.scalar(
+        select(func.coalesce(func.sum(FoodAnalysisUsage.count), 0)).where(
+            FoodAnalysisUsage.usage_date == today_vn
+        )
+    ) or 0
+    feedback_count = await db.scalar(
+        select(func.count(FoodAnalysisFeedback.id)).where(
+            FoodAnalysisFeedback.created_at >= since
+        )
+    ) or 0
+    accurate_count = await db.scalar(
+        select(func.count(FoodAnalysisFeedback.id)).where(
+            FoodAnalysisFeedback.created_at >= since,
+            FoodAnalysisFeedback.accurate.is_(True),
+        )
+    ) or 0
+    return {
+        "users_total": user_count,
+        "users_new_30d": new_users,
+        "food_scans_30d": scans_30d,
+        "food_scans_today": scans_today,
+        "feedback_responses_30d": feedback_count,
+        "feedback_accuracy_percent": (
+            round(accurate_count / feedback_count * 100, 1) if feedback_count else None
+        ),
+    }
+
+
+@router.get("/admin/users")
+async def list_admin_users(
+    query: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+    user: User = Depends(require_admin_roles("owner", "admin", "support")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if limit < 1 or limit > 100 or offset < 0:
+        raise HTTPException(status_code=422, detail="Invalid pagination values")
+    stmt = select(User)
+    count_stmt = select(func.count(User.id))
+    if query and query.strip():
+        term = f"%{query.strip()[:100]}%"
+        condition = User.email.ilike(term) | User.display_name.ilike(term)
+        stmt = stmt.where(condition)
+        count_stmt = count_stmt.where(condition)
+    total = await db.scalar(count_stmt) or 0
+    users = (
+        await db.scalars(stmt.order_by(User.created_at.desc()).limit(limit).offset(offset))
+    ).all()
+    return {
+        "total": total,
+        "users": [
+            {
+                "id": str(item.id),
+                "email": item.email,
+                "display_name": item.display_name,
+                "role": item.role,
+                "is_active": item.is_active,
+                "created_at": item.created_at,
+            }
+            for item in users
+        ],
+    }
+
+
+@router.patch("/admin/users/{target_user_id}/role")
+async def update_admin_user_role(
+    target_user_id: UUID,
+    body: AdminUserRoleIn,
+    actor: User = Depends(require_admin_roles("owner")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if target_user_id == actor.id:
+        raise HTTPException(status_code=409, detail="You cannot change your own role")
+    target = await db.get(User, target_user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="User was not found")
+    old_role = target.role
+    if old_role == "owner" and body.role != "owner":
+        owners = (
+            await db.scalars(
+                select(User.id).where(User.role == "owner", User.is_active.is_(True)).with_for_update()
+            )
+        ).all()
+        if len(owners) <= 1:
+            raise HTTPException(status_code=409, detail="At least one active owner must remain")
+    target.role = body.role
+    await _record_admin_action(
+        db,
+        actor.id,
+        "user.role_changed",
+        target_id=target.id,
+        metadata={"old_role": old_role, "new_role": body.role},
+    )
+    await db.commit()
+    return {"id": str(target.id), "role": target.role}
+
+
+@router.patch("/admin/users/{target_user_id}/status")
+async def update_admin_user_status(
+    target_user_id: UUID,
+    body: AdminUserStatusIn,
+    actor: User = Depends(require_admin_roles("owner", "admin")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if target_user_id == actor.id:
+        raise HTTPException(status_code=409, detail="You cannot disable your own account")
+    target = await db.get(User, target_user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="User was not found")
+    if target.role == "owner" and not body.is_active:
+        owners = (
+            await db.scalars(
+                select(User.id).where(User.role == "owner", User.is_active.is_(True)).with_for_update()
+            )
+        ).all()
+        if len(owners) <= 1:
+            raise HTTPException(status_code=409, detail="At least one active owner must remain")
+    old_status = target.is_active
+    target.is_active = body.is_active
+    await _record_admin_action(
+        db,
+        actor.id,
+        "user.status_changed",
+        target_id=target.id,
+        metadata={"old_is_active": old_status, "new_is_active": body.is_active},
+    )
+    await db.commit()
+    return {"id": str(target.id), "is_active": target.is_active}
+
+
+@router.get("/admin/audit-events")
+async def list_admin_audit_events(
+    limit: int = 50,
+    offset: int = 0,
+    actor: User = Depends(require_admin_roles("owner")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if limit < 1 or limit > 100 or offset < 0:
+        raise HTTPException(status_code=422, detail="Invalid pagination values")
+    events = (
+        await db.scalars(
+            select(AdminAuditEvent)
+            .order_by(AdminAuditEvent.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+    return {
+        "events": [
+            {
+                "id": str(event.id),
+                "actor_user_id": str(event.actor_user_id) if event.actor_user_id else None,
+                "target_user_id": str(event.target_user_id) if event.target_user_id else None,
+                "action": event.action,
+                "metadata": event.metadata_json,
+                "created_at": event.created_at,
+            }
+            for event in events
+        ]
     }
 
 
