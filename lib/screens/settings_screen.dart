@@ -214,8 +214,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(context.tr('Privacy overview', 'Thông tin quyền riêng tư')),
         content: Text(context.tr(
-          'Your profile, meal logs, nutrition analyses, and weight history are stored with your account to sync the app. Food photos are processed for analysis and are not saved as photo files by YakurtLife. You can permanently delete account-linked server data here.',
-          'Hồ sơ, bữa ăn, kết quả phân tích dinh dưỡng và lịch sử cân nặng được lưu cùng tài khoản để đồng bộ ứng dụng. Ảnh món ăn được xử lý để phân tích và YakurtLife không lưu ảnh thành tệp trên máy chủ. Bạn có thể xóa vĩnh viễn dữ liệu gắn với tài khoản tại đây.')),
+          'Your profile, meal logs, nutrition analyses, and weight history are stored with your account to sync the app. Food photos are sent to the AI provider configured by YakurtLife for analysis and are not saved as photo files by YakurtLife. You can permanently delete account-linked server data here.',
+          'Hồ sơ, bữa ăn, kết quả phân tích dinh dưỡng và lịch sử cân nặng được lưu cùng tài khoản để đồng bộ ứng dụng. Ảnh món ăn được gửi đến nhà cung cấp AI mà YakurtLife đang cấu hình để phân tích; YakurtLife không lưu ảnh thành tệp trên máy chủ. Bạn có thể xóa vĩnh viễn dữ liệu gắn với tài khoản tại đây.')),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(context.tr('Close', 'Đóng')))],
       ),
     );
