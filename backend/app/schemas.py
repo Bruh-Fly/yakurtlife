@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -11,6 +12,11 @@ class GoogleLoginRequest(BaseModel):
 
 class AccountDeletionRequest(BaseModel):
     id_token: str = Field(min_length=20, max_length=8192)
+
+
+class FoodAnalysisFeedbackIn(BaseModel):
+    accurate: bool
+    reason: Literal["wrong_food", "portion", "nutrition", "other"] | None = None
 
 
 class TokenPair(BaseModel):

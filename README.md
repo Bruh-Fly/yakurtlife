@@ -53,6 +53,10 @@ FastAPI docs are available at `http://localhost:8000/docs` and health at `/healt
 
 The FastAPI service hosts a public Google Play account-deletion page at `/delete-account`. With the current Render service, use `https://caloai-api.onrender.com/delete-account` as the account-deletion URL in Play Console after deploying this change. Users sign in with Google and confirm deletion; the server verifies the Google ID token and removes the YakurtLife account and linked records. Add the deployed page's origin (`https://caloai-api.onrender.com`, or the production custom domain) to the Google OAuth web client's **Authorized JavaScript origins** so Google Sign-In can run on the page.
 
+## Early product-quality signal
+
+After a food scan, users can optionally rate whether the estimate was accurate and select the main issue when it was not. The API stores one response per analysis and exposes a 30-day aggregate at `GET /api/v1/admin/metrics/food-analysis-feedback`; no user IDs or individual meal details are returned by that endpoint. Set `BUSINESS_ADMIN_EMAILS` on Render to a comma-separated list of owner Google-account emails to authorize access. An authenticated owner can inspect the endpoint in `/docs`. This is an early accuracy signal, not proof of willingness to pay; validate pricing separately with users.
+
 ## Flutter setup
 
 From the repository root:

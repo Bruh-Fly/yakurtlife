@@ -18,6 +18,7 @@ from app.models import (
     AuthSession,
     DailyNutrition,
     FoodAnalysis as FoodAnalysisRow,
+    FoodAnalysisFeedback,
     FoodAnalysisUsage,
     Meal,
     MealItem,
@@ -28,6 +29,7 @@ from app.recognition.factory import get_food_recognition_service
 from app.schemas import (
     AccountDeletionRequest,
     FoodAnalysisOut,
+    FoodAnalysisFeedbackIn,
     DailyNutritionOut,
     GoogleLoginRequest,
     MealCreate,
@@ -212,6 +214,88 @@ async def get_usage(
         "analyses_limit": limit,
         "analyses_remaining": max(0, limit - used),
         "reset_at": next_reset,
+    }
+
+
+@router.post("/me/food/analyses/{analysis_id}/feedback")
+async def submit_food_analysis_feedback(
+    analysis_id: UUID,
+    body: FoodAnalysisFeedbackIn,
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if body.accurate and body.reason is not None:
+        raise HTTPException(status_code=422, detail="Accurate feedback cannot include an error reason")
+    if not body.accurate and body.reason is None:
+        raise HTTPException(status_code=422, detail="Choose the main issue with this estimate")
+
+    analysis = await db.scalar(
+        select(FoodAnalysisRow.id).where(
+            FoodAnalysisRow.id == analysis_id,
+            FoodAnalysisRow.user_id == user.id,
+        )
+    )
+    if analysis is None:
+        raise HTTPException(status_code=404, detail="Analysis result was not found")
+
+    feedback = await db.scalar(
+        select(FoodAnalysisFeedback).where(FoodAnalysisFeedback.analysis_id == analysis_id)
+    )
+    if feedback is None:
+        feedback = FoodAnalysisFeedback(
+            analysis_id=analysis_id,
+            user_id=user.id,
+            accurate=body.accurate,
+            reason=body.reason,
+        )
+        db.add(feedback)
+    else:
+        feedback.accurate = body.accurate
+        feedback.reason = body.reason
+        feedback.created_at = datetime.now(UTC)
+    await db.commit()
+    return {"status": "saved"}
+
+
+@router.get("/admin/metrics/food-analysis-feedback")
+async def get_food_analysis_feedback_metrics(
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    admin_emails = {
+        email.strip().lower()
+        for email in get_settings().business_admin_emails.split(",")
+        if email.strip()
+    }
+    if user.email.lower() not in admin_emails:
+        raise HTTPException(status_code=403, detail="Business metrics access is not enabled")
+
+    since = datetime.now(UTC) - timedelta(days=30)
+    total = await db.scalar(
+        select(func.count(FoodAnalysisFeedback.id)).where(
+            FoodAnalysisFeedback.created_at >= since
+        )
+    ) or 0
+    accurate = await db.scalar(
+        select(func.count(FoodAnalysisFeedback.id)).where(
+            FoodAnalysisFeedback.created_at >= since,
+            FoodAnalysisFeedback.accurate.is_(True),
+        )
+    ) or 0
+    reason_rows = await db.execute(
+        select(FoodAnalysisFeedback.reason, func.count(FoodAnalysisFeedback.id))
+        .where(
+            FoodAnalysisFeedback.created_at >= since,
+            FoodAnalysisFeedback.accurate.is_(False),
+        )
+        .group_by(FoodAnalysisFeedback.reason)
+    )
+    return {
+        "period_days": 30,
+        "responses": total,
+        "accurate_responses": accurate,
+        "accuracy_rate_percent": round(accurate / total * 100, 1) if total else None,
+        "inaccuracy_reasons": {reason: count for reason, count in reason_rows.all()},
     }
 
 

@@ -239,6 +239,18 @@ class ApiClient {
     );
   }
 
+  Future<void> submitFoodAnalysisFeedback({
+    required String analysisId,
+    required bool accurate,
+    String? reason,
+  }) async {
+    await _sendJson(
+      'POST',
+      '/api/v1/me/food/analyses/$analysisId/feedback',
+      body: {'accurate': accurate, 'reason': reason},
+    );
+  }
+
   Future<void> deleteMeal(String id, {String? mealId, String? itemId}) async {
     final path = mealId != null && itemId != null
         ? '/api/v1/me/meals/$mealId/items/$itemId'

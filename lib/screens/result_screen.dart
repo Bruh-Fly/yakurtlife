@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/food_result.dart';
 import '../providers/app_provider.dart';
 import '../services/app_text.dart';
+import '../services/api_client.dart';
 import '../services/share_card_service.dart';
 import '../theme/app_theme.dart';
 
@@ -30,6 +31,8 @@ class _ResultScreenState extends State<ResultScreen>
   bool _saving = false;
   bool _sharing = false;
   bool _saved = false;
+  bool _feedbackSaving = false;
+  bool _feedbackSubmitted = false;
   late String _mealType = widget.mealType ?? _suggestMealType();
 
   @override
@@ -207,6 +210,10 @@ class _ResultScreenState extends State<ResultScreen>
                                       height: 1.4)))
                         ]),
                   ),
+                  if (_result.analysisId != null) ...[
+                    const SizedBox(height: 14),
+                    _feedbackCard(p),
+                  ],
                 ],
               ),
             ),
@@ -274,6 +281,117 @@ class _ResultScreenState extends State<ResultScreen>
       }
     } finally {
       if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  Widget _feedbackCard(dynamic palette) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: Border.all(color: palette.outline),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: _feedbackSubmitted
+            ? Row(children: [
+                Icon(Icons.favorite_rounded, color: palette.brand, size: 19),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    context.tr(
+                      'Thanks — your feedback helps improve food estimates.',
+                      'Cảm ơn bạn, phản hồi giúp cải thiện kết quả nhận diện món ăn.',
+                    ),
+                    style: TextStyle(color: palette.textPrimary, fontSize: 12),
+                  ),
+                ),
+              ])
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.tr(
+                      'Was this estimate accurate?',
+                      'Kết quả này có chính xác không?',
+                    ),
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, children: [
+                    OutlinedButton.icon(
+                      onPressed:
+                          _feedbackSaving ? null : () => _sendFeedback(true),
+                      icon: const Icon(Icons.thumb_up_alt_outlined, size: 17),
+                      label: Text(context.tr('Yes', 'Có')),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed:
+                          _feedbackSaving ? null : () => _sendFeedback(false),
+                      icon: const Icon(Icons.thumb_down_alt_outlined, size: 17),
+                      label: Text(context.tr('Needs correction', 'Cần chỉnh sửa')),
+                    ),
+                  ]),
+                ],
+              ),
+      );
+
+  Future<void> _sendFeedback(bool accurate) async {
+    String? reason;
+    if (!accurate) {
+      reason = await showModalBottomSheet<String>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Text(
+                context.tr('What was wrong?', 'Điểm nào chưa đúng?'),
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            for (final item in [
+              ('wrong_food', 'Wrong food', 'Sai món ăn'),
+              ('portion', 'Portion size', 'Khẩu phần'),
+              ('nutrition', 'Nutrition values', 'Chỉ số dinh dưỡng'),
+              ('other', 'Other', 'Khác'),
+            ])
+              ListTile(
+                leading: const Icon(Icons.edit_note_rounded),
+                title: Text(context.tr(item.$2, item.$3)),
+                onTap: () => Navigator.pop(sheetContext, item.$1),
+              ),
+            const SizedBox(height: 8),
+          ]),
+        ),
+      );
+      if (reason == null || !mounted) return;
+    }
+
+    setState(() => _feedbackSaving = true);
+    try {
+      await ApiClient().submitFoodAnalysisFeedback(
+        analysisId: _result.analysisId!,
+        accurate: accurate,
+        reason: reason,
+      );
+      if (mounted) setState(() => _feedbackSubmitted = true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.tr(
+              'Could not send feedback.',
+              'Không gửi được phản hồi.',
+            )),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _feedbackSaving = false);
     }
   }
 

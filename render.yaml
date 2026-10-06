@@ -27,5 +27,7 @@ services:
         value: groq
       - key: FOOD_ANALYSES_PER_DAY
         value: "5"
+      - key: BUSINESS_ADMIN_EMAILS
+        sync: false
       - key: ALLOWED_ORIGINS
         value: ""
