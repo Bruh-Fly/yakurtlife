@@ -9,6 +9,10 @@ class GoogleLoginRequest(BaseModel):
     id_token: str = Field(min_length=20)
 
 
+class AccountDeletionRequest(BaseModel):
+    id_token: str = Field(min_length=20, max_length=8192)
+
+
 class TokenPair(BaseModel):
     access_token: str
     refresh_token: str

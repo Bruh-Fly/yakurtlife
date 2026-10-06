@@ -49,6 +49,10 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 FastAPI docs are available at `http://localhost:8000/docs` and health at `/health`.
 
+## Public account deletion
+
+The FastAPI service hosts a public Google Play account-deletion page at `/delete-account`. With the current Render service, use `https://caloai-api.onrender.com/delete-account` as the account-deletion URL in Play Console after deploying this change. Users sign in with Google and confirm deletion; the server verifies the Google ID token and removes the YakurtLife account and linked records. Add the deployed page's origin (`https://caloai-api.onrender.com`, or the production custom domain) to the Google OAuth web client's **Authorized JavaScript origins** so Google Sign-In can run on the page.
+
 ## Flutter setup
 
 From the repository root:

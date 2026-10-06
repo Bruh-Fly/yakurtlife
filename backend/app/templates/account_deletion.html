@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-signin-client_id" content="__GOOGLE_CLIENT_ID__">
+  <title>Xóa tài khoản YakurtLife</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #173b2a; background: #f5f8f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 560px); padding: 32px; border: 1px solid #dce8d4; border-radius: 24px; background: white; box-shadow: 0 18px 60px #173b2a12; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: #28713d; font-weight: 750; letter-spacing: .01em; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; background: #eaf5df; font-size: 22px; }
+    h1 { margin: 26px 0 10px; font-size: clamp(27px, 6vw, 36px); line-height: 1.15; }
+    p { color: #52665a; line-height: 1.65; }
+    .notice { margin: 22px 0; padding: 16px; border-radius: 16px; background: #f4f8ef; }
+    .notice h2 { margin: 0 0 8px; font-size: 16px; }
+    .notice ul { margin: 8px 0 0; padding-left: 22px; color: #52665a; line-height: 1.8; }
+    #google-button { min-height: 44px; margin: 22px 0; }
+    #confirmation { display: none; border-top: 1px solid #e7eee2; padding-top: 18px; }
+    label { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; color: #384d40; line-height: 1.5; }
+    label input { margin-top: 4px; accent-color: #367b43; }
+    button.danger { border: 0; border-radius: 12px; padding: 13px 18px; background: #b83232; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button.danger:disabled { cursor: not-allowed; opacity: .48; }
+    #status { min-height: 24px; margin-top: 14px; color: #52665a; }
+    #status.error { color: #a32222; }
+    #status.success { color: #28713d; font-weight: 650; }
+    .small { margin-top: 24px; font-size: 13px; }
+    @media (max-width: 480px) { main { padding: 24px 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🌿</span> YakurtLife</div>
+    <h1>Xóa tài khoản và dữ liệu</h1>
+    <p>Dùng tài khoản Google đã đăng nhập trong YakurtLife để xác minh danh tính, sau đó xác nhận xóa vĩnh viễn.</p>
+    <div class="notice">
+      <h2>Dữ liệu sẽ bị xóa</h2>
+      <ul>
+        <li>Hồ sơ và mục tiêu dinh dưỡng</li>
+        <li>Lịch sử bữa ăn và kết quả phân tích</li>
+        <li>Lịch sử cân nặng và dữ liệu sức khỏe đã đồng bộ</li>
+        <li>Phiên đăng nhập YakurtLife</li>
+      </ul>
+    </div>
+    <div id="google-button" aria-label="Đăng nhập bằng Google"></div>
+    <section id="confirmation" aria-live="polite">
+      <p>Đã xác minh Google. Xác nhận bên dưới để xóa tài khoản ngay lập tức.</p>
+      <label><input id="confirm-check" type="checkbox"> Tôi hiểu rằng thao tác này không thể hoàn tác và muốn xóa tài khoản YakurtLife cùng dữ liệu liên quan.</label>
+      <button class="danger" id="delete-button" type="button" disabled>Xóa vĩnh viễn tài khoản</button>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p class="small">English: Sign in with the Google account used in YakurtLife, then confirm permanent deletion. This removes your account and associated profile, meal, nutrition analysis, and weight data.</p>
+  </main>
+  <script>
+    let googleIdToken = null;
+    let googleInitAttempts = 0;
+    const statusBox = document.getElementById('status');
+    const deleteButton = document.getElementById('delete-button');
+    const confirmCheck = document.getElementById('confirm-check');
+
+    function setStatus(message, kind) {
+      statusBox.textContent = message;
+      statusBox.className = kind || '';
+    }
+
+    function initializeGoogleSignIn() {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        googleInitAttempts += 1;
+        if (googleInitAttempts > 40) {
+          setStatus('Google Sign-In chưa tải được. Hãy kiểm tra kết nối rồi tải lại trang.', 'error');
+          return;
+        }
+        window.setTimeout(initializeGoogleSignIn, 250);
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: document.querySelector('meta[name="google-signin-client_id"]').content,
+        auto_select: false,
+        callback: function (response) {
+          googleIdToken = response.credential;
+          document.getElementById('confirmation').style.display = 'block';
+          setStatus('Đã xác minh tài khoản Google. Hãy kiểm tra xác nhận trước khi xóa.', '');
+        }
+      });
+      google.accounts.id.renderButton(document.getElementById('google-button'), {
+        type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+        text: 'continue_with', locale: 'vi', width: 280
+      });
+    }
+
+    confirmCheck.addEventListener('change', function () {
+      deleteButton.disabled = !confirmCheck.checked;
+    });
+
+    deleteButton.addEventListener('click', async function () {
+      if (!googleIdToken || !confirmCheck.checked) return;
+      deleteButton.disabled = true;
+      setStatus('Đang xóa tài khoản và dữ liệu…', '');
+      try {
+        const response = await fetch('/api/v1/account-deletion/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_token: googleIdToken })
+        });
+        if (!response.ok) {
+          let message = 'Không thể xóa tài khoản. Vui lòng thử lại.';
+          try { const body = await response.json(); if (body.detail) message = body.detail; } catch (_) {}
+          throw new Error(message);
+        }
+        googleIdToken = null;
+        document.getElementById('confirmation').remove();
+        document.getElementById('google-button').remove();
+        setStatus('Tài khoản YakurtLife và dữ liệu liên quan đã được xóa.', 'success');
+      } catch (error) {
+        deleteButton.disabled = false;
+        setStatus(error.message || 'Không thể xóa tài khoản. Vui lòng thử lại.', 'error');
+      }
+    });
+
+    window.addEventListener('load', initializeGoogleSignIn);
+  </script>
+</body>
+</html>

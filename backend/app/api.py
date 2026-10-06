@@ -26,6 +26,7 @@ from app.models import (
 )
 from app.recognition.factory import get_food_recognition_service
 from app.schemas import (
+    AccountDeletionRequest,
     FoodAnalysisOut,
     DailyNutritionOut,
     GoogleLoginRequest,
@@ -220,9 +221,32 @@ async def delete_account(
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     # The user-owned tables reference users with ON DELETE CASCADE.
-    await db.execute(delete(User).where(User.id == user.id))
-    await db.commit()
+    await _delete_user_data(db, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/account-deletion/google", status_code=status.HTTP_204_NO_CONTENT)
+async def request_account_deletion(
+    body: AccountDeletionRequest,
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    claims = await asyncio.to_thread(verify_google_id_token, body.id_token)
+    user_id = await db.scalar(
+        select(AuthIdentity.user_id).where(
+            AuthIdentity.provider == "google",
+            AuthIdentity.provider_subject == claims["sub"],
+        )
+    )
+    if user_id is None:
+        raise HTTPException(status_code=404, detail="No YakurtLife account is linked to this Google account")
+    await _delete_user_data(db, user_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+async def _delete_user_data(db: AsyncSession, user_id: UUID) -> None:
+    # The user-owned tables reference users with ON DELETE CASCADE.
+    await db.execute(delete(User).where(User.id == user_id))
+    await db.commit()
 
 
 @router.post("/food/analyze", response_model=FoodAnalysisOut)
