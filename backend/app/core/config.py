@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.1-flash-lite"
     food_recognition_provider: str = "groq"
     max_upload_bytes: int = 10 * 1024 * 1024
+    food_analyses_per_day: int = Field(default=5, ge=1, le=100)
     allowed_origins: str = ""
     access_token_minutes: int = 15
     refresh_token_days: int = 30

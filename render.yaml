@@ -25,5 +25,7 @@ services:
         value: gemini-3.1-flash-lite
       - key: FOOD_RECOGNITION_PROVIDER
         value: groq
+      - key: FOOD_ANALYSES_PER_DAY
+        value: "5"
       - key: ALLOWED_ORIGINS
         value: ""

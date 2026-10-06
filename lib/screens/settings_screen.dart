@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../providers/app_provider.dart';
 import '../providers/language_provider.dart';
+import '../providers/lifestyle_provider.dart';
+import '../services/api_client.dart';
+import '../services/auth_service.dart';
+import 'welcome_screen.dart';
 import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 
@@ -14,6 +19,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _reminders = true;
   String _units = 'Metric (kg, cm)';
+  Map<String, dynamic>? _usage;
+  bool _usageLoading = true;
 
   @override
   void initState() {
@@ -23,8 +30,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    if (mounted)
-      setState(() => _reminders = prefs.getBool('caloai_reminders') ?? true);
+    if (mounted) setState(() => _reminders = prefs.getBool('caloai_reminders') ?? true);
+    await _loadUsage();
+  }
+
+  Future<void> _loadUsage() async {
+    try {
+      final usage = await ApiClient().getUsage();
+      if (mounted) setState(() { _usage = usage; _usageLoading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _usage = null; _usageLoading = false; });
+    }
   }
 
   Future<void> _saveReminder(bool value) async {
@@ -97,6 +113,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
         _card(
+          p,
+          ListTile(
+            leading: const Icon(Icons.auto_awesome),
+            title: Text(context.tr('AI food scans today', 'Lượt phân tích món hôm nay')),
+            subtitle: Text(_usageLoading
+                ? context.tr('Loading usage…', 'Đang tải lượt dùng…')
+                : _usage == null
+                    ? context.tr('Usage is temporarily unavailable', 'Tạm thời chưa tải được lượt dùng')
+                    : context.tr(
+                        '${_usage!['analyses_used']} of ${_usage!['analyses_limit']} scans used; resets at midnight Vietnam time',
+                        'Đã dùng ${_usage!['analyses_used']}/${_usage!['analyses_limit']} lượt; làm mới lúc 0 giờ Việt Nam'),
+            trailing: IconButton(
+              tooltip: context.tr('Refresh', 'Tải lại'),
+              icon: const Icon(Icons.refresh),
+              onPressed: _loadUsage,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _card(
             p,
             ListTile(
               leading: const Icon(Icons.lock_outline),
@@ -104,7 +140,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(context.tr(
                   'Your health and meal data is linked to your account.',
                   'Dữ liệu sức khỏe và bữa ăn được liên kết với tài khoản của bạn.')),
+              onTap: _showPrivacy,
             )),
+        const SizedBox(height: 10),
+        _card(
+          p,
+          ListTile(
+            leading: Icon(Icons.delete_forever_outlined, color: p.error),
+            title: Text(context.tr('Delete account and data', 'Xóa tài khoản và dữ liệu'),
+                style: TextStyle(color: p.error)),
+            subtitle: Text(context.tr(
+                'Permanently remove your YakurtLife account',
+                'Xóa vĩnh viễn tài khoản YakurtLife của bạn')),
+            onTap: _confirmDeleteAccount,
+          ),
+        ),
         const SizedBox(height: 10),
         _card(
             p,
@@ -156,6 +206,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _showPrivacy() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('Privacy overview', 'Thông tin quyền riêng tư')),
+        content: Text(context.tr(
+          'Your profile, meal logs, nutrition analyses, and weight history are stored with your account to sync the app. Food photos are processed for analysis and are not saved as photo files by YakurtLife. You can permanently delete account-linked server data here.',
+          'Hồ sơ, bữa ăn, kết quả phân tích dinh dưỡng và lịch sử cân nặng được lưu cùng tài khoản để đồng bộ ứng dụng. Ảnh món ăn được xử lý để phân tích và YakurtLife không lưu ảnh thành tệp trên máy chủ. Bạn có thể xóa vĩnh viễn dữ liệu gắn với tài khoản tại đây.')),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(context.tr('Close', 'Đóng')))],
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.tr('Delete your account?', 'Xóa tài khoản của bạn?')),
+        content: Text(context.tr(
+          'This permanently deletes your account, profile, meal history, nutrition analyses, and weight records. This cannot be undone.',
+          'Thao tác này xóa vĩnh viễn tài khoản, hồ sơ, lịch sử bữa ăn, kết quả phân tích và dữ liệu cân nặng. Bạn không thể hoàn tác.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.tr('Cancel', 'Hủy'))),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(context.tr('Delete permanently', 'Xóa vĩnh viễn'), style: TextStyle(color: context.palette.error))),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await AuthService().deleteAccount();
+      await context.read<AppProvider>().clearForSignOut();
+      await context.read<LifestyleProvider>().clearForSignOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.tr('Could not delete account: $error', 'Không thể xóa tài khoản: $error')),
+      ));
+    }
   }
 
   Widget _card(dynamic palette, Widget child) => Container(

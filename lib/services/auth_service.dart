@@ -55,6 +55,15 @@ class AuthService {
     // Keep the account-matched cache; it is never treated as authentication.
   }
 
+  Future<void> deleteAccount() async {
+    // Preserve the signed-in session if the server cannot complete deletion.
+    await _api.deleteAccount();
+    await _googleSignIn.signOut();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_profileKey);
+    await prefs.remove(_onboardedKey);
+  }
+
   Future<GoogleSignInAccount?> get currentUser async {
     return _googleSignIn.currentUser ?? await _googleSignIn.signInSilently();
   }

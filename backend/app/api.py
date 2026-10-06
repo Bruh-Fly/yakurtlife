@@ -1,20 +1,24 @@
 import asyncio
 import logging
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time as datetime_time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
+from app.core.config import get_settings
 from app.food_image import normalize_food_image
 from app.models import (
     AuthIdentity,
     AuthSession,
     DailyNutrition,
     FoodAnalysis as FoodAnalysisRow,
+    FoodAnalysisUsage,
     Meal,
     MealItem,
     User,
@@ -50,6 +54,7 @@ from app.security import (
 
 router = APIRouter(prefix="/api/v1")
 logger = logging.getLogger(__name__)
+BUSINESS_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 @router.post("/auth/google", response_model=TokenPair)
@@ -184,6 +189,42 @@ async def update_nutrition_goals(
     return _profile_out(user)
 
 
+@router.get("/me/usage")
+async def get_usage(
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    now = datetime.now(BUSINESS_TIMEZONE)
+    usage_date = now.date()
+    used = await db.scalar(
+        select(FoodAnalysisUsage.count).where(
+            FoodAnalysisUsage.user_id == user.id,
+            FoodAnalysisUsage.usage_date == usage_date,
+        )
+    ) or 0
+    limit = get_settings().food_analyses_per_day
+    next_reset = datetime.combine(
+        usage_date + timedelta(days=1), datetime_time.min, BUSINESS_TIMEZONE
+    )
+    return {
+        "analyses_used": used,
+        "analyses_limit": limit,
+        "analyses_remaining": max(0, limit - used),
+        "reset_at": next_reset,
+    }
+
+
+@router.delete("/me/account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    # The user-owned tables reference users with ON DELETE CASCADE.
+    await db.execute(delete(User).where(User.id == user.id))
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/food/analyze", response_model=FoodAnalysisOut)
 async def analyze_food(
     image: UploadFile = File(...),
@@ -192,13 +233,46 @@ async def analyze_food(
     db: AsyncSession = Depends(get_db),
 ) -> FoodAnalysisOut:
     jpeg = await normalize_food_image(image)
+    settings = get_settings()
+    usage_date = datetime.now(BUSINESS_TIMEZONE).date()
+    reservation = await db.scalar(
+        pg_insert(FoodAnalysisUsage)
+        .values(user_id=user.id, usage_date=usage_date, count=1)
+        .on_conflict_do_update(
+            index_elements=[FoodAnalysisUsage.user_id, FoodAnalysisUsage.usage_date],
+            set_={"count": FoodAnalysisUsage.count + 1},
+            where=FoodAnalysisUsage.count < settings.food_analyses_per_day,
+        )
+        .returning(FoodAnalysisUsage.count)
+    )
+    await db.commit()
+    if reservation is None:
+        raise HTTPException(
+            status_code=429,
+            detail="Daily food analysis limit reached. Try again after the daily reset.",
+        )
+
+    async def release_usage_reservation() -> None:
+        await db.execute(
+            update(FoodAnalysisUsage)
+            .where(
+                FoodAnalysisUsage.user_id == user.id,
+                FoodAnalysisUsage.usage_date == usage_date,
+                FoodAnalysisUsage.count > 0,
+            )
+            .values(count=FoodAnalysisUsage.count - 1)
+        )
+        await db.commit()
+
     started = time.perf_counter()
     try:
         service = get_food_recognition_service()
         result = await service.analyze(jpeg, locale)
     except ValueError as exc:
+        await release_usage_reservation()
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
+        await release_usage_reservation()
         logger.warning("Food analysis provider request failed: %s", exc)
         raise HTTPException(status_code=502, detail="Food analysis provider is unavailable") from exc
 

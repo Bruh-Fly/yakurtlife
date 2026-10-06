@@ -51,6 +51,18 @@ class ApiClient {
     await _secureStorage.delete(key: _refreshKey);
   }
 
+  Future<Map<String, dynamic>> getUsage() async {
+    final response = await _send('GET', '/api/v1/me/usage');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<void> deleteAccount() async {
+    final response = await _send('DELETE', '/api/v1/me/account');
+    _decode(response);
+    await _secureStorage.delete(key: _accessKey);
+    await _secureStorage.delete(key: _refreshKey);
+  }
+
   Future<UserProfile?> loadProfile() async {
     final response = await _send('GET', '/api/v1/me/profile');
     if (response.statusCode == 404) return null;
@@ -125,6 +137,11 @@ class ApiClient {
             ..files.add(await http.MultipartFile.fromPath('image', image.path));
       streamed = await retry.send().timeout(const Duration(seconds: 60));
       response = await http.Response.fromStream(streamed);
+    }
+    if (response.statusCode == 429) {
+      throw Exception(language == 'vi'
+          ? 'Bạn đã dùng hết lượt phân tích món ăn hôm nay. Lượt mới sẽ có lúc 0 giờ.'
+          : 'You have used today’s food analysis allowance. New scans are available at midnight.');
     }
     final json = _decode(response) as Map<String, dynamic>;
     return FoodResult.fromJson(json);
