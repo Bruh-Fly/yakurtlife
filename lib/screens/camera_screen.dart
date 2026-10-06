@@ -11,6 +11,7 @@ import '../providers/language_provider.dart';
 import '../services/gemini_service.dart';
 import '../theme/app_theme.dart';
 import 'result_screen.dart';
+import 'subscription_screen.dart';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key, this.mealType});
@@ -466,9 +467,12 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   void _showError(String message) {
+    final isDailyLimit = message.contains('đã dùng hết lượt') ||
+        message.contains('used today');
+    final isVietnamese = context.read<LanguageProvider>().code == 'vi';
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppTheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
@@ -481,8 +485,22 @@ class _CameraScreenState extends State<CameraScreen>
         content: Text(message,
             style: const TextStyle(color: AppTheme.textSecondary)),
         actions: [
+          if (isDailyLimit)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SubscriptionScreen(),
+                  ),
+                );
+              },
+              child: Text(isVietnamese ? 'Nâng cấp Pro' : 'Get Pro',
+                  style: const TextStyle(color: AppTheme.accent)),
+            ),
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Đóng', style: TextStyle(color: AppTheme.accent)),
           ),
         ],

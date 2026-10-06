@@ -27,6 +27,11 @@ class AdminUserStatusIn(BaseModel):
     is_active: bool
 
 
+class GooglePlaySubscriptionVerifyIn(BaseModel):
+    product_id: str = Field(min_length=1, max_length=120)
+    purchase_token: str = Field(min_length=20, max_length=4096)
+
+
 class TokenPair(BaseModel):
     access_token: str
     refresh_token: str

@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import 'welcome_screen.dart';
 import '../services/app_text.dart';
 import '../theme/app_theme.dart';
+import 'subscription_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -111,6 +112,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 24),
         Text(context.tr('Account & privacy', 'Tài khoản & quyền riêng tư'),
             style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 10),
+        _card(
+          p,
+          ListTile(
+            leading: Icon(Icons.workspace_premium_rounded, color: p.brand),
+            title: Text(context.tr('YakurtLife Pro', 'YakurtLife Pro')),
+            subtitle: Text(context.tr(
+              'More AI food scans for \$2/month',
+              'Tăng lượt phân tích AI với giá \$2/tháng',
+            )),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
+            ),
+          ),
+        ),
         const SizedBox(height: 10),
         _card(
           p,

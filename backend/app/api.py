@@ -1,4 +1,8 @@
 import asyncio
+import base64
+import hashlib
+import hmac
+import json
 import logging
 import time
 from datetime import UTC, date, datetime, time as datetime_time, timedelta
@@ -24,7 +28,16 @@ from app.models import (
     Meal,
     MealItem,
     User,
+    UserSubscription,
     WeightEntry,
+)
+from app.play_billing import (
+    InvalidPlayPurchase,
+    PlayBillingUnavailable,
+    is_play_billing_configured,
+    fetch_subscription_purchase,
+    verify_and_acknowledge_subscription,
+    verify_pubsub_push_token,
 )
 from app.recognition.factory import get_food_recognition_service
 from app.schemas import (
@@ -35,6 +48,7 @@ from app.schemas import (
     FoodAnalysisFeedbackIn,
     DailyNutritionOut,
     GoogleLoginRequest,
+    GooglePlaySubscriptionVerifyIn,
     MealCreate,
     MealItemUpdate,
     NutritionGoalsIn,
@@ -88,6 +102,29 @@ async def _record_admin_action(
             metadata_json=metadata or {},
         )
     )
+
+
+def _play_billing_account_id(user_id: UUID) -> str:
+    secret = get_settings().google_play_account_binding_secret.encode("utf-8")
+    value = hmac.new(secret, f"yakurtlife-play:{user_id}".encode(), hashlib.sha256).hexdigest()
+    return value[:64]
+
+
+async def _pro_entitlement(db: AsyncSession, user_id: UUID) -> UserSubscription | None:
+    subscription = await db.scalar(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user_id,
+            UserSubscription.store == "google_play",
+        )
+    )
+    if (
+        subscription is None
+        or subscription.status not in {"active", "grace_period", "canceled"}
+        or subscription.expires_at is None
+        or subscription.expires_at <= datetime.now(UTC)
+    ):
+        return None
+    return subscription
 
 
 @router.post("/auth/google", response_model=TokenPair)
@@ -249,7 +286,13 @@ async def get_usage(
             FoodAnalysisUsage.usage_date == usage_date,
         )
     ) or 0
-    limit = get_settings().food_analyses_per_day
+    settings = get_settings()
+    subscription = await _pro_entitlement(db, user.id)
+    limit = (
+        settings.pro_food_analyses_per_day
+        if subscription is not None
+        else settings.food_analyses_per_day
+    )
     next_reset = datetime.combine(
         usage_date + timedelta(days=1), datetime_time.min, BUSINESS_TIMEZONE
     )
@@ -258,7 +301,187 @@ async def get_usage(
         "analyses_limit": limit,
         "analyses_remaining": max(0, limit - used),
         "reset_at": next_reset,
+        "plan": "pro" if subscription is not None else "free",
     }
+
+
+@router.get("/me/subscription")
+async def get_subscription(
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    settings = get_settings()
+    subscription = await _pro_entitlement(db, user.id)
+    is_pro = subscription is not None
+    return {
+        "is_pro": is_pro,
+        "status": subscription.status if is_pro else "free",
+        "expires_at": subscription.expires_at if is_pro else None,
+        "product_id": settings.pro_monthly_product_id,
+        "base_plan_id": settings.pro_monthly_base_plan_id,
+        "billing_enabled": is_play_billing_configured(settings),
+        "billing_account_id": _play_billing_account_id(user.id),
+        "target_price_usd_cents": 200,
+        "analyses_per_day": (
+            settings.pro_food_analyses_per_day
+            if is_pro
+            else settings.food_analyses_per_day
+        ),
+        "free_analyses_per_day": settings.food_analyses_per_day,
+    }
+
+
+@router.post("/me/subscription/google-play/verify")
+async def verify_google_play_subscription(
+    body: GooglePlaySubscriptionVerifyIn,
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    settings = get_settings()
+    if body.product_id != settings.pro_monthly_product_id:
+        raise HTTPException(status_code=400, detail="Unknown YakurtLife subscription product")
+    if not is_play_billing_configured(settings):
+        raise HTTPException(status_code=503, detail="Google Play verification is not configured")
+
+    try:
+        verified = await asyncio.to_thread(
+            verify_and_acknowledge_subscription,
+            body.purchase_token,
+            settings=settings,
+            expected_product_id=settings.pro_monthly_product_id,
+            expected_base_plan_id=settings.pro_monthly_base_plan_id,
+            expected_account_id=_play_billing_account_id(user.id),
+        )
+    except InvalidPlayPurchase as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except PlayBillingUnavailable as exc:
+        logger.warning("Google Play subscription verification is unavailable")
+        raise HTTPException(
+            status_code=503,
+            detail="Subscription verification is temporarily unavailable",
+        ) from exc
+
+    token_hash = hashlib.sha256(body.purchase_token.encode("utf-8")).hexdigest()
+    token_owner = await db.scalar(
+        select(UserSubscription).where(UserSubscription.purchase_token_hash == token_hash)
+    )
+    if token_owner is not None and token_owner.user_id != user.id:
+        raise HTTPException(status_code=409, detail="This purchase is linked to another account")
+
+    subscription = await db.scalar(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user.id,
+            UserSubscription.store == "google_play",
+        )
+    )
+    expires_at = datetime.fromisoformat(verified["expires_at"].replace("Z", "+00:00"))
+    if subscription is None:
+        subscription = UserSubscription(
+            user_id=user.id,
+            store="google_play",
+            product_id=settings.pro_monthly_product_id,
+            purchase_token_hash=token_hash,
+            status=verified["status"],
+            expires_at=expires_at,
+        )
+        db.add(subscription)
+    else:
+        subscription.product_id = settings.pro_monthly_product_id
+        subscription.purchase_token_hash = token_hash
+        subscription.status = verified["status"]
+        subscription.expires_at = expires_at
+    await db.commit()
+    return {
+        "is_pro": True,
+        "status": subscription.status,
+        "expires_at": subscription.expires_at,
+        "analyses_per_day": settings.pro_food_analyses_per_day,
+    }
+
+
+@router.post("/webhooks/google-play", include_in_schema=False)
+async def google_play_subscription_notification(
+    body: dict,
+    authorization: str | None = Header(default=None),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    settings = get_settings()
+    if (
+        not settings.google_play_pubsub_audience
+        or not settings.google_play_pubsub_service_account_email
+        or not authorization
+        or not authorization.lower().startswith("bearer ")
+    ):
+        raise HTTPException(status_code=401, detail="Invalid notification credentials")
+    try:
+        valid = await asyncio.to_thread(
+            verify_pubsub_push_token,
+            authorization.split(" ", 1)[1],
+            audience=settings.google_play_pubsub_audience,
+            service_account_email=settings.google_play_pubsub_service_account_email,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="Invalid notification credentials") from exc
+    if not valid:
+        raise HTTPException(status_code=401, detail="Invalid notification credentials")
+
+    message = body.get("message") or {}
+    encoded_data = message.get("data")
+    if not encoded_data:
+        return {"ok": True}
+    try:
+        notification = json.loads(
+            base64.b64decode(encoded_data + "=" * (-len(encoded_data) % 4))
+        )
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Invalid notification payload") from exc
+    event = notification.get("subscriptionNotification") or {}
+    purchase_token = event.get("purchaseToken")
+    if not purchase_token:
+        return {"ok": True}
+
+    token_hash = hashlib.sha256(purchase_token.encode("utf-8")).hexdigest()
+    subscription = await db.scalar(
+        select(UserSubscription).where(UserSubscription.purchase_token_hash == token_hash)
+    )
+    if subscription is None:
+        return {"ok": True}
+
+    try:
+        purchase = await asyncio.to_thread(fetch_subscription_purchase, purchase_token, settings)
+    except PlayBillingUnavailable as exc:
+        logger.warning("Google Play notification lookup is unavailable")
+        raise HTTPException(status_code=503, detail="Subscription status lookup failed") from exc
+    line_item = next(
+        (
+            item
+            for item in purchase.get("lineItems", [])
+            if item.get("productId") == settings.pro_monthly_product_id
+            and item.get("offerDetails", {}).get("basePlanId")
+            == settings.pro_monthly_base_plan_id
+        ),
+        None,
+    )
+    if line_item is None:
+        raise HTTPException(status_code=400, detail="Subscription product did not match")
+    state = purchase.get("subscriptionState", "")
+    status_by_state = {
+        "SUBSCRIPTION_STATE_ACTIVE": "active",
+        "SUBSCRIPTION_STATE_IN_GRACE_PERIOD": "grace_period",
+        "SUBSCRIPTION_STATE_CANCELED": "canceled",
+        "SUBSCRIPTION_STATE_ON_HOLD": "on_hold",
+        "SUBSCRIPTION_STATE_PAUSED": "paused",
+        "SUBSCRIPTION_STATE_EXPIRED": "expired",
+        "SUBSCRIPTION_STATE_PENDING": "pending",
+        "SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED": "expired",
+    }
+    subscription.status = status_by_state.get(state, "inactive")
+    expiry = line_item.get("expiryTime")
+    subscription.expires_at = (
+        datetime.fromisoformat(expiry.replace("Z", "+00:00")) if expiry else None
+    )
+    await db.commit()
+    return {"ok": True}
 
 
 @router.get("/me/admin-capabilities")
@@ -376,6 +599,12 @@ async def get_admin_overview(
             FoodAnalysisFeedback.created_at >= since
         )
     ) or 0
+    paid_users = await db.scalar(
+        select(func.count(UserSubscription.id)).where(
+            UserSubscription.status.in_(["active", "grace_period", "canceled"]),
+            UserSubscription.expires_at > now,
+        )
+    ) or 0
     accurate_count = await db.scalar(
         select(func.count(FoodAnalysisFeedback.id)).where(
             FoodAnalysisFeedback.created_at >= since,
@@ -388,6 +617,8 @@ async def get_admin_overview(
         "food_scans_30d": scans_30d,
         "food_scans_today": scans_today,
         "feedback_responses_30d": feedback_count,
+        "pro_subscribers": paid_users,
+        "pro_conversion_percent": round(paid_users / user_count * 100, 1) if user_count else 0,
         "feedback_accuracy_percent": (
             round(accurate_count / feedback_count * 100, 1) if feedback_count else None
         ),
@@ -572,6 +803,12 @@ async def analyze_food(
 ) -> FoodAnalysisOut:
     jpeg = await normalize_food_image(image)
     settings = get_settings()
+    subscription = await _pro_entitlement(db, user.id)
+    analysis_limit = (
+        settings.pro_food_analyses_per_day
+        if subscription is not None
+        else settings.food_analyses_per_day
+    )
     usage_date = datetime.now(BUSINESS_TIMEZONE).date()
     reservation = await db.scalar(
         pg_insert(FoodAnalysisUsage)
@@ -579,7 +816,7 @@ async def analyze_food(
         .on_conflict_do_update(
             index_elements=[FoodAnalysisUsage.user_id, FoodAnalysisUsage.usage_date],
             set_={"count": FoodAnalysisUsage.count + 1},
-            where=FoodAnalysisUsage.count < settings.food_analyses_per_day,
+            where=FoodAnalysisUsage.count < analysis_limit,
         )
         .returning(FoodAnalysisUsage.count)
     )

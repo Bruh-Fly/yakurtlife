@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     food_recognition_provider: str = "groq"
     max_upload_bytes: int = 10 * 1024 * 1024
     food_analyses_per_day: int = Field(default=5, ge=1, le=100)
+    pro_food_analyses_per_day: int = Field(default=30, ge=1, le=1000)
+    google_play_service_account_json: str = ""
+    google_play_account_binding_secret: str = ""
+    google_play_pubsub_audience: str = ""
+    google_play_pubsub_service_account_email: str = ""
+    google_play_package_name: str = "com.example.calo_ai"
+    pro_monthly_product_id: str = "yakurtlife_pro_monthly"
+    pro_monthly_base_plan_id: str = "monthly"
     business_admin_emails: str = ""
     super_admin_emails: str = ""
     allowed_origins: str = ""

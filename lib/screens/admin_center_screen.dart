@@ -212,6 +212,16 @@ class _OverviewTabState extends State<_OverviewTab> {
                         : '${data['feedback_accuracy_percent']}%',
                     Icons.verified_outlined,
                   ),
+                  _Metric(
+                    context.tr('Pro subscribers', 'Thuê bao Pro'),
+                    '${data['pro_subscribers']}',
+                    Icons.workspace_premium_outlined,
+                  ),
+                  _Metric(
+                    context.tr('Pro conversion', 'Tỷ lệ lên Pro'),
+                    '${data['pro_conversion_percent']}%',
+                    Icons.trending_up_rounded,
+                  ),
                 ]),
                 const SizedBox(height: 16),
                 Text(

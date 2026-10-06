@@ -71,6 +71,14 @@ Configure `SUPER_ADMIN_EMAILS` in the Render service as a comma-separated list o
 
 The dashboard only presents aggregate analytics and account metadata. It does not expose personal food diaries, weight records, or individual analysis feedback. Role changes and account enable/disable actions are recorded in the Owner-only audit log.
 
+## YakurtLife Pro subscriptions
+
+The Android app includes a monthly Google Play subscription target of **US$2/month**. The Play Console listing controls the real checkout price and its regional conversions; the app displays the localized price returned by Google Play. The product ID is `yakurtlife_pro_monthly`, the base plan ID is `monthly`, and the backend defaults to 5 AI scans/day for Free and 30/day for Pro. Change the Play Console price to adjust the target later without changing entitlement logic.
+
+Before purchases can be made, create that subscription and monthly auto-renewing base plan in Play Console, set the US price to $2.00, and make the app available to an internal testing track. Grant a Google Cloud service account access to the Play Console app and Android Publisher API. Set `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` in Render to the service account JSON and `GOOGLE_PLAY_ACCOUNT_BINDING_SECRET` to a long, stable random secret; never store either in Git or rotate the binding secret after customers subscribe. The app build's Android package is currently `com.example.calo_ai`, so the Play app entry must use that package unless the Android application ID is intentionally changed.
+
+For renewals and cancellations to update entitlements, configure Google Play Real-time developer notifications through Pub/Sub and an authenticated push subscription to `https://caloai-api.onrender.com/api/v1/webhooks/google-play`. Set `GOOGLE_PLAY_PUBSUB_AUDIENCE` to the exact audience configured on the push subscription, and `GOOGLE_PLAY_PUBSUB_SERVICE_ACCOUNT_EMAIL` to the OIDC service account email. The backend verifies purchase tokens with Google's `subscriptionsv2.get`, checks the product/base plan and app-account binding, acknowledges verified purchases, and updates entitlements from authenticated notifications. A debug APK installed directly from a file cannot be used to validate normal Google Play checkout; use the Play internal testing track and a licensed tester.
+
 ## Flutter setup
 
 From the repository root:

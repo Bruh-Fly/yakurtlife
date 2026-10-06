@@ -56,6 +56,23 @@ class ApiClient {
     return _decode(response) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> getSubscription() async {
+    final response = await _send('GET', '/api/v1/me/subscription');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> verifyGooglePlaySubscription({
+    required String productId,
+    required String purchaseToken,
+  }) async {
+    final response = await _sendJson(
+      'POST',
+      '/api/v1/me/subscription/google-play/verify',
+      body: {'product_id': productId, 'purchase_token': purchaseToken},
+    );
+    return _decode(response) as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> getAdminCapabilities() async {
     final response = await _send('GET', '/api/v1/me/admin-capabilities');
     return _decode(response) as Map<String, dynamic>;

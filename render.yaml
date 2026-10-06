@@ -31,5 +31,21 @@ services:
         sync: false
       - key: SUPER_ADMIN_EMAILS
         sync: false
+      - key: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: GOOGLE_PLAY_ACCOUNT_BINDING_SECRET
+        sync: false
+      - key: GOOGLE_PLAY_PUBSUB_AUDIENCE
+        sync: false
+      - key: GOOGLE_PLAY_PUBSUB_SERVICE_ACCOUNT_EMAIL
+        sync: false
+      - key: GOOGLE_PLAY_PACKAGE_NAME
+        value: com.example.calo_ai
+      - key: PRO_MONTHLY_PRODUCT_ID
+        value: yakurtlife_pro_monthly
+      - key: PRO_MONTHLY_BASE_PLAN_ID
+        value: monthly
+      - key: PRO_FOOD_ANALYSES_PER_DAY
+        value: "30"
       - key: ALLOWED_ORIGINS
         value: ""
