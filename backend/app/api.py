@@ -27,7 +27,12 @@ from app.models import (
     FoodAnalysisUsage,
     Meal,
     MealItem,
+    RewardActivityDay,
+    RewardChestClaim,
+    RewardMilestoneClaim,
+    RewardShieldUsage,
     User,
+    UserRewardState,
     UserSubscription,
     WeightEntry,
 )
@@ -75,6 +80,160 @@ from app.security import (
 router = APIRouter(prefix="/api/v1")
 logger = logging.getLogger(__name__)
 BUSINESS_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
+REWARD_MILESTONES = {3: 10, 7: 25, 14: 50, 30: 100, 60: 200, 100: 400}
+CHEST_DIAMONDS = 5
+STREAK_SHIELD_COST = 60
+MAX_STREAK_SHIELDS = 2
+
+
+async def _ensure_reward_state(db: AsyncSession, user_id: UUID) -> UserRewardState:
+    await db.execute(
+        pg_insert(UserRewardState)
+        .values(user_id=user_id)
+        .on_conflict_do_nothing(index_elements=[UserRewardState.user_id])
+    )
+    return await db.scalar(
+        select(UserRewardState)
+        .where(UserRewardState.user_id == user_id)
+        .with_for_update()
+    )
+
+
+async def _reward_dates(db: AsyncSession, user_id: UUID) -> tuple[set[date], set[date]]:
+    active = set((await db.scalars(
+        select(RewardActivityDay.activity_date).where(RewardActivityDay.user_id == user_id)
+    )).all())
+    protected = set((await db.scalars(
+        select(RewardShieldUsage.protected_date).where(RewardShieldUsage.user_id == user_id)
+    )).all())
+    return active, protected
+
+
+def _streak_values(active: set[date], protected: set[date]) -> tuple[int, int]:
+    days = active | protected
+    today = datetime.now(BUSINESS_TIMEZONE).date()
+    cursor = today if today in days else today - timedelta(days=1)
+    current = 0
+    while cursor in days:
+        current += 1
+        cursor -= timedelta(days=1)
+    longest = run = 0
+    previous = None
+    for day in sorted(days):
+        run = run + 1 if previous and (day - previous).days == 1 else 1
+        longest = max(longest, run)
+        previous = day
+    return current, longest
+
+
+async def _maybe_protect_missed_day(
+    db: AsyncSession, user_id: UUID, state: UserRewardState, active: set[date], protected: set[date]
+) -> None:
+    today = datetime.now(BUSINESS_TIMEZONE).date()
+    yesterday, two_days_ago = today - timedelta(days=1), today - timedelta(days=2)
+    if state.streak_shields > 0 and today in active and yesterday not in active | protected and two_days_ago in active | protected:
+        db.add(RewardShieldUsage(user_id=user_id, protected_date=yesterday))
+        state.streak_shields -= 1
+        protected.add(yesterday)
+
+
+async def _award_milestones(db: AsyncSession, user_id: UUID, state: UserRewardState, active: set[date], protected: set[date]) -> None:
+    current, _ = _streak_values(active, protected)
+    existing = set((await db.scalars(
+        select(RewardMilestoneClaim.milestone_days).where(RewardMilestoneClaim.user_id == user_id)
+    )).all())
+    for days, diamonds in REWARD_MILESTONES.items():
+        if current >= days and days not in existing:
+            db.add(RewardMilestoneClaim(user_id=user_id, milestone_days=days, diamonds_awarded=diamonds))
+            state.diamonds += diamonds
+
+
+async def _reward_snapshot(db: AsyncSession, user_id: UUID) -> dict:
+    state = await db.get(UserRewardState, user_id)
+    if state is None:
+        state = UserRewardState(user_id=user_id)
+        db.add(state)
+        await db.flush()
+    active, protected = await _reward_dates(db, user_id)
+    current, longest = _streak_values(active, protected)
+    await _award_milestones(db, user_id, state, active, protected)
+    periods = {str(row.activity_date): row.meal_periods for row in (await db.scalars(
+        select(RewardActivityDay).where(RewardActivityDay.user_id == user_id)
+    )).all()}
+    claims = (await db.execute(select(RewardChestClaim.reward_date, RewardChestClaim.chest_type).where(
+        RewardChestClaim.user_id == user_id
+    ))).all()
+    claimed = {f"{day}:{period}" for day, period in claims}
+    return {
+        "diamonds": state.diamonds,
+        "streak_shields": state.streak_shields,
+        "current_streak": current,
+        "longest_streak": longest,
+        "activity_dates": [day.isoformat() for day in sorted(active)],
+        "shielded_dates": [day.isoformat() for day in sorted(protected)],
+        "chest_periods": periods,
+        "claimed_chests": sorted(claimed),
+    }
+
+
+@router.get("/me/rewards")
+async def get_rewards(user: User = Depends(current_user), db: AsyncSession = Depends(get_db)) -> dict:
+    state = await _ensure_reward_state(db, user.id)
+    active, protected = await _reward_dates(db, user.id)
+    await _maybe_protect_missed_day(db, user.id, state, active, protected)
+    result = await _reward_snapshot(db, user.id)
+    await db.commit()
+    return result
+
+
+@router.post("/me/rewards/chests/{chest_type}/claim")
+async def claim_reward_chest(
+    chest_type: str,
+    body: dict,
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if chest_type not in {"morning", "midday", "evening"}:
+        raise HTTPException(status_code=422, detail="Unknown chest type")
+    try:
+        reward_date = date.fromisoformat(body.get("date", ""))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="A valid reward date is required")
+    state = await _ensure_reward_state(db, user.id)
+    activity = await db.scalar(select(RewardActivityDay).where(
+        RewardActivityDay.user_id == user.id,
+        RewardActivityDay.activity_date == reward_date,
+    ))
+    if activity is None or chest_type not in (activity.meal_periods or []):
+        raise HTTPException(status_code=409, detail="This chest is still locked")
+    existing = await db.scalar(select(RewardChestClaim.id).where(
+        RewardChestClaim.user_id == user.id,
+        RewardChestClaim.reward_date == reward_date,
+        RewardChestClaim.chest_type == chest_type,
+    ))
+    if existing:
+        raise HTTPException(status_code=409, detail="This chest was already claimed")
+    db.add(RewardChestClaim(user_id=user.id, reward_date=reward_date, chest_type=chest_type))
+    state.diamonds += CHEST_DIAMONDS
+    await db.flush()
+    result = await _reward_snapshot(db, user.id)
+    await db.commit()
+    return result
+
+
+@router.post("/me/rewards/streak-shields")
+async def buy_reward_shield(user: User = Depends(current_user), db: AsyncSession = Depends(get_db)) -> dict:
+    state = await _ensure_reward_state(db, user.id)
+    if state.diamonds < STREAK_SHIELD_COST:
+        raise HTTPException(status_code=409, detail="Not enough diamonds")
+    if state.streak_shields >= MAX_STREAK_SHIELDS:
+        raise HTTPException(status_code=409, detail="Streak shield inventory is full")
+    state.diamonds -= STREAK_SHIELD_COST
+    state.streak_shields += 1
+    await db.flush()
+    result = await _reward_snapshot(db, user.id)
+    await db.commit()
+    return result
 
 
 def require_admin_roles(*allowed_roles: str):
@@ -930,6 +1089,36 @@ async def log_meal(
     if analysis is not None:
         analysis.meal_id = meal.id
         analysis.status = "confirmed"
+    reward_state = await _ensure_reward_state(db, user.id)
+    meal_timestamp = body.consumed_at.astimezone(BUSINESS_TIMEZONE)
+    meal_type = body.meal_type.lower()
+    if meal_type == "breakfast":
+        period = "morning"
+    elif meal_type in {"lunch", "snack"}:
+        period = "midday"
+    elif meal_type == "dinner":
+        period = "evening"
+    elif meal_timestamp.hour < 12:
+        period = "morning"
+    elif meal_timestamp.hour < 18:
+        period = "midday"
+    else:
+        period = "evening"
+    await db.execute(
+        pg_insert(RewardActivityDay)
+        .values(user_id=user.id, activity_date=body.nutrition_date, meal_periods=[])
+        .on_conflict_do_nothing(index_elements=[RewardActivityDay.user_id, RewardActivityDay.activity_date])
+    )
+    activity_day = await db.scalar(select(RewardActivityDay).where(
+        RewardActivityDay.user_id == user.id,
+        RewardActivityDay.activity_date == body.nutrition_date,
+    ).with_for_update())
+    if period not in (activity_day.meal_periods or []):
+        activity_day.meal_periods = [*(activity_day.meal_periods or []), period]
+    active_days, protected_days = await _reward_dates(db, user.id)
+    active_days.add(body.nutrition_date)
+    await _maybe_protect_missed_day(db, user.id, reward_state, active_days, protected_days)
+    await _award_milestones(db, user.id, reward_state, active_days, protected_days)
     await db.flush()
     item_ids = [str(item.id) for item in item_rows]
     await db.commit()

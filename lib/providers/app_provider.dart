@@ -22,6 +22,9 @@ class AppProvider extends ChangeNotifier {
   Set<String> _claimedChests = {};
   Set<String> _shieldedDays = {};
   Set<int> _rewardedStreakMilestones = {};
+  Set<String> _rewardActivityDates = {};
+  Map<String, List<String>> _rewardChestPeriods = {};
+  bool _hasServerRewardState = false;
 
   // ── Getters ────────────────────────────────────────────────────
   List<MealEntry> get allMeals => _meals;
@@ -31,8 +34,9 @@ class AppProvider extends ChangeNotifier {
   double get fatGoal => _fatGoal;
   int get diamonds => _diamonds;
   int get streakFreezers => _streakFreezers;
-  Set<DateTime> get loggedDays =>
-      _meals.map((meal) => _dateOnly(meal.timestamp.toLocal())).toSet();
+  Set<DateTime> get loggedDays => _hasServerRewardState
+      ? _rewardActivityDates.map(DateTime.parse).map(_dateOnly).toSet()
+      : _meals.map((meal) => _dateOnly(meal.timestamp.toLocal())).toSet();
   Set<DateTime> get streakDays => {
         ...loggedDays,
         ..._shieldedDays.map(DateTime.tryParse).whereType<DateTime>(),
@@ -69,7 +73,9 @@ class AppProvider extends ChangeNotifier {
     return best;
   }
 
-  bool chestUnlocked(DateTime date, String period) => _meals.any((meal) =>
+  bool chestUnlocked(DateTime date, String period) => _hasServerRewardState
+      ? (_rewardChestPeriods[_dateKey(date)] ?? const <String>[]).contains(period)
+      : _meals.any((meal) =>
       _dateOnly(meal.timestamp.toLocal()) == _dateOnly(date) &&
       _mealPeriod(meal.mealType, meal.timestamp.toLocal()) == period);
 
@@ -96,68 +102,69 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<bool> claimChest(DateTime date, String period) async {
-    final key = '${_dateKey(date)}:$period';
-    if (!chestUnlocked(date, period) || _claimedChests.contains(key))
+    try {
+      _applyRewardSnapshot(await _api.claimRewardChest(date, period));
+      notifyListeners();
+      return true;
+    } catch (_) {
       return false;
-    _claimedChests.add(key);
-    _diamonds += 5;
-    await _storage.saveClaimedChests(_claimedChests);
-    await _storage.saveDiamonds(_diamonds);
-    notifyListeners();
-    return true;
+    }
   }
 
   Future<bool> buyStreakFreezer() async {
-    if (_diamonds < 60 || _streakFreezers >= 2) return false;
-    _diamonds -= 60;
-    _streakFreezers++;
-    await _storage.saveDiamonds(_diamonds);
-    await _storage.saveStreakFreezers(_streakFreezers);
-    notifyListeners();
-    return true;
+    try {
+      _applyRewardSnapshot(await _api.buyStreakShield());
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _loadRewardState() async {
     final account = await AuthService().currentUser;
     _storage.setRewardScope(account?.id ?? 'guest');
-    _diamonds = await _storage.getDiamonds();
-    _claimedChests = await _storage.getClaimedChests();
-    _streakFreezers = await _storage.getStreakFreezers();
-    _shieldedDays = await _storage.getShieldedDays();
-    _rewardedStreakMilestones = await _storage.getRewardedStreakMilestones();
-  }
-
-  Future<void> _awardStreakMilestones() async {
-    const rewards = {3: 10, 7: 25, 14: 50, 30: 100, 60: 200, 100: 400};
-    var awarded = false;
-    for (final entry in rewards.entries) {
-      if (currentStreak >= entry.key &&
-          _rewardedStreakMilestones.add(entry.key)) {
-        _diamonds += entry.value;
-        awarded = true;
-      }
-    }
-    if (awarded) {
-      await _storage.saveDiamonds(_diamonds);
-      await _storage.saveRewardedStreakMilestones(_rewardedStreakMilestones);
+    _hasServerRewardState = false;
+    _diamonds = 0;
+    _streakFreezers = 0;
+    _claimedChests = {};
+    _shieldedDays = {};
+    _rewardActivityDates = {};
+    _rewardChestPeriods = {};
+    if (account != null) {
+      final cached = await _storage.loadRewardSnapshot();
+      if (cached != null) _applyRewardSnapshot(cached, persist: false);
     }
   }
 
-  Future<void> _maybeUseStreakFreezer(DateTime loggedAt) async {
-    if (_streakFreezers <= 0) return;
-    final loggedDay = _dateOnly(loggedAt);
-    final yesterday = loggedDay.subtract(const Duration(days: 1));
-    final twoDaysAgo = loggedDay.subtract(const Duration(days: 2));
-    final actualDays = loggedDays;
-    final yesterdayKey = _dateKey(yesterday);
-    if (actualDays.contains(loggedDay) &&
-        !actualDays.contains(yesterday) &&
-        actualDays.contains(twoDaysAgo) &&
-        !_shieldedDays.contains(yesterdayKey)) {
-      _shieldedDays.add(yesterdayKey);
-      _streakFreezers--;
-      await _storage.saveShieldedDays(_shieldedDays);
-      await _storage.saveStreakFreezers(_streakFreezers);
+  void _applyRewardSnapshot(Map<String, dynamic> snapshot, {bool persist = true}) {
+    _diamonds = (snapshot['diamonds'] as num?)?.toInt() ?? 0;
+    _streakFreezers = (snapshot['streak_shields'] as num?)?.toInt() ?? 0;
+    _rewardActivityDates = (snapshot['activity_dates'] as List<dynamic>? ?? [])
+        .map((value) => value.toString())
+        .toSet();
+    _shieldedDays = (snapshot['shielded_dates'] as List<dynamic>? ?? [])
+        .map((value) => value.toString())
+        .toSet();
+    _claimedChests = (snapshot['claimed_chests'] as List<dynamic>? ?? [])
+        .map((value) => value.toString())
+        .toSet();
+    _rewardChestPeriods = (snapshot['chest_periods'] as Map<String, dynamic>? ?? {})
+        .map((key, value) => MapEntry(
+              key,
+              (value as List<dynamic>).map((period) => period.toString()).toList(),
+            ));
+    _hasServerRewardState = true;
+    if (persist) unawaited(_storage.saveRewardSnapshot(snapshot));
+  }
+
+  Future<void> refreshRewards() async {
+    if (!await _api.hasStoredSession()) return;
+    try {
+      _applyRewardSnapshot(await _api.getRewards());
+      notifyListeners();
+    } catch (_) {
+      // Keep the account-scoped cached snapshot available when offline.
     }
   }
 
@@ -194,8 +201,10 @@ class AppProvider extends ChangeNotifier {
     _carbsGoal = await _storage.getCarbsGoal();
     _fatGoal = await _storage.getFatGoal();
     await _loadRewardState();
-    await _awardStreakMilestones();
-    if (await _api.hasStoredSession()) unawaited(refreshMealsFromBackend());
+    if (await _api.hasStoredSession()) {
+      unawaited(refreshMealsFromBackend());
+      unawaited(refreshRewards());
+    }
   }
 
   Future<void> refreshMealsFromBackend() async {
@@ -212,11 +221,7 @@ class AppProvider extends ChangeNotifier {
       _meals = [...remoteMeals, ...localOnly]
         ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
       await _storage.replaceMeals(_meals);
-      if (_meals.any(
-          (meal) => _dateOnly(meal.timestamp) == _dateOnly(DateTime.now()))) {
-        await _maybeUseStreakFreezer(DateTime.now());
-      }
-      await _awardStreakMilestones();
+      await refreshRewards();
     } catch (_) {
       // Keep the existing local diary visible while the backend is unavailable.
     }
@@ -233,7 +238,7 @@ class AppProvider extends ChangeNotifier {
       _meals = await _api.loadMeals();
       _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       await _storage.replaceMeals(_meals);
-      await _awardStreakMilestones();
+      await refreshRewards();
     } catch (_) {
       // Keep the account's local cache empty rather than show another user's data.
     }
@@ -252,6 +257,9 @@ class AppProvider extends ChangeNotifier {
     _claimedChests = {};
     _shieldedDays = {};
     _rewardedStreakMilestones = {};
+    _rewardActivityDates = {};
+    _rewardChestPeriods = {};
+    _hasServerRewardState = false;
     await _storage.saveCalorieGoal(_calorieGoal);
     await _storage.saveProteinGoal(_proteinGoal);
     await _storage.saveCarbsGoal(_carbsGoal);
@@ -279,8 +287,7 @@ class AppProvider extends ChangeNotifier {
     );
     _meals.add(entry);
     await _storage.saveMeal(entry);
-    await _maybeUseStreakFreezer(timestamp);
-    await _awardStreakMilestones();
+    await refreshRewards();
     notifyListeners();
   }
 
@@ -329,8 +336,7 @@ class AppProvider extends ChangeNotifier {
     );
     _meals.add(entry);
     await _storage.saveMeal(entry);
-    await _maybeUseStreakFreezer(timestamp);
-    await _awardStreakMilestones();
+    await refreshRewards();
     notifyListeners();
   }
 

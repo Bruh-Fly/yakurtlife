@@ -17,6 +17,7 @@ class StorageService {
   String get _shieldedDaysKey => 'yakurtlife_shielded_days_${_rewardScope}_v1';
   String get _rewardedStreakMilestonesKey =>
       'yakurtlife_streak_rewards_${_rewardScope}_v1';
+  String get _rewardSnapshotKey => 'yakurtlife_reward_snapshot_${_rewardScope}_v1';
 
   void setRewardScope(String scope) {
     _rewardScope = scope.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
@@ -57,6 +58,22 @@ class StorageService {
       (await SharedPreferences.getInstance()).setStringList(
         _rewardedStreakMilestonesKey,
         values.map((value) => value.toString()).toList(),
+      );
+
+  Future<Map<String, dynamic>?> loadRewardSnapshot() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_rewardSnapshotKey);
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveRewardSnapshot(Map<String, dynamic> snapshot) async =>
+      (await SharedPreferences.getInstance()).setString(
+        _rewardSnapshotKey,
+        jsonEncode(snapshot),
       );
 
   // ── Meals ──────────────────────────────────────────────────────

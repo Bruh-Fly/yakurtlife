@@ -135,8 +135,8 @@ class RewardsScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   context.tr(
-                    'Rewards are saved on this device. A shield is a one-day streak save and is used automatically after one missed day.',
-                    'Phần thưởng hiện được lưu trên thiết bị này. Khiên tự dùng để bảo vệ chuỗi khi bạn lỡ ghi món trong một ngày.',
+                    'Rewards are synced to your account. A shield protects one missed day and is used automatically.',
+                    'Phần thưởng được đồng bộ với tài khoản. Khiên bảo vệ một ngày bị lỡ và tự động được sử dụng.',
                   ),
                   style: TextStyle(
                       color: p.textSecondary, fontSize: 11, height: 1.35),

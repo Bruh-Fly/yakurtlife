@@ -136,6 +136,63 @@ class UserSubscription(Base):
     )
 
 
+class UserRewardState(Base):
+    __tablename__ = "user_reward_states"
+
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    diamonds: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    streak_shields: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class RewardActivityDay(Base):
+    __tablename__ = "reward_activity_days"
+    __table_args__ = (UniqueConstraint("user_id", "activity_date"),)
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    activity_date: Mapped[date] = mapped_column(Date, index=True)
+    meal_periods: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RewardChestClaim(Base):
+    __tablename__ = "reward_chest_claims"
+    __table_args__ = (UniqueConstraint("user_id", "reward_date", "chest_type"),)
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reward_date: Mapped[date] = mapped_column(Date, index=True)
+    chest_type: Mapped[str] = mapped_column(String(24))
+    diamonds_awarded: Mapped[int] = mapped_column(Integer, default=5, server_default="5")
+    claimed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RewardMilestoneClaim(Base):
+    __tablename__ = "reward_milestone_claims"
+    __table_args__ = (UniqueConstraint("user_id", "milestone_days"),)
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    milestone_days: Mapped[int] = mapped_column(Integer)
+    diamonds_awarded: Mapped[int] = mapped_column(Integer)
+    claimed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RewardShieldUsage(Base):
+    __tablename__ = "reward_shield_usage"
+    __table_args__ = (UniqueConstraint("user_id", "protected_date"),)
+
+    id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    protected_date: Mapped[date] = mapped_column(Date, index=True)
+    consumed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Meal(Base):
     __tablename__ = "meals"
 

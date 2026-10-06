@@ -56,6 +56,28 @@ class ApiClient {
     return _decode(response) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> getRewards() async {
+    final response = await _send('GET', '/api/v1/me/rewards');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> claimRewardChest(DateTime date, String period) async {
+    final response = await _sendJson(
+      'POST',
+      '/api/v1/me/rewards/chests/$period/claim',
+      body: {'date': _dateKey(date)},
+    );
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> buyStreakShield() async {
+    final response = await _sendJson('POST', '/api/v1/me/rewards/streak-shields');
+    return _decode(response) as Map<String, dynamic>;
+  }
+
+  static String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
   Future<Map<String, dynamic>> getSubscription() async {
     final response = await _send('GET', '/api/v1/me/subscription');
     return _decode(response) as Map<String, dynamic>;
