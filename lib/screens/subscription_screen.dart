@@ -198,65 +198,144 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final isPro = _subscription?['is_pro'] == true;
     final price = _product?.price ?? r'$2.00';
     return Scaffold(
-      appBar:
-          AppBar(title: Text(context.tr('YakurtLife Pro', 'YakurtLife Pro'))),
+      backgroundColor: const Color(0xFFFFFBF6),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFFBF6),
+        title: Text(context.tr('YakurtLife Pro', 'YakurtLife Pro')),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(20),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
               children: [
                 Container(
-                  padding: const EdgeInsets.all(22),
+                  height: 206,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [p.brand, p.brand.withValues(alpha: .72)],
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFF4F0FF), Color(0xFFE3FAF3)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    borderRadius: BorderRadius.circular(30),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.workspace_premium_rounded,
-                          color: Colors.white, size: 38),
-                      const SizedBox(height: 12),
-                      Text(
-                        context.tr('More room for healthy habits',
-                            'Theo dõi dinh dưỡng thoải mái hơn'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.tr(
-                          '30 AI food scans every day, with nutrition history and recipe translation kept in one place.',
-                          '30 lượt phân tích món ăn mỗi ngày, cùng lịch sử dinh dưỡng và dịch công thức.',
-                        ),
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
+                  child: Stack(alignment: Alignment.center, children: [
+                    Positioned(
+                        top: 18,
+                        left: 29,
+                        child: Icon(Icons.auto_awesome,
+                            color: Color(0xFFFFCE52), size: 25)),
+                    Positioned(
+                        top: 45,
+                        right: 31,
+                        child: Icon(Icons.auto_awesome,
+                            color: Color(0xFF9F8AF3), size: 20)),
+                    Positioned(
+                        bottom: 15,
+                        left: 33,
+                        child: Icon(Icons.auto_awesome,
+                            color: Color(0xFF6AD7BB), size: 18)),
+                    const Text('🍓   🥣   🥕', style: TextStyle(fontSize: 57)),
+                  ]),
                 ),
                 const SizedBox(height: 18),
-                _PlanRow(
-                  icon: Icons.auto_awesome,
-                  title: context.tr(
-                      '30 AI food scans/day', '30 lượt phân tích AI/ngày'),
-                  subtitle: context.tr(
-                    'Free includes ${_subscription?['free_analyses_per_day'] ?? 5} scans/day.',
-                    'Gói miễn phí có ${_subscription?['free_analyses_per_day'] ?? 5} lượt/ngày.',
-                  ),
+                Text(
+                  context.tr('A little more support for your goals',
+                      'Thêm động lực cho mục tiêu của bạn'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        height: 1.12,
+                        color: const Color(0xFF25252B),
+                      ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  context.tr(
+                      'Simple nutrition tracking, with more room to grow.',
+                      'Theo dõi dinh dưỡng nhẹ nhàng, thoải mái phát triển thói quen.'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: p.textSecondary, height: 1.4),
+                ),
+                const SizedBox(height: 17),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE6FBF5),
+                    borderRadius: BorderRadius.circular(25),
+                    border:
+                        Border.all(color: const Color(0xFF35B995), width: 2),
+                  ),
+                  child: Row(children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(
+                          color: Color(0xFFCBF4E8), shape: BoxShape.circle),
+                      child: const Icon(Icons.favorite_rounded,
+                          color: Color(0xFF16A784)),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(context.tr('Monthly plan', 'Gói hàng tháng'),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w800, fontSize: 17)),
+                          Text(
+                              context.tr('Cancel anytime',
+                                  'Có thể hủy bất cứ lúc nào'),
+                              style: TextStyle(
+                                  color: p.textSecondary, fontSize: 12)),
+                        ])),
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(_product?.price ?? r'$2.00',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900, fontSize: 20)),
+                          Text(context.tr('/ month', '/ tháng'),
+                              style: TextStyle(
+                                  color: p.textSecondary, fontSize: 12)),
+                        ]),
+                  ]),
+                ),
+                if (_product == null && !isPro)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      context.tr(
+                          'Target price. Google Play will show your local price when billing is set up.',
+                          'Giá dự kiến. Google Play sẽ hiển thị giá theo khu vực khi thanh toán được cấu hình.'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
+                    ),
+                  ),
+                const SizedBox(height: 15),
+                _PlanRow(
+                  icon: Icons.auto_awesome_rounded,
+                  title: context.tr('30 AI food scans each day',
+                      '30 lượt phân tích món ăn mỗi ngày'),
+                  subtitle:
+                      '${context.tr('Free includes', 'Gói miễn phí gồm')} ${_subscription?['free_analyses_per_day'] ?? 5} ${context.tr('scans per day', 'lượt mỗi ngày')}.',
+                ),
+                const SizedBox(height: 8),
+                _PlanRow(
+                  icon: Icons.translate_rounded,
+                  title: context.tr('Recipes in your language',
+                      'Công thức theo ngôn ngữ của bạn'),
+                  subtitle: context.tr(
+                      'Keep translations and nutrition guidance together.',
+                      'Xem bản dịch và hướng dẫn dinh dưỡng cùng nhau.'),
+                ),
+                const SizedBox(height: 8),
                 _PlanRow(
                   icon: Icons.sync_rounded,
-                  title: context.tr('Pro follows your YakurtLife account',
-                      'Gói Pro gắn với tài khoản YakurtLife'),
-                  subtitle: context.tr(
-                    'Restore the subscription after signing in on another device.',
-                    'Khôi phục đăng ký sau khi đăng nhập trên thiết bị khác.',
-                  ),
+                  title: context.tr(
+                      'Restore across devices', 'Khôi phục trên thiết bị khác'),
+                  subtitle: context.tr('Pro follows your YakurtLife account.',
+                      'Gói Pro gắn với tài khoản YakurtLife.'),
                 ),
                 const SizedBox(height: 12),
                 if (isPro)
@@ -283,14 +362,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.lock_open_rounded),
-                    label: Text(context.tr(
-                      'Subscribe for $price / month',
-                      'Đăng ký với giá $price / tháng',
-                    )),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF242526),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(58),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
+                    ),
+                    label: Text(
+                      '${context.tr('Continue', 'Tiếp tục')} · $price ${context.tr('/ month', '/ tháng')}',
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
                   ),
                 if (!isPro && _product == null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       !_storeAvailable
                           ? context.tr(
@@ -319,7 +406,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       style: TextStyle(color: p.textSecondary),
                     ),
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   context.tr(
                     'Subscription billed monthly by Google Play. The price shown by Google Play at checkout applies. Manage or cancel it from your Google Play subscriptions.',

@@ -7,10 +7,10 @@ import '../services/health_connect_service.dart';
 import '../theme/app_theme.dart';
 import '../services/app_text.dart';
 import 'fasting_screen.dart';
-import 'history_screen.dart';
 import 'track_food_screen.dart';
 import 'day_summary_screen.dart';
 import 'nutrition_screens.dart';
+import 'rewards_screen.dart';
 import '../widgets/meal_card.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -45,7 +45,7 @@ class _TodayScreenState extends State<TodayScreen> {
         final burned = _selectedDate == _day(DateTime.now())
             ? life.activityCaloriesToday
             : 0;
-        final dateLabel = _dateLabel(_selectedDate);
+        final dateLabel = _dateLabel(context, _selectedDate);
 
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -71,21 +71,57 @@ class _TodayScreenState extends State<TodayScreen> {
                         ],
                       ),
                     ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RewardsScreen())),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 8),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.local_fire_department_rounded,
+                              color: Color(0xFFFF8D2C), size: 21),
+                          const SizedBox(width: 2),
+                          Text('${provider.currentStreak}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w800, fontSize: 12)),
+                        ]),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RewardsScreen())),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 8),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.diamond_rounded,
+                              color: Color(0xFF278CE8), size: 19),
+                          const SizedBox(width: 2),
+                          Text('${provider.diamonds}',
+                              style: const TextStyle(
+                                  color: Color(0xFF278CE8),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12)),
+                        ]),
+                      ),
+                    ),
                     IconButton(
-                        onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const HistoryScreen())),
-                        icon: Icon(Icons.calendar_month_outlined,
-                            color: p.textPrimary)),
+                      tooltip: context.tr('Choose a date', 'Chọn ngày'),
+                      onPressed: _pickDate,
+                      icon: Icon(Icons.calendar_month_outlined,
+                          color: p.textPrimary),
+                    ),
                   ],
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-                child: _WeekStrip(
-                    selected: _selectedDate,
-                    onSelect: (date) => setState(() => _selectedDate = date))),
             SliverToBoxAdapter(
                 child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
@@ -195,11 +231,11 @@ class _TodayScreenState extends State<TodayScreen> {
                                   .titleMedium
                                   ?.copyWith(fontSize: 17))),
                       TextButton(
-                            onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => NutritionItemsScreen(
-                                        date: _selectedDate))),
+                          onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => NutritionItemsScreen(
+                                      date: _selectedDate))),
                           child: Text(context.tr('More', 'Thêm')))
                     ]))),
             SliverToBoxAdapter(
@@ -402,11 +438,13 @@ class _TodayScreenState extends State<TodayScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  Text('${life.steps} Steps',
+                                  Text(
+                                      '${life.steps} ${context.tr('steps', 'bước')}',
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 17)),
-                                  Text('Goal ${life.stepGoal}',
+                                  Text(
+                                      '${context.tr('Goal', 'Mục tiêu')} ${life.stepGoal}',
                                       style: TextStyle(
                                           color: p.textSecondary, fontSize: 12))
                                 ])),
@@ -424,7 +462,8 @@ class _TodayScreenState extends State<TodayScreen> {
                               color: p.brand),
                           const SizedBox(height: 7),
                           Row(children: [
-                            Text('${life.activityCaloriesToday} kcal burned',
+                            Text(
+                                '${life.activityCaloriesToday} ${context.tr('kcal burned', 'kcal đã đốt')}',
                                 style: TextStyle(
                                     color: p.textSecondary, fontSize: 12)),
                             const Spacer(),
@@ -482,12 +521,12 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                        child: Text('Food diary',
+                        child: Text(context.tr('Food diary', 'Nhật ký món ăn'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontSize: 17))),
-                    Text('${meals.length} món',
+                    Text('${meals.length} ${context.tr('foods', 'món')}',
                         style: TextStyle(color: p.textSecondary, fontSize: 12)),
                   ],
                 ),
@@ -531,6 +570,18 @@ class _TodayScreenState extends State<TodayScreen> {
                       child: const Text('Lưu'))
                 ]));
     if (result != null) await life.setSteps(result);
+  }
+
+  Future<void> _pickDate() async {
+    final today = _day(DateTime.now());
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate.isAfter(today) ? today : _selectedDate,
+      firstDate: DateTime(2010),
+      lastDate: today,
+      helpText: context.tr('Choose diary date', 'Chọn ngày nhật ký'),
+    );
+    if (chosen != null && mounted) setState(() => _selectedDate = _day(chosen));
   }
 
   void _openDaySummary(BuildContext context) => Navigator.push(context,
@@ -851,10 +902,12 @@ class _TodayScreenState extends State<TodayScreen> {
     if (result == true) await life.saveNote(mood: mood, note: note.text);
   }
 
-  String _dateLabel(DateTime date) {
+  String _dateLabel(BuildContext context, DateTime date) {
     final today = _day(DateTime.now());
-    if (date == today) return 'Today';
-    if (date == today.subtract(const Duration(days: 1))) return 'Yesterday';
+    if (date == today) return context.tr('Today', 'Hôm nay');
+    if (date == today.subtract(const Duration(days: 1))) {
+      return context.tr('Yesterday', 'Hôm qua');
+    }
     return '${date.month}/${date.day}';
   }
 }
@@ -899,13 +952,17 @@ class _ProBanner extends StatelessWidget {
                 child: Row(children: [
                   Icon(Icons.auto_awesome, color: p.brand),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        Text('Khám phá YakurtLife Pro',
+                        Text(
+                            context.tr('Discover YakurtLife Pro',
+                                'Khám phá YakurtLife Pro'),
                             style: TextStyle(fontWeight: FontWeight.w700)),
-                        Text('Kế hoạch và công thức phù hợp với bạn',
+                        Text(
+                            context.tr('Plans and recipes made for you',
+                                'Kế hoạch và công thức phù hợp với bạn'),
                             style: TextStyle(fontSize: 11))
                       ])),
                   Icon(Icons.chevron_right, color: p.brand)
@@ -986,10 +1043,11 @@ class _MeasurementsCard extends StatelessWidget {
               border: Border.all(color: p.outline, width: 1.5),
               borderRadius: BorderRadius.circular(23)),
           child: Column(children: [
-            const Text('Weight',
+            Text(context.tr('Weight', 'Cân nặng'),
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('Goal: ${life.goalWeightKg.toStringAsFixed(1)} kg',
+            Text(
+                '${context.tr('Goal', 'Mục tiêu')}: ${life.goalWeightKg.toStringAsFixed(1)} kg',
                 style: TextStyle(color: p.textSecondary)),
             const SizedBox(height: 15),
             Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
@@ -1003,69 +1061,12 @@ class _MeasurementsCard extends StatelessWidget {
                   onPressed: () => onAdjust(.1),
                   icon: const Icon(Icons.add_circle_outline, size: 39))
             ]),
-            Text('Daily target adjusts with weight',
+            Text(
+                context.tr('Daily target adjusts with weight',
+                    'Mục tiêu hằng ngày tự điều chỉnh theo cân nặng'),
                 style: TextStyle(color: p.textSecondary, fontSize: 11))
           ]))
     ]);
-  }
-}
-
-class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({required this.selected, required this.onSelect});
-  final DateTime selected;
-  final ValueChanged<DateTime> onSelect;
-
-  static const _weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final today = DateTime.now();
-    final monday = DateTime(today.year, today.month, today.day)
-        .subtract(Duration(days: today.weekday - 1));
-    return SizedBox(
-      height: 81,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(15, 15, 15, 4),
-        scrollDirection: Axis.horizontal,
-        itemCount: 7,
-        separatorBuilder: (_, __) => const SizedBox(width: 7),
-        itemBuilder: (context, index) {
-          final date = monday.add(Duration(days: index));
-          final active = date == selected;
-          return InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: () => onSelect(date),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 48,
-              decoration: BoxDecoration(
-                color: active ? p.brand : p.surface,
-                borderRadius: BorderRadius.circular(17),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(_weekdays[index],
-                      style: TextStyle(
-                          color: active
-                              ? p.onBrand.withOpacity(.72)
-                              : p.textSecondary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  Text('${date.day}',
-                      style: TextStyle(
-                          color: active ? p.onBrand : p.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700)),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
   }
 }
 
@@ -1205,12 +1206,16 @@ class _EmptyMeals extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
                 isToday
-                    ? 'Chưa có món ăn hôm nay'
-                    : 'Chưa có món ăn trong ngày này',
+                    ? context.tr('No food logged today yet',
+                        'Hôm nay chưa có món ăn nào')
+                    : context.tr('No food logged on this day',
+                        'Ngày này chưa có món ăn nào'),
                 style: TextStyle(
                     color: p.textPrimary, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('Chạm dấu + trong Nutrition để ghi lại bữa ăn đầu tiên.',
+            Text(
+                context.tr('Tap + in Nutrition to log your first meal.',
+                    'Chạm dấu + trong Dinh dưỡng để ghi lại bữa ăn đầu tiên.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: p.textSecondary, fontSize: 12)),
           ],

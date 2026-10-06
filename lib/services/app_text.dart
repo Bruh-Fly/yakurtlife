@@ -293,7 +293,8 @@ const _translations = <String, Map<String, String>>{
     'hi': 'रेसिपी में आपका स्वागत है!',
     'ar': 'مرحبًا بك في الوصفات!',
   },
-  'Transform your cooking experience into a delightful and rewarding adventure.': {
+  'Transform your cooking experience into a delightful and rewarding adventure.':
+      {
     'es':
         'Convierte tu experiencia culinaria en una aventura divertida y gratificante.',
     'fr':
@@ -302,7 +303,8 @@ const _translations = <String, Map<String, String>>{
     'hi': 'खाना पकाने को एक आनंददायक और उपयोगी अनुभव बनाएं।',
     'ar': 'حوّل تجربة الطهي إلى رحلة ممتعة ومفيدة.',
   },
-  'Let’s start by answering a few quick questions about your cooking habits and preferences.': {
+  'Let’s start by answering a few quick questions about your cooking habits and preferences.':
+      {
     'es':
         'Empecemos con unas preguntas sobre tus hábitos y preferencias al cocinar.',
     'fr':
@@ -668,7 +670,8 @@ const _translations = <String, Map<String, String>>{
     'hi': 'यहाँ देखने के लिए रेसिपी से सामग्री जोड़ें।',
     'ar': 'أضف مكونات من وصفة لتظهر هنا.',
   },
-  'Recipe data by TheMealDB · nutrition values are not supplied for every recipe.': {
+  'Recipe data by TheMealDB · nutrition values are not supplied for every recipe.':
+      {
     'es':
         'Datos de TheMealDB · algunas recetas no incluyen valores nutricionales.',
     'fr':
@@ -791,7 +794,8 @@ const _translations = <String, Map<String, String>>{
     'hi': 'अनुवाद उपलब्ध नहीं; मूल सामग्री दिखाई जा रही है।',
     'ar': 'الترجمة غير متاحة؛ يتم عرض النص الأصلي.',
   },
-  'Recipe instructions provided by TheMealDB. Nutrition information may not be available.': {
+  'Recipe instructions provided by TheMealDB. Nutrition information may not be available.':
+      {
     'es':
         'Instrucciones de TheMealDB. Puede que no haya información nutricional.',
     'fr':
@@ -1012,7 +1016,8 @@ const _translations = <String, Map<String, String>>{
   },
   'Could not reach the recipe catalog. Check your internet connection.': {
     'es': 'No se pudo conectar al catálogo. Comprueba tu conexión a Internet.',
-    'fr': 'Impossible de joindre le catalogue. Vérifiez votre connexion Internet.',
+    'fr':
+        'Impossible de joindre le catalogue. Vérifiez votre connexion Internet.',
     'zh': '无法连接食谱目录，请检查网络连接。',
     'hi': 'रेसिपी सूची से कनेक्ट नहीं हो सका। इंटरनेट कनेक्शन जाँचें।',
     'ar': 'تعذر الوصول إلى قائمة الوصفات. تحقق من اتصال الإنترنت.',
@@ -1037,5 +1042,760 @@ const _translations = <String, Map<String, String>>{
     'zh': '在线搜索暂时不可用。',
     'hi': 'ऑनलाइन खोज अभी उपलब्ध नहीं है।',
     'ar': 'البحث عبر الإنترنت غير متاح مؤقتًا.',
+  },
+  'Account & goals': {
+    'es': 'Cuenta y objetivos',
+    'fr': 'Compte et objectifs',
+    'zh': '账户与目标',
+    'hi': 'खाता और लक्ष्य',
+    'ar': 'الحساب والأهداف'
+  },
+  'Weight progress': {
+    'es': 'Progreso del peso',
+    'fr': 'Évolution du poids',
+    'zh': '体重进度',
+    'hi': 'वज़न की प्रगति',
+    'ar': 'تقدم الوزن'
+  },
+  'Update': {
+    'es': 'Actualizar',
+    'fr': 'Mettre à jour',
+    'zh': '更新',
+    'hi': 'अपडेट करें',
+    'ar': 'تحديث'
+  },
+  'Add your first weight to follow progress': {
+    'es': 'Añade tu primer peso para seguir tu progreso',
+    'fr': 'Ajoutez votre premier poids pour suivre vos progrès',
+    'zh': '添加首次体重，开始追踪进度',
+    'hi': 'प्रगति देखने के लिए अपना पहला वज़न जोड़ें',
+    'ar': 'أضف وزنك الأول لمتابعة تقدمك'
+  },
+  'entries': {
+    'es': 'registros',
+    'fr': 'entrées',
+    'zh': '次记录',
+    'hi': 'प्रविष्टियाँ',
+    'ar': 'إدخالات'
+  },
+  'Previous': {
+    'es': 'Anterior',
+    'fr': 'Précédent',
+    'zh': '上次',
+    'hi': 'पिछला',
+    'ar': 'السابق'
+  },
+  'Weight is saved on this device.': {
+    'es': 'El peso se guarda en este dispositivo.',
+    'fr': 'Le poids est enregistré sur cet appareil.',
+    'zh': '体重数据保存在此设备上。',
+    'hi': 'वज़न इस डिवाइस पर सेव होता है।',
+    'ar': 'يُحفظ الوزن على هذا الجهاز.'
+  },
+  'Daily goal': {
+    'es': 'Objetivo diario',
+    'fr': 'Objectif quotidien',
+    'zh': '每日目标',
+    'hi': 'दैनिक लक्ष्य',
+    'ar': 'الهدف اليومي'
+  },
+  'Edit': {
+    'es': 'Editar',
+    'fr': 'Modifier',
+    'zh': '编辑',
+    'hi': 'बदलें',
+    'ar': 'تعديل'
+  },
+  'Nutrition goals': {
+    'es': 'Objetivos nutricionales',
+    'fr': 'Objectifs nutritionnels',
+    'zh': '营养目标',
+    'hi': 'पोषण लक्ष्य',
+    'ar': 'أهداف التغذية'
+  },
+  'Overview': {
+    'es': 'Resumen',
+    'fr': 'Aperçu',
+    'zh': '概览',
+    'hi': 'अवलोकन',
+    'ar': 'نظرة عامة'
+  },
+  'Notifications, units and privacy': {
+    'es': 'Notificaciones, unidades y privacidad',
+    'fr': 'Notifications, unités et confidentialité',
+    'zh': '通知、单位和隐私',
+    'hi': 'सूचनाएँ, इकाइयाँ और गोपनीयता',
+    'ar': 'الإشعارات والوحدات والخصوصية'
+  },
+  'About YakurtLife': {
+    'es': 'Acerca de YakurtLife',
+    'fr': 'À propos de YakurtLife',
+    'zh': '关于 YakurtLife',
+    'hi': 'YakurtLife के बारे में',
+    'ar': 'حول YakurtLife'
+  },
+  'Your nutrition companion': {
+    'es': 'Tu compañero de nutrición',
+    'fr': 'Votre compagnon nutrition',
+    'zh': '你的营养助手',
+    'hi': 'आपका पोषण साथी',
+    'ar': 'رفيقك الغذائي'
+  },
+  'Sign out on this device': {
+    'es': 'Cerrar sesión en este dispositivo',
+    'fr': 'Se déconnecter de cet appareil',
+    'zh': '退出此设备上的账号',
+    'hi': 'इस डिवाइस से साइन आउट करें',
+    'ar': 'تسجيل الخروج من هذا الجهاز'
+  },
+  'Update weight': {
+    'es': 'Actualizar peso',
+    'fr': 'Mettre à jour le poids',
+    'zh': '更新体重',
+    'hi': 'वज़न अपडेट करें',
+    'ar': 'تحديث الوزن'
+  },
+  'Calorie goal': {
+    'es': 'Objetivo de calorías',
+    'fr': 'Objectif calorique',
+    'zh': '卡路里目标',
+    'hi': 'कैलोरी लक्ष्य',
+    'ar': 'هدف السعرات'
+  },
+  'Daily calories': {
+    'es': 'Calorías diarias',
+    'fr': 'Calories quotidiennes',
+    'zh': '每日卡路里',
+    'hi': 'दैनिक कैलोरी',
+    'ar': 'السعرات اليومية'
+  },
+  'Sign out?': {
+    'es': '¿Cerrar sesión?',
+    'fr': 'Se déconnecter ?',
+    'zh': '要退出登录吗？',
+    'hi': 'साइन आउट करें?',
+    'ar': 'هل تريد تسجيل الخروج؟'
+  },
+  'You can sign in again with Google any time.': {
+    'es': 'Puedes volver a iniciar sesión con Google cuando quieras.',
+    'fr': 'Vous pourrez vous reconnecter avec Google à tout moment.',
+    'zh': '你可以随时重新使用 Google 登录。',
+    'hi': 'आप कभी भी Google से फिर साइन इन कर सकते हैं।',
+    'ar': 'يمكنك تسجيل الدخول مجددًا باستخدام Google في أي وقت.'
+  },
+  'Stay': {
+    'es': 'Quedarme',
+    'fr': 'Rester',
+    'zh': '留下',
+    'hi': 'रुकें',
+    'ar': 'البقاء'
+  },
+  'Build healthy habits together': {
+    'es': 'Creemos hábitos saludables juntos',
+    'fr': 'Créons ensemble de bonnes habitudes',
+    'zh': '一起养成健康习惯',
+    'hi': 'मिलकर स्वस्थ आदतें बनाएँ',
+    'ar': 'لننشئ عادات صحية معًا'
+  },
+  'Invite a friend to follow your goals': {
+    'es': 'Invita a un amigo a seguir tus objetivos',
+    'fr': 'Invitez un ami à suivre vos objectifs',
+    'zh': '邀请朋友一起追踪目标',
+    'hi': 'अपने लक्ष्यों के लिए किसी मित्र को आमंत्रित करें',
+    'ar': 'ادعُ صديقًا لمتابعة أهدافك'
+  },
+  'Invite copied': {
+    'es': 'Invitación copiada',
+    'fr': 'Invitation copiée',
+    'zh': '邀请已复制',
+    'hi': 'निमंत्रण कॉपी किया गया',
+    'ar': 'تم نسخ الدعوة'
+  },
+  'Invite': {
+    'es': 'Invitar',
+    'fr': 'Inviter',
+    'zh': '邀请',
+    'hi': 'आमंत्रित करें',
+    'ar': 'دعوة'
+  },
+  'YakurtLife account': {
+    'es': 'Cuenta de YakurtLife',
+    'fr': 'Compte YakurtLife',
+    'zh': 'YakurtLife 账号',
+    'hi': 'YakurtLife खाता',
+    'ar': 'حساب YakurtLife'
+  },
+  'Google connected': {
+    'es': 'Google conectado',
+    'fr': 'Google connecté',
+    'zh': '已连接 Google',
+    'hi': 'Google जुड़ा हुआ है',
+    'ar': 'Google متصل'
+  },
+  'Energy': {
+    'es': 'Energía',
+    'fr': 'Énergie',
+    'zh': '能量',
+    'hi': 'ऊर्जा',
+    'ar': 'الطاقة'
+  },
+  'kcal / day': {
+    'es': 'kcal / día',
+    'fr': 'kcal / jour',
+    'zh': '千卡 / 天',
+    'hi': 'किलो कैलोरी / दिन',
+    'ar': 'سعرة / يوم'
+  },
+  'Foods logged': {
+    'es': 'Alimentos registrados',
+    'fr': 'Aliments enregistrés',
+    'zh': '已记录食物',
+    'hi': 'लॉग किए गए भोजन',
+    'ar': 'الأطعمة المسجلة'
+  },
+  'Kcal today': {
+    'es': 'Kcal hoy',
+    'fr': 'Kcal aujourd’hui',
+    'zh': '今日千卡',
+    'hi': 'आज की कैलोरी',
+    'ar': 'سعرات اليوم'
+  },
+  'steps': {'es': 'pasos', 'fr': 'pas', 'zh': '步', 'hi': 'कदम', 'ar': 'خطوات'},
+  'kcal burned': {
+    'es': 'kcal quemadas',
+    'fr': 'kcal brûlées',
+    'zh': '消耗千卡',
+    'hi': 'कैलोरी बर्न',
+    'ar': 'سعرة محروقة'
+  },
+  'Food diary': {
+    'es': 'Diario de alimentos',
+    'fr': 'Journal alimentaire',
+    'zh': '饮食日志',
+    'hi': 'भोजन डायरी',
+    'ar': 'سجل الطعام'
+  },
+  'foods': {
+    'es': 'alimentos',
+    'fr': 'aliments',
+    'zh': '种食物',
+    'hi': 'खाद्य पदार्थ',
+    'ar': 'أطعمة'
+  },
+  'Weight goal': {
+    'es': 'Objetivo de peso',
+    'fr': 'Objectif de poids',
+    'zh': '体重目标',
+    'hi': 'वज़न लक्ष्य',
+    'ar': 'هدف الوزن'
+  },
+  'Discover YakurtLife Pro': {
+    'es': 'Descubre YakurtLife Pro',
+    'fr': 'Découvrez YakurtLife Pro',
+    'zh': '了解 YakurtLife Pro',
+    'hi': 'YakurtLife Pro देखें',
+    'ar': 'اكتشف YakurtLife Pro'
+  },
+  'Plans and recipes made for you': {
+    'es': 'Planes y recetas para ti',
+    'fr': 'Des plans et recettes pour vous',
+    'zh': '为你打造的计划和食谱',
+    'hi': 'आपके लिए योजनाएँ और रेसिपी',
+    'ar': 'خطط ووصفات تناسبك'
+  },
+  'No food logged today yet': {
+    'es': 'Aún no has registrado alimentos hoy',
+    'fr': 'Aucun aliment enregistré aujourd’hui',
+    'zh': '今天还没有记录食物',
+    'hi': 'आज अभी तक कोई भोजन लॉग नहीं किया',
+    'ar': 'لم تسجل طعامًا اليوم بعد'
+  },
+  'No food logged on this day': {
+    'es': 'No hay alimentos registrados este día',
+    'fr': 'Aucun aliment enregistré ce jour-là',
+    'zh': '这一天没有记录食物',
+    'hi': 'इस दिन कोई भोजन लॉग नहीं किया गया',
+    'ar': 'لم يتم تسجيل طعام في هذا اليوم'
+  },
+  'Tap + in Nutrition to log your first meal.': {
+    'es': 'Toca + en Nutrición para registrar tu primera comida.',
+    'fr': 'Touchez + dans Nutrition pour enregistrer votre premier repas.',
+    'zh': '点按营养页面中的 + 记录第一餐。',
+    'hi': 'पहला भोजन लॉग करने के लिए पोषण में + दबाएँ।',
+    'ar': 'اضغط على + في التغذية لتسجيل وجبتك الأولى.'
+  },
+  'Streak & diamonds': {
+    'es': 'Racha y diamantes',
+    'fr': 'Série et diamants',
+    'zh': '连续记录与钻石',
+    'hi': 'स्ट्रीक और हीरे',
+    'ar': 'السلسلة والماس'
+  },
+  'Your next milestone': {
+    'es': 'Tu próximo hito',
+    'fr': 'Votre prochain objectif',
+    'zh': '下一个里程碑',
+    'hi': 'आपका अगला पड़ाव',
+    'ar': 'إنجازك التالي'
+  },
+  'This week': {
+    'es': 'Esta semana',
+    'fr': 'Cette semaine',
+    'zh': '本周',
+    'hi': 'इस सप्ताह',
+    'ar': 'هذا الأسبوع'
+  },
+  'Today’s diamond chests': {
+    'es': 'Cofres de diamantes de hoy',
+    'fr': 'Coffres de diamants du jour',
+    'zh': '今日钻石宝箱',
+    'hi': 'आज के डायमंड चेस्ट',
+    'ar': 'صناديق الماس اليوم'
+  },
+  'Streak shop': {
+    'es': 'Tienda de rachas',
+    'fr': 'Boutique des séries',
+    'zh': '连续记录商店',
+    'hi': 'स्ट्रीक शॉप',
+    'ar': 'متجر السلسلة'
+  },
+  'day streak': {
+    'es': 'días seguidos',
+    'fr': 'jours consécutifs',
+    'zh': '天连续记录',
+    'hi': 'दिन की स्ट्रीक',
+    'ar': 'أيام متتالية'
+  },
+  'Longest streak': {
+    'es': 'Racha más larga',
+    'fr': 'Plus longue série',
+    'zh': '最长连续记录',
+    'hi': 'सबसे लंबी स्ट्रीक',
+    'ar': 'أطول سلسلة'
+  },
+  'days': {'es': 'días', 'fr': 'jours', 'zh': '天', 'hi': 'दिन', 'ar': 'أيام'},
+  'Log breakfast, lunch or dinner to unlock a chest. Claim it to save your diamonds.':
+      {
+    'es':
+        'Registra el desayuno, almuerzo o cena para abrir un cofre. Reclámalo para guardar tus diamantes.',
+    'fr':
+        'Enregistrez le petit-déjeuner, le déjeuner ou le dîner pour ouvrir un coffre. Réclamez-le pour conserver vos diamants.',
+    'zh': '记录早餐、午餐或晚餐即可解锁宝箱。点击领取以保存钻石。',
+    'hi':
+        'चेस्ट खोलने के लिए नाश्ता, दोपहर या रात का खाना लॉग करें। हीरे पाने के लिए दावा करें।',
+    'ar': 'سجل الإفطار أو الغداء أو العشاء لفتح صندوق. استلمه لحفظ الماسات.'
+  },
+  'Morning Boost Chest': {
+    'es': 'Cofre de energía matutina',
+    'fr': 'Coffre énergie du matin',
+    'zh': '晨间活力宝箱',
+    'hi': 'सुबह की ऊर्जा चेस्ट',
+    'ar': 'صندوق نشاط الصباح'
+  },
+  'Midday Balance Chest': {
+    'es': 'Cofre de equilibrio del mediodía',
+    'fr': 'Coffre équilibre de midi',
+    'zh': '午间平衡宝箱',
+    'hi': 'दोपहर संतुलन चेस्ट',
+    'ar': 'صندوق توازن منتصف اليوم'
+  },
+  'Evening Energy Chest': {
+    'es': 'Cofre de energía nocturna',
+    'fr': 'Coffre énergie du soir',
+    'zh': '晚间活力宝箱',
+    'hi': 'शाम की ऊर्जा चेस्ट',
+    'ar': 'صندوق طاقة المساء'
+  },
+  'Log breakfast to unlock.': {
+    'es': 'Registra el desayuno para desbloquearlo.',
+    'fr': 'Enregistrez le petit-déjeuner pour le débloquer.',
+    'zh': '记录早餐即可解锁。',
+    'hi': 'अनलॉक करने के लिए नाश्ता लॉग करें।',
+    'ar': 'سجل الإفطار لفتحه.'
+  },
+  'Log lunch or a snack to unlock.': {
+    'es': 'Registra el almuerzo o un tentempié para desbloquearlo.',
+    'fr': 'Enregistrez le déjeuner ou une collation pour le débloquer.',
+    'zh': '记录午餐或加餐即可解锁。',
+    'hi': 'अनलॉक करने के लिए दोपहर का खाना या स्नैक लॉग करें।',
+    'ar': 'سجل الغداء أو وجبة خفيفة لفتحه.'
+  },
+  'Log dinner to unlock.': {
+    'es': 'Registra la cena para desbloquearlo.',
+    'fr': 'Enregistrez le dîner pour le débloquer.',
+    'zh': '记录晚餐即可解锁。',
+    'hi': 'अनलॉक करने के लिए रात का खाना लॉग करें।',
+    'ar': 'سجل العشاء لفتحه.'
+  },
+  'Claimed · 5 diamonds': {
+    'es': 'Reclamado · 5 diamantes',
+    'fr': 'Récupéré · 5 diamants',
+    'zh': '已领取 · 5 颗钻石',
+    'hi': 'दावा किया · 5 हीरे',
+    'ar': 'تم الاستلام · ٥ ماسات'
+  },
+  'Claim 5 diamonds': {
+    'es': 'Reclamar 5 diamantes',
+    'fr': 'Récupérer 5 diamants',
+    'zh': '领取 5 颗钻石',
+    'hi': '5 हीरे पाएँ',
+    'ar': 'استلم ٥ ماسات'
+  },
+  'Collected': {
+    'es': 'Recogido',
+    'fr': 'Collecté',
+    'zh': '已收集',
+    'hi': 'एकत्र किया',
+    'ar': 'تم الجمع'
+  },
+  'Locked': {
+    'es': 'Bloqueado',
+    'fr': 'Verrouillé',
+    'zh': '未解锁',
+    'hi': 'लॉक है',
+    'ar': 'مقفل'
+  },
+  'Streak shield': {
+    'es': 'Escudo de racha',
+    'fr': 'Bouclier de série',
+    'zh': '连续记录护盾',
+    'hi': 'स्ट्रीक शील्ड',
+    'ar': 'درع السلسلة'
+  },
+  'Protect your streak through one missed day.': {
+    'es': 'Protege tu racha si te saltas un día.',
+    'fr': 'Protège votre série après une journée manquée.',
+    'zh': '漏记一天时保护你的连续记录。',
+    'hi': 'एक दिन छूटने पर अपनी स्ट्रीक बचाएँ।',
+    'ar': 'احمِ سلسلتك عند تفويت يوم واحد.'
+  },
+  'Owned': {
+    'es': 'En posesión',
+    'fr': 'Possédés',
+    'zh': '持有',
+    'hi': 'मौजूद',
+    'ar': 'المملوك'
+  },
+  'Get': {
+    'es': 'Obtener',
+    'fr': 'Obtenir',
+    'zh': '获取',
+    'hi': 'पाएँ',
+    'ar': 'احصل'
+  },
+  'A little more support for your goals': {
+    'es': 'Un poco más de apoyo para tus objetivos',
+    'fr': 'Un peu plus de soutien pour vos objectifs',
+    'zh': '为你的目标再添一份助力',
+    'hi': 'आपके लक्ष्यों के लिए थोड़ा और सहारा',
+    'ar': 'مزيد من الدعم لأهدافك'
+  },
+  'Simple nutrition tracking, with more room to grow.': {
+    'es': 'Control nutricional sencillo y más espacio para avanzar.',
+    'fr': 'Un suivi nutritionnel simple pour progresser davantage.',
+    'zh': '轻松记录营养，陪伴习惯成长。',
+    'hi': 'आसान पोषण ट्रैकिंग और आगे बढ़ने की अधिक गुंजाइश।',
+    'ar': 'تتبع بسيط للتغذية ومساحة أكبر للتقدم.'
+  },
+  'Monthly plan': {
+    'es': 'Plan mensual',
+    'fr': 'Offre mensuelle',
+    'zh': '月度方案',
+    'hi': 'मासिक योजना',
+    'ar': 'الخطة الشهرية'
+  },
+  'Cancel anytime': {
+    'es': 'Cancela cuando quieras',
+    'fr': 'Résiliation à tout moment',
+    'zh': '可随时取消',
+    'hi': 'कभी भी रद्द करें',
+    'ar': 'يمكن الإلغاء في أي وقت'
+  },
+  '/ month': {
+    'es': '/ mes',
+    'fr': '/ mois',
+    'zh': '/ 月',
+    'hi': '/ माह',
+    'ar': '/ شهر'
+  },
+  '30 AI food scans each day': {
+    'es': '30 análisis de comida con IA al día',
+    'fr': '30 analyses de repas par IA par jour',
+    'zh': '每天 30 次 AI 食物分析',
+    'hi': 'हर दिन 30 AI भोजन स्कैन',
+    'ar': '٣٠ تحليلًا للطعام بالذكاء الاصطناعي يوميًا'
+  },
+  'Recipes in your language': {
+    'es': 'Recetas en tu idioma',
+    'fr': 'Recettes dans votre langue',
+    'zh': '以你的语言查看食谱',
+    'hi': 'अपनी भाषा में रेसिपी',
+    'ar': 'وصفات بلغتك'
+  },
+  'Keep translations and nutrition guidance together.': {
+    'es': 'Traducciones y consejos nutricionales en un solo lugar.',
+    'fr': 'Traductions et conseils nutritionnels réunis.',
+    'zh': '翻译和营养建议一目了然。',
+    'hi': 'अनुवाद और पोषण मार्गदर्शन एक जगह।',
+    'ar': 'اجمع الترجمات وإرشادات التغذية في مكان واحد.'
+  },
+  'Restore across devices': {
+    'es': 'Restaurar en otros dispositivos',
+    'fr': 'Restaurer sur vos appareils',
+    'zh': '在其他设备恢复订阅',
+    'hi': 'अन्य डिवाइस पर बहाल करें',
+    'ar': 'استعد الاشتراك على أجهزتك الأخرى'
+  },
+  'Pro follows your YakurtLife account.': {
+    'es': 'Pro está vinculado a tu cuenta de YakurtLife.',
+    'fr': 'Pro est associé à votre compte YakurtLife.',
+    'zh': 'Pro 权益与你的 YakurtLife 账号关联。',
+    'hi': 'Pro आपके YakurtLife खाते से जुड़ा है।',
+    'ar': 'يرتبط Pro بحساب YakurtLife الخاص بك.'
+  },
+  'The subscription is not available yet. It must be created in Play Console and installed from a Play testing track.':
+      {
+    'es':
+        'La suscripción aún no está disponible. Créala en Play Console e instala la app desde una pista de prueba de Play.',
+    'fr':
+        'L’abonnement n’est pas encore disponible. Créez-le dans Play Console et installez l’application depuis un canal de test Play.',
+    'zh': '订阅暂不可用。请先在 Play Console 创建，并通过 Play 测试渠道安装应用。',
+    'hi':
+        'सदस्यता अभी उपलब्ध नहीं है। इसे Play Console में बनाएँ और Play टेस्ट ट्रैक से ऐप इंस्टॉल करें।',
+    'ar':
+        'الاشتراك غير متاح بعد. أنشئه في Play Console وثبّت التطبيق من مسار اختبار Play.'
+  },
+  'Google Play billing is unavailable on this device.': {
+    'es': 'Google Play Billing no está disponible en este dispositivo.',
+    'fr': 'Google Play Billing est indisponible sur cet appareil.',
+    'zh': '此设备无法使用 Google Play 结算。',
+    'hi': 'इस डिवाइस पर Google Play बिलिंग उपलब्ध नहीं है।',
+    'ar': 'فواتير Google Play غير متاحة على هذا الجهاز.'
+  },
+  '3 day milestone': {
+    'es': 'Hito de 3 días',
+    'fr': 'Objectif de 3 jours',
+    'zh': '连续 3 天里程碑',
+    'hi': '3 दिन का पड़ाव',
+    'ar': 'إنجاز ٣ أيام'
+  },
+  '7 day milestone': {
+    'es': 'Hito de 7 días',
+    'fr': 'Objectif de 7 jours',
+    'zh': '连续 7 天里程碑',
+    'hi': '7 दिन का पड़ाव',
+    'ar': 'إنجاز ٧ أيام'
+  },
+  '14 day milestone': {
+    'es': 'Hito de 14 días',
+    'fr': 'Objectif de 14 jours',
+    'zh': '连续 14 天里程碑',
+    'hi': '14 दिन का पड़ाव',
+    'ar': 'إنجاز ١٤ يومًا'
+  },
+  '30 day milestone': {
+    'es': 'Hito de 30 días',
+    'fr': 'Objectif de 30 jours',
+    'zh': '连续 30 天里程碑',
+    'hi': '30 दिन का पड़ाव',
+    'ar': 'إنجاز ٣٠ يومًا'
+  },
+  '60 day milestone': {
+    'es': 'Hito de 60 días',
+    'fr': 'Objectif de 60 jours',
+    'zh': '连续 60 天里程碑',
+    'hi': '60 दिन का पड़ाव',
+    'ar': 'إنجاز ٦٠ يومًا'
+  },
+  '100 day milestone': {
+    'es': 'Hito de 100 días',
+    'fr': 'Objectif de 100 jours',
+    'zh': '连续 100 天里程碑',
+    'hi': '100 दिन का पड़ाव',
+    'ar': 'إنجاز ١٠٠ يوم'
+  },
+  'Reach 3 days to earn 10 diamonds': {
+    'es': 'Alcanza 3 días y gana 10 diamantes',
+    'fr': 'Atteignez 3 jours et gagnez 10 diamants',
+    'zh': '连续记录 3 天可获得 10 颗钻石',
+    'hi': '3 दिन पूरे करें और 10 हीरे पाएँ',
+    'ar': 'أكمل ٣ أيام لتحصل على ١٠ ماسات'
+  },
+  'Reach 7 days to earn 25 diamonds': {
+    'es': 'Alcanza 7 días y gana 25 diamantes',
+    'fr': 'Atteignez 7 jours et gagnez 25 diamants',
+    'zh': '连续记录 7 天可获得 25 颗钻石',
+    'hi': '7 दिन पूरे करें और 25 हीरे पाएँ',
+    'ar': 'أكمل ٧ أيام لتحصل على ٢٥ ماسة'
+  },
+  'Reach 14 days to earn 50 diamonds': {
+    'es': 'Alcanza 14 días y gana 50 diamantes',
+    'fr': 'Atteignez 14 jours et gagnez 50 diamants',
+    'zh': '连续记录 14 天可获得 50 颗钻石',
+    'hi': '14 दिन पूरे करें और 50 हीरे पाएँ',
+    'ar': 'أكمل ١٤ يومًا لتحصل على ٥٠ ماسة'
+  },
+  'Reach 30 days to earn 100 diamonds': {
+    'es': 'Alcanza 30 días y gana 100 diamantes',
+    'fr': 'Atteignez 30 jours et gagnez 100 diamants',
+    'zh': '连续记录 30 天可获得 100 颗钻石',
+    'hi': '30 दिन पूरे करें और 100 हीरे पाएँ',
+    'ar': 'أكمل ٣٠ يومًا لتحصل على ١٠٠ ماسة'
+  },
+  'Reach 60 days to earn 200 diamonds': {
+    'es': 'Alcanza 60 días y gana 200 diamantes',
+    'fr': 'Atteignez 60 jours et gagnez 200 diamants',
+    'zh': '连续记录 60 天可获得 200 颗钻石',
+    'hi': '60 दिन पूरे करें और 200 हीरे पाएँ',
+    'ar': 'أكمل ٦٠ يومًا لتحصل على ٢٠٠ ماسة'
+  },
+  'Reach 100 days to earn 400 diamonds': {
+    'es': 'Alcanza 100 días y gana 400 diamantes',
+    'fr': 'Atteignez 100 jours et gagnez 400 diamants',
+    'zh': '连续记录 100 天可获得 400 颗钻石',
+    'hi': '100 दिन पूरे करें और 400 हीरे पाएँ',
+    'ar': 'أكمل ١٠٠ يوم لتحصل على ٤٠٠ ماسة'
+  },
+  'Track a food to keep your streak alive!': {
+    'es': 'Registra un alimento para mantener tu racha.',
+    'fr': 'Enregistrez un aliment pour préserver votre série.',
+    'zh': '记录一道食物，保持连续记录！',
+    'hi': 'स्ट्रीक बनाए रखने के लिए भोजन लॉग करें!',
+    'ar': 'سجل طعامًا لتحافظ على سلسلتك!'
+  },
+  'You logged food today — keep it going!': {
+    'es': 'Ya registraste comida hoy. ¡Sigue así!',
+    'fr': 'Vous avez enregistré un repas aujourd’hui. Continuez !',
+    'zh': '今天已记录食物，继续保持！',
+    'hi': 'आज भोजन लॉग कर लिया — जारी रखें!',
+    'ar': 'سجلت طعامًا اليوم — واصل!'
+  },
+  'Come back tomorrow for another flame.': {
+    'es': 'Vuelve mañana para sumar otro día.',
+    'fr': 'Revenez demain pour ajouter un jour.',
+    'zh': '明天再来点亮下一朵火焰。',
+    'hi': 'एक और दिन जोड़ने के लिए कल वापस आएँ।',
+    'ar': 'عد غدًا لإضافة يوم آخر.'
+  },
+  'One food entry a day keeps your flame glowing.': {
+    'es': 'Registra un alimento al día para mantener viva la llama.',
+    'fr': 'Enregistrez un aliment par jour pour garder la flamme allumée.',
+    'zh': '每天记录一份食物，让火焰持续燃烧。',
+    'hi': 'लौ जलती रखने के लिए रोज़ एक भोजन लॉग करें।',
+    'ar': 'سجل طعامًا كل يوم لتبقى الشعلة متقدة.'
+  },
+  '5 diamonds added to your shop balance!': {
+    'es': '¡Se añadieron 5 diamantes a tu saldo!',
+    'fr': '5 diamants ont été ajoutés à votre solde !',
+    'zh': '已将 5 颗钻石加入余额！',
+    'hi': 'आपके बैलेंस में 5 हीरे जोड़े गए!',
+    'ar': 'تمت إضافة ٥ ماسات إلى رصيدك!'
+  },
+  'Streak shield added to your inventory.': {
+    'es': 'El escudo de racha se añadió a tu inventario.',
+    'fr': 'Le bouclier de série a été ajouté à votre inventaire.',
+    'zh': '连续记录护盾已加入库存。',
+    'hi': 'स्ट्रीक शील्ड आपके इन्वेंट्री में जोड़ी गई।',
+    'ar': 'تمت إضافة درع السلسلة إلى مخزونك.'
+  },
+  'You can keep up to 2 shields.': {
+    'es': 'Puedes tener hasta 2 escudos.',
+    'fr': 'Vous pouvez conserver jusqu’à 2 boucliers.',
+    'zh': '最多可持有 2 个护盾。',
+    'hi': 'आप अधिकतम 2 शील्ड रख सकते हैं।',
+    'ar': 'يمكنك الاحتفاظ بدرعين كحد أقصى.'
+  },
+  'You need 60 diamonds to get a shield.': {
+    'es': 'Necesitas 60 diamantes para obtener un escudo.',
+    'fr': 'Il vous faut 60 diamants pour obtenir un bouclier.',
+    'zh': '需要 60 颗钻石才能兑换护盾。',
+    'hi': 'शील्ड पाने के लिए 60 हीरे चाहिए।',
+    'ar': 'تحتاج إلى ٦٠ ماسة للحصول على درع.'
+  },
+  'Rewards are saved on this device. A shield is a one-day streak save and is used automatically after one missed day.':
+      {
+    'es':
+        'Las recompensas se guardan en este dispositivo. El escudo protege tu racha durante un día perdido y se usa automáticamente.',
+    'fr':
+        'Les récompenses sont enregistrées sur cet appareil. Le bouclier protège votre série après un jour manqué et s’utilise automatiquement.',
+    'zh': '奖励保存在此设备上。护盾会在漏记一天时自动使用，保护连续记录。',
+    'hi':
+        'इनाम इस डिवाइस पर सेव होते हैं। एक दिन छूटने पर शील्ड अपने आप स्ट्रीक बचाती है।',
+    'ar':
+        'تُحفظ المكافآت على هذا الجهاز. يحمي الدرع سلسلتك تلقائيًا عند تفويت يوم واحد.'
+  },
+  'Target price. Google Play will show your local price when billing is set up.':
+      {
+    'es':
+        'Precio previsto. Google Play mostrará el precio local al configurar los pagos.',
+    'fr':
+        'Prix indicatif. Google Play affichera votre prix local une fois le paiement configuré.',
+    'zh': '目标价格。设置付款后，Google Play 会显示当地价格。',
+    'hi':
+        'लक्षित मूल्य। बिलिंग सेटअप के बाद Google Play स्थानीय मूल्य दिखाएगा।',
+    'ar': 'السعر المستهدف. سيعرض Google Play سعرك المحلي بعد إعداد الفوترة.'
+  },
+  'Free includes': {
+    'es': 'El plan gratuito incluye',
+    'fr': 'L’offre gratuite comprend',
+    'zh': '免费版包含',
+    'hi': 'मुफ़्त में शामिल हैं',
+    'ar': 'تتضمن الخطة المجانية'
+  },
+  'scans per day': {
+    'es': 'análisis al día',
+    'fr': 'analyses par jour',
+    'zh': '次分析 / 天',
+    'hi': 'स्कैन प्रतिदिन',
+    'ar': 'عمليات تحليل يوميًا'
+  },
+  'Cancel': {
+    'es': 'Cancelar',
+    'fr': 'Annuler',
+    'zh': '取消',
+    'hi': 'रद्द करें',
+    'ar': 'إلغاء'
+  },
+  'Save': {
+    'es': 'Guardar',
+    'fr': 'Enregistrer',
+    'zh': '保存',
+    'hi': 'सहेजें',
+    'ar': 'حفظ'
+  },
+  'Sign out': {
+    'es': 'Cerrar sesión',
+    'fr': 'Se déconnecter',
+    'zh': '退出登录',
+    'hi': 'साइन आउट करें',
+    'ar': 'تسجيل الخروج'
+  },
+  'Yesterday': {
+    'es': 'Ayer',
+    'fr': 'Hier',
+    'zh': '昨天',
+    'hi': 'कल',
+    'ar': 'أمس'
+  },
+  'Pro is active': {
+    'es': 'Pro está activo',
+    'fr': 'Pro est actif',
+    'zh': 'Pro 已启用',
+    'hi': 'Pro सक्रिय है',
+    'ar': 'Pro نشط'
+  },
+  'Subscription verified': {
+    'es': 'Suscripción verificada',
+    'fr': 'Abonnement vérifié',
+    'zh': '订阅已验证',
+    'hi': 'सदस्यता सत्यापित',
+    'ar': 'تم التحقق من الاشتراك'
+  },
+  'Restore purchases': {
+    'es': 'Restaurar compras',
+    'fr': 'Restaurer les achats',
+    'zh': '恢复购买',
+    'hi': 'खरीदारी बहाल करें',
+    'ar': 'استعادة المشتريات'
   },
 };

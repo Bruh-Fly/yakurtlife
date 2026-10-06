@@ -5,6 +5,7 @@ import '../models/food_result.dart';
 import '../models/meal_entry.dart';
 import '../services/storage_service.dart';
 import '../services/api_client.dart';
+import '../services/auth_service.dart';
 
 class AppProvider extends ChangeNotifier {
   final StorageService _storage = StorageService();
@@ -16,6 +17,11 @@ class AppProvider extends ChangeNotifier {
   double _proteinGoal = 50.0;
   double _carbsGoal = 250.0;
   double _fatGoal = 65.0;
+  int _diamonds = 0;
+  int _streakFreezers = 0;
+  Set<String> _claimedChests = {};
+  Set<String> _shieldedDays = {};
+  Set<int> _rewardedStreakMilestones = {};
 
   // ── Getters ────────────────────────────────────────────────────
   List<MealEntry> get allMeals => _meals;
@@ -23,6 +29,137 @@ class AppProvider extends ChangeNotifier {
   double get proteinGoal => _proteinGoal;
   double get carbsGoal => _carbsGoal;
   double get fatGoal => _fatGoal;
+  int get diamonds => _diamonds;
+  int get streakFreezers => _streakFreezers;
+  Set<DateTime> get loggedDays =>
+      _meals.map((meal) => _dateOnly(meal.timestamp.toLocal())).toSet();
+  Set<DateTime> get streakDays => {
+        ...loggedDays,
+        ..._shieldedDays.map(DateTime.tryParse).whereType<DateTime>(),
+      };
+
+  static DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  int get currentStreak {
+    final days = streakDays;
+    var cursor = _dateOnly(DateTime.now());
+    if (!days.contains(cursor))
+      cursor = cursor.subtract(const Duration(days: 1));
+    var count = 0;
+    while (days.contains(cursor)) {
+      count++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return count;
+  }
+
+  int get longestStreak {
+    final dates = streakDays.toList()..sort();
+    var best = 0;
+    var run = 0;
+    DateTime? previous;
+    for (final date in dates) {
+      run = previous != null && date.difference(previous).inDays == 1
+          ? run + 1
+          : 1;
+      if (run > best) best = run;
+      previous = date;
+    }
+    return best;
+  }
+
+  bool chestUnlocked(DateTime date, String period) => _meals.any((meal) =>
+      _dateOnly(meal.timestamp.toLocal()) == _dateOnly(date) &&
+      _mealPeriod(meal.mealType, meal.timestamp.toLocal()) == period);
+
+  bool chestClaimed(DateTime date, String period) =>
+      _claimedChests.contains('${_dateKey(date)}:$period');
+
+  static String _dateKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  static String _mealPeriod(String type, DateTime timestamp) {
+    switch (type.toLowerCase()) {
+      case 'breakfast':
+        return 'morning';
+      case 'lunch':
+      case 'snack':
+        return 'midday';
+      case 'dinner':
+        return 'evening';
+      default:
+        if (timestamp.hour < 12) return 'morning';
+        if (timestamp.hour < 18) return 'midday';
+        return 'evening';
+    }
+  }
+
+  Future<bool> claimChest(DateTime date, String period) async {
+    final key = '${_dateKey(date)}:$period';
+    if (!chestUnlocked(date, period) || _claimedChests.contains(key))
+      return false;
+    _claimedChests.add(key);
+    _diamonds += 5;
+    await _storage.saveClaimedChests(_claimedChests);
+    await _storage.saveDiamonds(_diamonds);
+    notifyListeners();
+    return true;
+  }
+
+  Future<bool> buyStreakFreezer() async {
+    if (_diamonds < 60 || _streakFreezers >= 2) return false;
+    _diamonds -= 60;
+    _streakFreezers++;
+    await _storage.saveDiamonds(_diamonds);
+    await _storage.saveStreakFreezers(_streakFreezers);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _loadRewardState() async {
+    final account = await AuthService().currentUser;
+    _storage.setRewardScope(account?.id ?? 'guest');
+    _diamonds = await _storage.getDiamonds();
+    _claimedChests = await _storage.getClaimedChests();
+    _streakFreezers = await _storage.getStreakFreezers();
+    _shieldedDays = await _storage.getShieldedDays();
+    _rewardedStreakMilestones = await _storage.getRewardedStreakMilestones();
+  }
+
+  Future<void> _awardStreakMilestones() async {
+    const rewards = {3: 10, 7: 25, 14: 50, 30: 100, 60: 200, 100: 400};
+    var awarded = false;
+    for (final entry in rewards.entries) {
+      if (currentStreak >= entry.key &&
+          _rewardedStreakMilestones.add(entry.key)) {
+        _diamonds += entry.value;
+        awarded = true;
+      }
+    }
+    if (awarded) {
+      await _storage.saveDiamonds(_diamonds);
+      await _storage.saveRewardedStreakMilestones(_rewardedStreakMilestones);
+    }
+  }
+
+  Future<void> _maybeUseStreakFreezer(DateTime loggedAt) async {
+    if (_streakFreezers <= 0) return;
+    final loggedDay = _dateOnly(loggedAt);
+    final yesterday = loggedDay.subtract(const Duration(days: 1));
+    final twoDaysAgo = loggedDay.subtract(const Duration(days: 2));
+    final actualDays = loggedDays;
+    final yesterdayKey = _dateKey(yesterday);
+    if (actualDays.contains(loggedDay) &&
+        !actualDays.contains(yesterday) &&
+        actualDays.contains(twoDaysAgo) &&
+        !_shieldedDays.contains(yesterdayKey)) {
+      _shieldedDays.add(yesterdayKey);
+      _streakFreezers--;
+      await _storage.saveShieldedDays(_shieldedDays);
+      await _storage.saveStreakFreezers(_streakFreezers);
+    }
+  }
 
   List<MealEntry> get todayMeals {
     final now = DateTime.now();
@@ -56,6 +193,8 @@ class AppProvider extends ChangeNotifier {
     _proteinGoal = await _storage.getProteinGoal();
     _carbsGoal = await _storage.getCarbsGoal();
     _fatGoal = await _storage.getFatGoal();
+    await _loadRewardState();
+    await _awardStreakMilestones();
     if (await _api.hasStoredSession()) unawaited(refreshMealsFromBackend());
   }
 
@@ -73,6 +212,11 @@ class AppProvider extends ChangeNotifier {
       _meals = [...remoteMeals, ...localOnly]
         ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
       await _storage.replaceMeals(_meals);
+      if (_meals.any(
+          (meal) => _dateOnly(meal.timestamp) == _dateOnly(DateTime.now()))) {
+        await _maybeUseStreakFreezer(DateTime.now());
+      }
+      await _awardStreakMilestones();
     } catch (_) {
       // Keep the existing local diary visible while the backend is unavailable.
     }
@@ -84,10 +228,12 @@ class AppProvider extends ChangeNotifier {
   Future<void> loadAccountDataFromBackend() async {
     _meals = [];
     await _storage.replaceMeals(_meals);
+    await _loadRewardState();
     try {
       _meals = await _api.loadMeals();
       _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       await _storage.replaceMeals(_meals);
+      await _awardStreakMilestones();
     } catch (_) {
       // Keep the account's local cache empty rather than show another user's data.
     }
@@ -101,6 +247,11 @@ class AppProvider extends ChangeNotifier {
     _proteinGoal = 50;
     _carbsGoal = 250;
     _fatGoal = 65;
+    _diamonds = 0;
+    _streakFreezers = 0;
+    _claimedChests = {};
+    _shieldedDays = {};
+    _rewardedStreakMilestones = {};
     await _storage.saveCalorieGoal(_calorieGoal);
     await _storage.saveProteinGoal(_proteinGoal);
     await _storage.saveCarbsGoal(_carbsGoal);
@@ -128,6 +279,8 @@ class AppProvider extends ChangeNotifier {
     );
     _meals.add(entry);
     await _storage.saveMeal(entry);
+    await _maybeUseStreakFreezer(timestamp);
+    await _awardStreakMilestones();
     notifyListeners();
   }
 
@@ -176,6 +329,8 @@ class AppProvider extends ChangeNotifier {
     );
     _meals.add(entry);
     await _storage.saveMeal(entry);
+    await _maybeUseStreakFreezer(timestamp);
+    await _awardStreakMilestones();
     notifyListeners();
   }
 

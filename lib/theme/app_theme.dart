@@ -182,7 +182,7 @@ class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: p.background,
-      fontFamily: 'Inter',
+      fontFamily: 'sans-serif-rounded',
       extensions: [p],
       iconTheme: IconThemeData(color: p.brand, size: 24),
     );
@@ -204,7 +204,7 @@ class AppTheme {
         headlineMedium: text.headlineMedium
             ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.7),
         titleLarge: text.titleLarge
-            ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4),
+            ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.25),
         titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
         bodyMedium: text.bodyMedium?.copyWith(height: 1.4),
         bodySmall: text.bodySmall?.copyWith(height: 1.35),

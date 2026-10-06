@@ -24,10 +24,10 @@ class ProfileScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(22, 20, 22, 120),
           children: [
-            Text('Tài khoản & mục tiêu',
+            Text(context.tr('Account & goals', 'Tài khoản & mục tiêu'),
                 style: TextStyle(color: p.textSecondary, fontSize: 12)),
             const SizedBox(height: 3),
-            Text('Hồ sơ',
+            Text(context.tr('Profile', 'Hồ sơ'),
                 style: Theme.of(context)
                     .textTheme
                     .headlineMedium
@@ -38,8 +38,8 @@ class ProfileScreen extends StatelessWidget {
             _BuddyCard(),
             const SizedBox(height: 22),
             _SectionHeading(
-                title: 'Tiến độ cân nặng',
-                action: 'Cập nhật',
+                title: context.tr('Weight progress', 'Tiến độ cân nặng'),
+                action: context.tr('Update', 'Cập nhật'),
                 onTap: () => _addWeight(context, life)),
             const SizedBox(height: 10),
             Container(
@@ -56,63 +56,68 @@ class ProfileScreen extends StatelessWidget {
                         Expanded(
                             child: Text(
                                 life.weightHistory.isEmpty
-                                    ? 'Thêm cân nặng đầu tiên để theo dõi tiến độ'
+                                    ? context.tr(
+                                        'Add your first weight to follow progress',
+                                        'Thêm cân nặng đầu tiên để theo dõi tiến độ')
                                     : '${life.weightHistory.first.toStringAsFixed(1)} kg',
                                 style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700))),
                         if (life.weightHistory.length > 1)
-                          Text('${life.weightHistory.length} lần ghi',
+                          Text(
+                              '${life.weightHistory.length} ${context.tr('entries', 'lần ghi')}',
                               style: TextStyle(
                                   color: p.textSecondary, fontSize: 11))
                       ]),
                       const SizedBox(height: 8),
                       Text(
                           life.weightHistory.length > 1
-                              ? 'Lần trước: ${life.weightHistory[1].toStringAsFixed(1)} kg'
-                              : 'Cân nặng được lưu trên thiết bị này.',
+                              ? '${context.tr('Previous', 'Lần trước')}: ${life.weightHistory[1].toStringAsFixed(1)} kg'
+                              : context.tr('Weight is saved on this device.',
+                                  'Cân nặng được lưu trên thiết bị này.'),
                           style:
                               TextStyle(color: p.textSecondary, fontSize: 12))
                     ])),
             const SizedBox(height: 25),
             _SectionHeading(
-                title: 'Mục tiêu hàng ngày',
-                action: 'Sửa',
+                title: context.tr('Daily goal', 'Mục tiêu hàng ngày'),
+                action: context.tr('Edit', 'Sửa'),
                 onTap: () => _editCalories(context, provider)),
             const SizedBox(height: 10),
             _GoalCard(calories: provider.calorieGoal),
             const SizedBox(height: 22),
             _SectionHeading(
-                title: 'Mục tiêu dinh dưỡng',
-                action: 'Sửa',
+                title: context.tr('Nutrition goals', 'Mục tiêu dinh dưỡng'),
+                action: context.tr('Edit', 'Sửa'),
                 onTap: () => _editMacros(context, provider)),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                     child: _MacroGoal(
-                        label: 'Protein',
+                        label: context.tr('Protein', 'Đạm'),
                         amount: provider.proteinGoal.round(),
                         unit: 'g',
                         color: p.protein)),
                 const SizedBox(width: 9),
                 Expanded(
                     child: _MacroGoal(
-                        label: 'Carbs',
+                        label: context.tr('Carbs', 'Tinh bột'),
                         amount: provider.carbsGoal.round(),
                         unit: 'g',
                         color: p.carbs)),
                 const SizedBox(width: 9),
                 Expanded(
                     child: _MacroGoal(
-                        label: 'Fat',
+                        label: context.tr('Fat', 'Chất béo'),
                         amount: provider.fatGoal.round(),
                         unit: 'g',
                         color: p.fat)),
               ],
             ),
             const SizedBox(height: 25),
-            _SectionHeading(title: 'Tổng quan', action: null),
+            _SectionHeading(
+                title: context.tr('Overview', 'Tổng quan'), action: null),
             const SizedBox(height: 10),
             _OverviewCard(
                 mealCount: provider.allMeals.length,
@@ -120,8 +125,9 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _SettingsRow(
               icon: Icons.settings_outlined,
-              title: 'Cài đặt',
-              subtitle: 'Thông báo, đơn vị và quyền riêng tư',
+              title: context.tr('Settings', 'Cài đặt'),
+              subtitle: context.tr('Notifications, units and privacy',
+                  'Thông báo, đơn vị và quyền riêng tư'),
               onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const SettingsScreen())),
             ),
@@ -130,13 +136,15 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             _SettingsRow(
                 icon: Icons.info_outline,
-                title: 'Về YakurtLife',
-                subtitle: 'Theo dõi dinh dưỡng của bạn'),
+                title: context.tr('About YakurtLife', 'Về YakurtLife'),
+                subtitle: context.tr(
+                    'Your nutrition companion', 'Theo dõi dinh dưỡng của bạn')),
             const SizedBox(height: 8),
             _SettingsRow(
               icon: Icons.logout_rounded,
-              title: 'Đăng xuất',
-              subtitle: 'Đăng xuất khỏi thiết bị này',
+              title: context.tr('Sign out', 'Đăng xuất'),
+              subtitle: context.tr(
+                  'Sign out on this device', 'Đăng xuất khỏi thiết bị này'),
               destructive: true,
               onTap: () => _signOut(context),
             ),
@@ -154,23 +162,24 @@ class ProfileScreen extends StatelessWidget {
     final value = await showDialog<double>(
         context: context,
         builder: (context) => AlertDialog(
-                title: const Text('Cập nhật cân nặng'),
+                title: Text(context.tr('Update weight', 'Cập nhật cân nặng')),
                 content: TextField(
                     controller: controller,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                        labelText: 'Cân nặng', suffixText: 'kg')),
+                    decoration: InputDecoration(
+                        labelText: context.tr('Weight', 'Cân nặng'),
+                        suffixText: 'kg')),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Hủy')),
+                      child: Text(context.tr('Cancel', 'Hủy'))),
                   TextButton(
                       onPressed: () => Navigator.pop(
                           context,
                           double.tryParse(
                               controller.text.replaceAll(',', '.'))),
-                      child: const Text('Lưu'))
+                      child: Text(context.tr('Save', 'Lưu')))
                 ]));
     if (value != null && value > 0 && value < 500) await life.addWeight(value);
   }
@@ -185,7 +194,7 @@ class ProfileScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (sheetContext) => _EditSheet(
-        title: 'Mục tiêu calo',
+        title: context.tr('Calorie goal', 'Mục tiêu calo'),
         onSave: () {
           final parsed = int.tryParse(controller.text);
           if (parsed != null && parsed >= 500 && parsed <= 10000)
@@ -196,8 +205,9 @@ class ProfileScreen extends StatelessWidget {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-              labelText: 'Calo mỗi ngày', suffixText: 'kcal'),
+          decoration: InputDecoration(
+              labelText: context.tr('Daily calories', 'Calo mỗi ngày'),
+              suffixText: 'kcal'),
         ),
       ),
     );
@@ -218,7 +228,7 @@ class ProfileScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (sheetContext) => _EditSheet(
-        title: 'Mục tiêu dinh dưỡng',
+        title: context.tr('Nutrition goals', 'Mục tiêu dinh dưỡng'),
         onSave: () {
           final pValue = double.tryParse(protein.text);
           final cValue = double.tryParse(carbs.text);
@@ -239,7 +249,7 @@ class ProfileScreen extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                    labelText: 'Protein',
+                    labelText: context.tr('Protein', 'Đạm'),
                     suffixText: 'g',
                     prefixIcon:
                         Icon(Icons.circle, color: p.protein, size: 12))),
@@ -249,7 +259,7 @@ class ProfileScreen extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                    labelText: 'Carbs',
+                    labelText: context.tr('Carbs', 'Tinh bột'),
                     suffixText: 'g',
                     prefixIcon: Icon(Icons.circle, color: p.carbs, size: 12))),
             const SizedBox(height: 10),
@@ -258,7 +268,7 @@ class ProfileScreen extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                    labelText: 'Fat',
+                    labelText: context.tr('Fat', 'Chất béo'),
                     suffixText: 'g',
                     prefixIcon: Icon(Icons.circle, color: p.fat, size: 12))),
           ],
@@ -279,16 +289,21 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: p.surface,
-        title: Text('Đăng xuất?', style: TextStyle(color: p.textPrimary)),
-        content: Text('Bạn có thể đăng nhập lại bằng Google bất cứ lúc nào.',
+        title: Text(context.tr('Sign out?', 'Đăng xuất?'),
+            style: TextStyle(color: p.textPrimary)),
+        content: Text(
+            context.tr('You can sign in again with Google any time.',
+                'Bạn có thể đăng nhập lại bằng Google bất cứ lúc nào.'),
             style: TextStyle(color: p.textSecondary)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text('Ở lại', style: TextStyle(color: p.textSecondary))),
+              child: Text(context.tr('Stay', 'Ở lại'),
+                  style: TextStyle(color: p.textSecondary))),
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text('Đăng xuất', style: TextStyle(color: p.error))),
+              child: Text(context.tr('Sign out', 'Đăng xuất'),
+                  style: TextStyle(color: p.error))),
         ],
       ),
     );
@@ -348,24 +363,29 @@ class _BuddyCard extends StatelessWidget {
         child: Row(children: [
           Icon(Icons.group_add_outlined, color: p.brand, size: 25),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Cùng bạn bè tạo động lực',
+                Text(
+                    context.tr('Build healthy habits together',
+                        'Cùng bạn bè tạo động lực'),
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                Text('Mời bạn cùng theo dõi mục tiêu',
+                Text(
+                    context.tr('Invite a friend to follow your goals',
+                        'Mời bạn cùng theo dõi mục tiêu'),
                     style: TextStyle(fontSize: 11))
               ])),
           TextButton(
               onPressed: () async {
                 await Clipboard.setData(const ClipboardData(
-                    text: 'Cùng mình theo dõi dinh dưỡng với YakurtLife!'));
+                    text: 'Track your nutrition with me on YakurtLife!'));
                 if (context.mounted)
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Đã sao chép lời mời')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(
+                          context.tr('Invite copied', 'Đã sao chép lời mời'))));
               },
-              child: const Text('Mời'))
+              child: Text(context.tr('Invite', 'Mời')))
         ]));
   }
 }
@@ -384,8 +404,9 @@ class _AccountCard extends StatelessWidget {
           final user = snapshot.data;
           final name = user?.displayName?.trim().isNotEmpty == true
               ? user!.displayName!
-              : 'Tài khoản YakurtLife';
-          final email = user?.email ?? 'Google đã kết nối';
+              : context.tr('YakurtLife account', 'Tài khoản YakurtLife');
+          final email = user?.email ??
+              context.tr('Google connected', 'Google đã kết nối');
           return Row(
             children: [
               Container(
@@ -469,7 +490,7 @@ class _GoalCard extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('Năng lượng',
+                Text(context.tr('Energy', 'Năng lượng'),
                     style: TextStyle(
                         color: p.onBrand.withOpacity(.72), fontSize: 12)),
                 const SizedBox(height: 7),
@@ -482,7 +503,7 @@ class _GoalCard extends StatelessWidget {
               ])),
           Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Text('kcal / ngày',
+              child: Text(context.tr('kcal / day', 'kcal / ngày'),
                   style: TextStyle(
                       color: p.onBrand.withOpacity(.78), fontSize: 12))),
         ],
@@ -542,12 +563,14 @@ class _OverviewCard extends StatelessWidget {
       child: Row(children: [
         Expanded(
             child: _OverviewStat(
-                value: '$mealCount', label: 'Món đã lưu', color: p.brand)),
+                value: '$mealCount',
+                label: context.tr('Foods logged', 'Món đã lưu'),
+                color: p.brand)),
         Container(width: 1, height: 34, color: p.outline),
         Expanded(
             child: _OverviewStat(
                 value: '$consumed',
-                label: 'Kcal hôm nay',
+                label: context.tr('Kcal today', 'Kcal hôm nay'),
                 color: p.textPrimary)),
       ]),
     );
@@ -655,7 +678,8 @@ class _EditSheet extends StatelessWidget {
             SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                    onPressed: onSave, child: const Text('Lưu thay đổi'))),
+                    onPressed: onSave,
+                    child: Text(context.tr('Save changes', 'Lưu thay đổi')))),
           ]),
     );
   }
