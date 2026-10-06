@@ -64,6 +64,12 @@ class AuthService {
     await prefs.remove(_onboardedKey);
   }
 
+  Future<void> clearCachedProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_profileKey);
+    await prefs.remove(_onboardedKey);
+  }
+
   Future<GoogleSignInAccount?> get currentUser async {
     return _googleSignIn.currentUser ?? await _googleSignIn.signInSilently();
   }

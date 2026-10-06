@@ -73,6 +73,7 @@ class LifestyleProvider extends ChangeNotifier {
   static const _fastHistoryKey = 'caloai_life_fast_history';
   static const _favoritesKey = 'caloai_life_favorites';
   static const _shoppingKey = 'caloai_life_shopping';
+  static const _shoppingCheckedKey = 'caloai_life_shopping_checked';
   static const _activitiesKey = 'caloai_life_activities';
   static const _weightsKey = 'caloai_life_weights';
   static const _weightNowKey = 'caloai_life_weight_now';
@@ -96,6 +97,7 @@ class LifestyleProvider extends ChangeNotifier {
   List<FastEntry> fastHistory = [];
   Set<String> favoriteRecipes = {};
   List<String> shoppingList = [];
+  Set<String> checkedShoppingItems = {};
   List<double> weightHistory = [];
   double currentWeightKg = 70;
   double goalWeightKg = 65;
@@ -160,6 +162,8 @@ class LifestyleProvider extends ChangeNotifier {
     fastStartedAt = fastStart == null ? null : DateTime.tryParse(fastStart);
     favoriteRecipes = (prefs.getStringList(_favoritesKey) ?? []).toSet();
     shoppingList = prefs.getStringList(_shoppingKey) ?? [];
+    checkedShoppingItems =
+        (prefs.getStringList(_shoppingCheckedKey) ?? []).toSet();
     activities = _readJsonList(
         prefs.getStringList(_activitiesKey), ActivityEntry.fromJson);
     fastHistory =
@@ -187,6 +191,7 @@ class LifestyleProvider extends ChangeNotifier {
     fastHistory = [];
     favoriteRecipes = {};
     shoppingList = [];
+    checkedShoppingItems = {};
     weightHistory = [];
     currentWeightKg = 70;
     goalWeightKg = 65;
@@ -328,17 +333,43 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> removeShoppingItem(String item) async {
-    shoppingList.remove(item);
+  Future<void> toggleShoppingItem(String item, bool checked) async {
+    if (checked) {
+      checkedShoppingItems.add(item);
+    } else {
+      checkedShoppingItems.remove(item);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        _shoppingCheckedKey, checkedShoppingItems.toList());
+    notifyListeners();
+  }
+
+  Future<void> removeCheckedShoppingItems() async {
+    shoppingList.removeWhere(checkedShoppingItems.contains);
+    checkedShoppingItems.clear();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_shoppingKey, shoppingList);
+    await prefs.remove(_shoppingCheckedKey);
+    notifyListeners();
+  }
+
+  Future<void> removeShoppingItem(String item) async {
+    shoppingList.remove(item);
+    checkedShoppingItems.remove(item);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_shoppingKey, shoppingList);
+    await prefs.setStringList(
+        _shoppingCheckedKey, checkedShoppingItems.toList());
     notifyListeners();
   }
 
   Future<void> clearShoppingList() async {
     shoppingList.clear();
+    checkedShoppingItems.clear();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_shoppingKey);
+    await prefs.remove(_shoppingCheckedKey);
     notifyListeners();
   }
 

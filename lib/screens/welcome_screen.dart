@@ -154,6 +154,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         goal: profile.goal,
         rate: profile.rate,
       );
+      await life.setStepGoal(profile.stepsGoal);
       final app = context.read<AppProvider>();
       await app.updateCalorieGoal(profile.dailyCalories);
       await app.updateMacroGoals(

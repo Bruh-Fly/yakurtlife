@@ -45,6 +45,7 @@ from app.play_billing import (
     verify_pubsub_push_token,
 )
 from app.recognition.factory import get_food_recognition_service
+from app.recognition.groq import GroqFoodRecognitionService
 from app.schemas import (
     AdminUserRoleIn,
     AdminUserStatusIn,
@@ -381,11 +382,27 @@ async def save_profile(
     user: User = Depends(current_user),
     db: AsyncSession = Depends(get_db),
 ) -> UserProfileOut:
-    user.display_name = body.name
+    user.first_name = body.first_name.strip()
+    user.last_name = body.last_name.strip()
+    if not user.first_name and not user.last_name:
+        name_parts = body.name.strip().split(maxsplit=1)
+        user.first_name = name_parts[0] if name_parts else ""
+        user.last_name = name_parts[1] if len(name_parts) > 1 else ""
+    user.display_name = " ".join(part for part in (user.first_name, user.last_name) if part) or body.name
+    user.city = body.city.strip()
+    user.birth_date = body.birth_date
+    user.food_country = body.food_country
+    user.unit_system = body.unit_system
+    user.steps_goal = body.steps_goal
     user.goal = body.goal
     user.goal_rate = body.goal_rate
     user.sex = body.sex
     user.age = body.age
+    if body.birth_date is not None:
+        today = datetime.now(BUSINESS_TIMEZONE).date()
+        user.age = today.year - body.birth_date.year - (
+            (today.month, today.day) < (body.birth_date.month, body.birth_date.day)
+        )
     user.height_cm = body.height
     user.weight_kg = body.weight
     user.target_weight_kg = body.target_weight
@@ -929,6 +946,54 @@ async def delete_account(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.post("/me/reset", status_code=status.HTTP_204_NO_CONTENT)
+async def reset_account_data(
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    for model in (
+        FoodAnalysisFeedback,
+        FoodAnalysisRow,
+        Meal,
+        DailyNutrition,
+        WeightEntry,
+        FoodAnalysisUsage,
+        RewardChestClaim,
+        RewardMilestoneClaim,
+        RewardShieldUsage,
+        RewardActivityDay,
+        UserRewardState,
+    ):
+        await db.execute(delete(model).where(model.user_id == user.id))
+    user.display_name = ""
+    user.first_name = ""
+    user.last_name = ""
+    user.city = ""
+    user.birth_date = None
+    user.food_country = "Vietnamese"
+    user.unit_system = "metric"
+    user.steps_goal = 10000
+    user.goal = "eat_healthier"
+    user.goal_rate = "moderate"
+    user.sex = "unspecified"
+    user.age = None
+    user.height_cm = None
+    user.weight_kg = None
+    user.target_weight_kg = None
+    user.activity = "light"
+    user.diet = "none"
+    user.meals_per_day = 3
+    user.exercise = "never"
+    user.sleep = "7_8"
+    user.daily_calories = 2000
+    user.protein_goal_g = 50
+    user.carbs_goal_g = 250
+    user.fat_goal_g = 65
+    user.photo_url = None
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/account-deletion/google", status_code=status.HTTP_204_NO_CONTENT)
 async def request_account_deletion(
     body: AccountDeletionRequest,
@@ -951,6 +1016,55 @@ async def _delete_user_data(db: AsyncSession, user_id: UUID) -> None:
     # The user-owned tables reference users with ON DELETE CASCADE.
     await db.execute(delete(User).where(User.id == user_id))
     await db.commit()
+
+
+@router.post("/recipes/from-ingredients")
+async def recipes_from_ingredient_photo(
+    image: UploadFile = File(...),
+    locale: str = Header(default="vi", alias="Accept-Language"),
+    user: User = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    jpeg = await normalize_food_image(image)
+    settings = get_settings()
+    subscription = await _pro_entitlement(db, user.id)
+    scan_limit = settings.pro_food_analyses_per_day if subscription is not None else settings.food_analyses_per_day
+    usage_date = datetime.now(BUSINESS_TIMEZONE).date()
+    reservation = await db.scalar(
+        pg_insert(FoodAnalysisUsage)
+        .values(user_id=user.id, usage_date=usage_date, count=1)
+        .on_conflict_do_update(
+            index_elements=[FoodAnalysisUsage.user_id, FoodAnalysisUsage.usage_date],
+            set_={"count": FoodAnalysisUsage.count + 1},
+            where=FoodAnalysisUsage.count < scan_limit,
+        )
+        .returning(FoodAnalysisUsage.count)
+    )
+    await db.commit()
+    if reservation is None:
+        raise HTTPException(status_code=429, detail="Daily food analysis limit reached. Try again after the daily reset.")
+
+    async def release_reservation() -> None:
+        await db.execute(
+            update(FoodAnalysisUsage)
+            .where(FoodAnalysisUsage.user_id == user.id, FoodAnalysisUsage.usage_date == usage_date, FoodAnalysisUsage.count > 0)
+            .values(count=FoodAnalysisUsage.count - 1)
+        )
+        await db.commit()
+
+    try:
+        service = GroqFoodRecognitionService()
+        result = await service.generate_recipes_from_ingredients(jpeg, locale)
+        if not result.get("recipes"):
+            await release_reservation()
+            raise HTTPException(status_code=422, detail="Could not identify ingredients in this image. Try a clearer photo.")
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        await release_reservation()
+        logger.warning("Ingredient recipe generation failed: %s", exc)
+        raise HTTPException(status_code=502, detail="Recipe generation is temporarily unavailable") from exc
 
 
 @router.post("/food/analyze", response_model=FoodAnalysisOut)
@@ -1323,6 +1437,13 @@ def _profile_out(user: User) -> UserProfileOut:
     return UserProfileOut(
         uid=user.id,
         name=user.display_name,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        city=user.city,
+        birth_date=user.birth_date,
+        food_country=user.food_country,
+        unit_system=user.unit_system,
+        steps_goal=user.steps_goal,
         email=user.email,
         goal=user.goal,
         goal_rate=user.goal_rate,

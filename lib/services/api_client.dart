@@ -61,7 +61,8 @@ class ApiClient {
     return _decode(response) as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> claimRewardChest(DateTime date, String period) async {
+  Future<Map<String, dynamic>> claimRewardChest(
+      DateTime date, String period) async {
     final response = await _sendJson(
       'POST',
       '/api/v1/me/rewards/chests/$period/claim',
@@ -71,7 +72,8 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> buyStreakShield() async {
-    final response = await _sendJson('POST', '/api/v1/me/rewards/streak-shields');
+    final response =
+        await _sendJson('POST', '/api/v1/me/rewards/streak-shields', body: {});
     return _decode(response) as Map<String, dynamic>;
   }
 
@@ -151,6 +153,11 @@ class ApiClient {
     await _secureStorage.delete(key: _refreshKey);
   }
 
+  Future<void> resetAccountData() async {
+    final response = await _sendJson('POST', '/api/v1/me/reset', body: {});
+    if (response.statusCode != 204) _decode(response);
+  }
+
   Future<UserProfile?> loadProfile() async {
     final response = await _send('GET', '/api/v1/me/profile');
     if (response.statusCode == 404) return null;
@@ -161,6 +168,13 @@ class ApiClient {
   Future<void> saveProfile(UserProfile profile) async {
     final body = {
       'name': profile.name,
+      'first_name': profile.firstName,
+      'last_name': profile.lastName,
+      'city': profile.city,
+      'birth_date': profile.birthDate?.toIso8601String().split('T').first,
+      'food_country': profile.foodCountry,
+      'unit_system': profile.unitSystem,
+      'steps_goal': profile.stepsGoal,
       'goal': profile.goal,
       'goal_rate': profile.rate,
       'sex': profile.sex,
@@ -202,27 +216,25 @@ class ApiClient {
 
   Future<FoodResult> analyzeFood(File image, {String language = 'vi'}) async {
     final token = await _secureStorage.read(key: _accessKey);
-    final request =
-        http.MultipartRequest(
-            'POST',
-            Uri.parse('$_baseUrl/api/v1/food/analyze'),
-          )
-          ..headers['Accept-Language'] = language
-          ..files.add(await http.MultipartFile.fromPath('image', image.path));
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$_baseUrl/api/v1/food/analyze'),
+    )
+      ..headers['Accept-Language'] = language
+      ..files.add(await http.MultipartFile.fromPath('image', image.path));
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
 
     var streamed = await request.send().timeout(const Duration(seconds: 60));
     var response = await http.Response.fromStream(streamed);
     if (response.statusCode == 401 && await _refreshAccessToken()) {
       final refreshed = await _secureStorage.read(key: _accessKey);
-      final retry =
-          http.MultipartRequest(
-              'POST',
-              Uri.parse('$_baseUrl/api/v1/food/analyze'),
-            )
-            ..headers['Accept-Language'] = language
-            ..headers['Authorization'] = 'Bearer $refreshed'
-            ..files.add(await http.MultipartFile.fromPath('image', image.path));
+      final retry = http.MultipartRequest(
+        'POST',
+        Uri.parse('$_baseUrl/api/v1/food/analyze'),
+      )
+        ..headers['Accept-Language'] = language
+        ..headers['Authorization'] = 'Bearer $refreshed'
+        ..files.add(await http.MultipartFile.fromPath('image', image.path));
       streamed = await retry.send().timeout(const Duration(seconds: 60));
       response = await http.Response.fromStream(streamed);
     }
@@ -233,6 +245,31 @@ class ApiClient {
     }
     final json = _decode(response) as Map<String, dynamic>;
     return FoodResult.fromJson(json);
+  }
+
+  Future<Map<String, dynamic>> generateRecipesFromIngredients(
+    File image, {
+    String language = 'vi',
+  }) async {
+    final token = await _secureStorage.read(key: _accessKey);
+    Future<http.Response> send(String? authToken) async {
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$_baseUrl/api/v1/recipes/from-ingredients'),
+      )
+        ..headers['Accept-Language'] = language
+        ..files.add(await http.MultipartFile.fromPath('image', image.path));
+      if (authToken != null)
+        request.headers['Authorization'] = 'Bearer $authToken';
+      return http.Response.fromStream(
+          await request.send().timeout(const Duration(seconds: 60)));
+    }
+
+    var response = await send(token);
+    if (response.statusCode == 401 && await _refreshAccessToken()) {
+      response = await send(await _secureStorage.read(key: _accessKey));
+    }
+    return _decode(response) as Map<String, dynamic>;
   }
 
   Future<({String mealId, String itemId})> logMeal(
@@ -280,30 +317,28 @@ class ApiClient {
   }) async {
     final date =
         '${consumedAt.year.toString().padLeft(4, '0')}-${consumedAt.month.toString().padLeft(2, '0')}-${consumedAt.day.toString().padLeft(2, '0')}';
-    final json =
-        _decode(
-              await _sendJson(
-                'POST',
-                '/api/v1/me/meals',
-                body: {
-                  'consumed_at': consumedAt.toUtc().toIso8601String(),
-                  'nutrition_date': date,
-                  'meal_type': mealType,
-                  'items': [
-                    {
-                      'name': name,
-                      'serving': serving,
-                      'serving_grams': _servingGrams(serving),
-                      'calories': calories,
-                      'protein': protein,
-                      'carbs': carbs,
-                      'fat': fat,
-                    },
-                  ],
-                },
-              ),
-            )
-            as Map<String, dynamic>;
+    final json = _decode(
+      await _sendJson(
+        'POST',
+        '/api/v1/me/meals',
+        body: {
+          'consumed_at': consumedAt.toUtc().toIso8601String(),
+          'nutrition_date': date,
+          'meal_type': mealType,
+          'items': [
+            {
+              'name': name,
+              'serving': serving,
+              'serving_grams': _servingGrams(serving),
+              'calories': calories,
+              'protein': protein,
+              'carbs': carbs,
+              'fat': fat,
+            },
+          ],
+        },
+      ),
+    ) as Map<String, dynamic>;
     return (
       mealId: json['id'] as String,
       itemId: (json['item_ids'] as List<dynamic>).first as String,
@@ -467,9 +502,8 @@ class ApiClient {
     }
 
     try {
-      var token = authenticated
-          ? await _secureStorage.read(key: _accessKey)
-          : null;
+      var token =
+          authenticated ? await _secureStorage.read(key: _accessKey) : null;
       var response = await sendOnce(token: token);
       if (authenticated &&
           response.statusCode == 401 &&
@@ -527,9 +561,8 @@ class ApiClient {
       json = null;
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message = json is Map<String, dynamic>
-          ? json['detail']?.toString()
-          : null;
+      final message =
+          json is Map<String, dynamic> ? json['detail']?.toString() : null;
       throw Exception(
         message ?? 'Backend request failed (${response.statusCode})',
       );
@@ -558,26 +591,35 @@ class ApiClient {
   }
 
   UserProfile _profileFromApi(Map<String, dynamic> json) => UserProfile(
-    uid: json['uid'].toString(),
-    name: json['name'] as String,
-    goal: json['goal'] as String,
-    rate: json['goal_rate'] as String? ?? 'moderate',
-    sex: json['sex'] as String,
-    age: _profileInt(json, 'age'),
-    height: _profileNumber(json, 'height'),
-    weight: _profileNumber(json, 'weight'),
-    targetWeight: _profileNumber(json, 'target_weight'),
-    activity: json['activity'] as String,
-    diet: json['diet'] as String,
-    mealsPerDay: _profileInt(json, 'meals_per_day', fallback: 3),
-    exercise: json['exercise'] as String,
-    sleep: json['sleep'] as String,
-    dailyCalories: _profileInt(json, 'daily_calories', fallback: 2000),
-    proteinGoal: _profileNumber(json, 'protein_goal'),
-    carbsGoal: _profileNumber(json, 'carbs_goal'),
-    fatGoal: _profileNumber(json, 'fat_goal'),
-    email: json['email'] as String,
-    photoUrl: json['photo_url'] as String?,
-    createdAt: DateTime.parse(json['created_at'] as String),
-  );
+        uid: json['uid'].toString(),
+        name: json['name'] as String,
+        goal: json['goal'] as String,
+        rate: json['goal_rate'] as String? ?? 'moderate',
+        sex: json['sex'] as String,
+        age: _profileInt(json, 'age'),
+        height: _profileNumber(json, 'height'),
+        weight: _profileNumber(json, 'weight'),
+        targetWeight: _profileNumber(json, 'target_weight'),
+        activity: json['activity'] as String,
+        diet: json['diet'] as String,
+        mealsPerDay: _profileInt(json, 'meals_per_day', fallback: 3),
+        exercise: json['exercise'] as String,
+        sleep: json['sleep'] as String,
+        dailyCalories: _profileInt(json, 'daily_calories', fallback: 2000),
+        proteinGoal: _profileNumber(json, 'protein_goal'),
+        carbsGoal: _profileNumber(json, 'carbs_goal'),
+        fatGoal: _profileNumber(json, 'fat_goal'),
+        email: json['email'] as String,
+        photoUrl: json['photo_url'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+        firstName: json['first_name'] as String? ?? '',
+        lastName: json['last_name'] as String? ?? '',
+        city: json['city'] as String? ?? '',
+        birthDate: json['birth_date'] == null
+            ? null
+            : DateTime.tryParse(json['birth_date'] as String),
+        foodCountry: json['food_country'] as String? ?? 'Vietnamese',
+        unitSystem: json['unit_system'] as String? ?? 'metric',
+        stepsGoal: _profileInt(json, 'steps_goal', fallback: 10000),
+      );
 }

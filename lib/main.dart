@@ -39,6 +39,7 @@ void main() async {
       goal: profile.goal,
       rate: profile.rate,
     );
+    await lifestyleProvider.setStepGoal(profile.stepsGoal);
     await appProvider.updateCalorieGoal(profile.dailyCalories);
     await appProvider.updateMacroGoals(
       protein: profile.proteinGoal,

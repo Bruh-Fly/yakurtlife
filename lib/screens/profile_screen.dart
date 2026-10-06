@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:convert';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
@@ -27,11 +28,21 @@ class ProfileScreen extends StatelessWidget {
             Text(context.tr('Account & goals', 'Tài khoản & mục tiêu'),
                 style: TextStyle(color: p.textSecondary, fontSize: 12)),
             const SizedBox(height: 3),
-            Text(context.tr('Profile', 'Hồ sơ'),
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(fontSize: 28)),
+            Row(children: [
+              Expanded(
+                  child: Text(context.tr('Profile', 'Hồ sơ'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(fontSize: 28))),
+              IconButton(
+                  tooltip: context.tr('Settings', 'Cài đặt'),
+                  icon: const Icon(Icons.settings_rounded),
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SettingsScreen()))),
+            ]),
             const SizedBox(height: 21),
             _AccountCard(),
             const SizedBox(height: 16),
@@ -123,15 +134,6 @@ class ProfileScreen extends StatelessWidget {
                 mealCount: provider.allMeals.length,
                 consumed: provider.todayCalories),
             const SizedBox(height: 24),
-            _SettingsRow(
-              icon: Icons.settings_outlined,
-              title: context.tr('Settings', 'Cài đặt'),
-              subtitle: context.tr('Notifications, units and privacy',
-                  'Thông báo, đơn vị và quyền riêng tư'),
-              onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const SettingsScreen())),
-            ),
-            const SizedBox(height: 8),
             const _AdminCenterEntry(),
             const SizedBox(height: 8),
             _SettingsRow(
@@ -407,34 +409,49 @@ class _AccountCard extends StatelessWidget {
               : context.tr('YakurtLife account', 'Tài khoản YakurtLife');
           final email = user?.email ??
               context.tr('Google connected', 'Google đã kết nối');
-          return Row(
-            children: [
-              Container(
-                  width: 48,
-                  height: 48,
-                  decoration:
-                      BoxDecoration(color: p.brandSoft, shape: BoxShape.circle),
-                  child: Icon(Icons.person_outline, color: p.brand)),
-              const SizedBox(width: 13),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: p.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 3),
-                    Text(email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: p.textSecondary, fontSize: 11)),
-                  ])),
-              Icon(Icons.verified_rounded, color: p.success, size: 18),
-            ],
+          return FutureBuilder(
+            future: AuthService().loadCachedProfileForSession(),
+            builder: (context, profileSnapshot) {
+              final photo = profileSnapshot.data?.photoUrl ?? user?.photoUrl;
+              ImageProvider? image;
+              if (photo?.startsWith('data:image/') == true) {
+                try {
+                  image = MemoryImage(
+                      base64Decode(photo!.substring(photo.indexOf(',') + 1)));
+                } catch (_) {}
+              } else if (photo != null && photo.isNotEmpty) {
+                image = NetworkImage(photo);
+              }
+              return Row(children: [
+                CircleAvatar(
+                    radius: 24,
+                    backgroundColor: p.brandSoft,
+                    backgroundImage: image,
+                    child: image == null
+                        ? Icon(Icons.person_outline, color: p.brand)
+                        : null),
+                const SizedBox(width: 13),
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(profileSnapshot.data?.name ?? name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: p.textPrimary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 3),
+                      Text(email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              TextStyle(color: p.textSecondary, fontSize: 11)),
+                    ])),
+                Icon(Icons.verified_rounded, color: p.success, size: 18),
+              ]);
+            },
           );
         },
       ),

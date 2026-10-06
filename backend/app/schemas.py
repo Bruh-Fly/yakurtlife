@@ -51,6 +51,13 @@ class NutritionGoalsIn(BaseModel):
 
 class UserProfileIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
+    first_name: str = Field(default="", max_length=80)
+    last_name: str = Field(default="", max_length=80)
+    city: str = Field(default="", max_length=120)
+    birth_date: date | None = None
+    food_country: str = Field(default="Vietnamese", max_length=80)
+    unit_system: Literal["metric", "imperial"] = "metric"
+    steps_goal: int = Field(default=10000, ge=1000, le=50000)
     goal: str = Field(max_length=32)
     goal_rate: str = Field(default="moderate", max_length=16)
     sex: str = Field(max_length=16)
@@ -75,6 +82,13 @@ class UserProfileOut(BaseModel):
 
     uid: UUID
     name: str
+    first_name: str = ""
+    last_name: str = ""
+    city: str = ""
+    birth_date: date | None = None
+    food_country: str = "Vietnamese"
+    unit_system: str = "metric"
+    steps_goal: int = 10000
     email: str
     goal: str
     goal_rate: str
