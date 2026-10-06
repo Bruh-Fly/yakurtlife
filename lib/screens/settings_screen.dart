@@ -117,13 +117,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.auto_awesome),
             title: Text(context.tr('AI food scans today', 'Lượt phân tích món hôm nay')),
-            subtitle: Text(_usageLoading
-                ? context.tr('Loading usage…', 'Đang tải lượt dùng…')
-                : _usage == null
-                    ? context.tr('Usage is temporarily unavailable', 'Tạm thời chưa tải được lượt dùng')
-                    : context.tr(
-                        '${_usage!['analyses_used']} of ${_usage!['analyses_limit']} scans used; resets at midnight Vietnam time',
-                        'Đã dùng ${_usage!['analyses_used']}/${_usage!['analyses_limit']} lượt; làm mới lúc 0 giờ Việt Nam'),
+            subtitle: Text(
+              _usageLoading
+                  ? context.tr('Loading usage…', 'Đang tải lượt dùng…')
+                  : _usage == null
+                      ? context.tr(
+                          'Usage is temporarily unavailable',
+                          'Tạm thời chưa tải được lượt dùng',
+                        )
+                      : context.tr(
+                          '${_usage!['analyses_used']} of ${_usage!['analyses_limit']} scans used; resets at midnight Vietnam time',
+                          'Đã dùng ${_usage!['analyses_used']}/${_usage!['analyses_limit']} lượt; làm mới lúc 0 giờ Việt Nam',
+                        ),
+            ),
             trailing: IconButton(
               tooltip: context.tr('Refresh', 'Tải lại'),
               icon: const Icon(Icons.refresh),
