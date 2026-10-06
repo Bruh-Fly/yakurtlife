@@ -11,7 +11,6 @@ import 'track_food_screen.dart';
 import 'day_summary_screen.dart';
 import 'nutrition_screens.dart';
 import 'rewards_screen.dart';
-import 'settings_screen.dart';
 import '../widgets/meal_card.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -118,15 +117,6 @@ class _TodayScreenState extends State<TodayScreen> {
                       onPressed: _pickDate,
                       icon: Icon(Icons.calendar_month_outlined,
                           color: p.textPrimary),
-                    ),
-                    IconButton(
-                      tooltip: context.tr('Settings', 'Cài đặt'),
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const SettingsScreen())),
-                      icon:
-                          Icon(Icons.settings_rounded, color: p.textSecondary),
                     ),
                   ],
                 ),

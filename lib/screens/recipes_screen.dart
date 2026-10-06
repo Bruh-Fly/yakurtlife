@@ -10,7 +10,6 @@ import '../services/api_client.dart';
 import '../services/recipe_service.dart';
 import '../theme/app_theme.dart';
 import '../services/app_text.dart';
-import 'settings_screen.dart';
 
 class RecipesScreen extends StatefulWidget {
   const RecipesScreen({super.key});
@@ -674,18 +673,6 @@ class _RecipesScreenState extends State<RecipesScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: context.tr('Settings', 'Cài đặt'),
-                      onPressed: () async {
-                        await Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SettingsScreen()));
-                        if (mounted) await _loadAreas(forceRefresh: true);
-                      },
-                      icon:
-                          Icon(Icons.settings_rounded, color: p.textSecondary),
-                    ),
-                    IconButton(
                       onPressed: () => _shopping(context, life),
                       icon: Badge(
                         isLabelVisible: life.shoppingList.isNotEmpty,
@@ -943,31 +930,28 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8, top: 2),
-                child: Text(
-                  context.tr('Uses one daily AI scan.',
-                      'Dùng một lượt AI trong ngày.'),
-                  style: TextStyle(color: p.textSecondary, fontSize: 11),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       recipe.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       '${_countryLabel(context, recipe.area.isEmpty ? _area : recipe.area)}${recipe.category.isEmpty ? '' : ' · ${recipe.category}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11, color: p.textSecondary),
                     ),
                     const SizedBox(height: 7),
                     Text(
                       '~${_estimateCalories(recipe)} kcal · ${context.tr('View ingredients & method', 'Xem nguyên liệu và cách nấu')}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11, color: p.textSecondary),
                     ),
                   ],
@@ -1259,6 +1243,13 @@ class _RecipesScreenState extends State<RecipesScreen> {
                     Wrap(spacing: 8, runSpacing: 2, children: [
                       for (final option in group.value)
                         FilterChip(
+                            avatar: Icon(
+                              _filterIcon(option),
+                              size: 18,
+                              color: draft[group.key]?.contains(option) ?? false
+                                  ? sheet.palette.onBrand
+                                  : _filterIconColor(option),
+                            ),
                             label: Text(
                                 sheet.tr(option, _recipeVietnamese(option))),
                             selected:
@@ -1306,6 +1297,72 @@ class _RecipesScreenState extends State<RecipesScreen> {
         _calorieRange = result.$3;
       });
   }
+
+  IconData _filterIcon(String option) => switch (option) {
+        'Breakfast' => Icons.free_breakfast_rounded,
+        'Lunch' => Icons.lunch_dining_rounded,
+        'Dinner' => Icons.dinner_dining_rounded,
+        'Snack' || 'Fruits' || 'Sweet' => Icons.emoji_food_beverage_rounded,
+        'Dessert' => Icons.cake_rounded,
+        'Salad' || 'Vegetables' => Icons.eco_rounded,
+        'Shake' || 'Smoothie' => Icons.blender_rounded,
+        'Soup' => Icons.soup_kitchen_rounded,
+        'Quickly Prepared' || 'Easy' => Icons.timer_rounded,
+        'On the Go' => Icons.directions_run_rounded,
+        'Few Ingredients' => Icons.shopping_basket_rounded,
+        'Baking' => Icons.bakery_dining_rounded,
+        'Casserole' => Icons.ramen_dining_rounded,
+        'Basic' => Icons.restaurant_menu_rounded,
+        'Vegetarian' ||
+        'Vegan' ||
+        'Clean Eating' ||
+        'Detox' =>
+          Icons.spa_rounded,
+        'Low Carb' || 'Ketogenic' => Icons.energy_savings_leaf_rounded,
+        'Low Fat' || 'Low Calorie' => Icons.monitor_weight_rounded,
+        'High Protein' => Icons.fitness_center_rounded,
+        'High Fiber' => Icons.grass_rounded,
+        'Pescatarian' || 'Fish' => Icons.set_meal_rounded,
+        'Sugar Free' => Icons.no_food_rounded,
+        'Lactose Free' => Icons.water_drop_rounded,
+        'Gluten Free' => Icons.grain_rounded,
+        'Meat' => Icons.kebab_dining_rounded,
+        'Christmas' => Icons.celebration_rounded,
+        _ => Icons.restaurant_rounded,
+      };
+
+  Color _filterIconColor(String option) => switch (option) {
+        'Breakfast' ||
+        'Dessert' ||
+        'Sweet' ||
+        'Christmas' =>
+          const Color(0xFFE59A22),
+        'Lunch' ||
+        'Dinner' ||
+        'Meat' ||
+        'Fish' ||
+        'Pescatarian' =>
+          const Color(0xFFEF6C5B),
+        'Vegan' ||
+        'Vegetarian' ||
+        'Vegetables' ||
+        'Salad' ||
+        'Clean Eating' ||
+        'Detox' =>
+          const Color(0xFF42A879),
+        'Low Carb' ||
+        'Low Fat' ||
+        'Low Calorie' ||
+        'Sugar Free' ||
+        'Gluten Free' ||
+        'Lactose Free' =>
+          const Color(0xFF4B9DC7),
+        'High Protein' ||
+        'High Fiber' ||
+        'Ketogenic' =>
+          const Color(0xFF9270C9),
+        _ => const Color(0xFF68858B),
+      };
 
   Future<void> _generateRecipesFromPhoto(
       BuildContext context, LifestyleProvider life) async {
