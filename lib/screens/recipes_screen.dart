@@ -900,80 +900,139 @@ class _RecipesScreenState extends State<RecipesScreen> {
     LifestyleProvider life,
   ) {
     final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Material(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: () => _showDetails(context, recipe, life),
-          borderRadius: BorderRadius.circular(20),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(20),
-                ),
-                child: SizedBox(
-                  width: 106,
-                  height: 100,
-                  child: recipe.thumbnail.isEmpty
-                      ? const Center(
-                          child: Text('🍲', style: TextStyle(fontSize: 36)),
-                        )
-                      : Image.network(
-                          recipe.thumbnail,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Text('🍲', style: TextStyle(fontSize: 34)),
+    return LayoutBuilder(builder: (context, constraints) {
+      final imageWidth =
+          (constraints.maxWidth * .32).clamp(104.0, 128.0).toDouble();
+      final isFavorite = life.favoriteRecipes.contains(recipe.id);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Material(
+          color: p.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: p.outline, width: 1.4),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _showDetails(context, recipe, life),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(
+                      width: imageWidth,
+                      height: 148,
+                      child: recipe.thumbnail.isEmpty
+                          ? const Center(
+                              child: Text('🍲', style: TextStyle(fontSize: 36)),
+                            )
+                          : Image.network(
+                              recipe.thumbnail,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Center(
+                                child:
+                                    Text('🍲', style: TextStyle(fontSize: 34)),
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                recipe.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            SizedBox(
+                              width: 34,
+                              height: 34,
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                                tooltip: context.tr(
+                                  isFavorite
+                                      ? 'Remove favorite'
+                                      : 'Add favorite',
+                                  isFavorite ? 'Bỏ yêu thích' : 'Yêu thích',
+                                ),
+                                onPressed: () => life.toggleFavorite(recipe.id),
+                                icon: Icon(
+                                  isFavorite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 21,
+                                  color: isFavorite
+                                      ? const Color(0xFFE66B78)
+                                      : p.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${_countryLabel(context, recipe.area.isEmpty ? _area : recipe.area)}${recipe.category.isEmpty ? '' : ' · ${recipe.category}'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: p.textSecondary,
                           ),
                         ),
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recipe.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 6,
+                          children: [
+                            _recipeMeta(
+                              Icons.local_fire_department_rounded,
+                              '~${_estimateCalories(recipe)} kcal',
+                              const Color(0xFFE58B44),
+                            ),
+                            _recipeMeta(
+                              Icons.menu_book_rounded,
+                              context.tr('Recipe details', 'Chi tiết món ăn'),
+                              p.brand,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${_countryLabel(context, recipe.area.isEmpty ? _area : recipe.area)}${recipe.category.isEmpty ? '' : ' · ${recipe.category}'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: p.textSecondary),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      '~${_estimateCalories(recipe)} kcal · ${context.tr('View ingredients & method', 'Xem nguyên liệu và cách nấu')}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: p.textSecondary),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              IconButton(
-                onPressed: () => life.toggleFavorite(recipe.id),
-                icon: Icon(
-                  life.favoriteRecipes.contains(recipe.id)
-                      ? Icons.favorite
-                      : Icons.favorite_border,
-                  color: life.favoriteRecipes.contains(recipe.id)
-                      ? Colors.red
-                      : p.textSecondary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
+
+  Widget _recipeMeta(IconData icon, String label, Color color) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 4),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      );
 
   int _estimateCalories(Recipe recipe) {
     final text =
