@@ -1,0 +1,3 @@
+# Botkeep detects Python dependencies from a root-level requirements.txt.
+# Keep the dependency list in backend/pyproject.toml as the single source of truth.
+-e ./backend
