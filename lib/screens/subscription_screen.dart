@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
@@ -60,7 +61,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       final subscription = await _api.getSubscription();
       GooglePlayProductDetails? product;
       var storeAvailable = false;
-      if (Platform.isAndroid && subscription['billing_enabled'] == true) {
+      if (!kIsWeb &&
+          Platform.isAndroid &&
+          subscription['billing_enabled'] == true) {
         storeAvailable = await _store.isAvailable();
         if (storeAvailable) {
           final response = await _store.queryProductDetails({_productId});

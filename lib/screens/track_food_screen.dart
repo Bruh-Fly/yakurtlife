@@ -64,7 +64,11 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
   bool _loading = false;
   String? _error;
   int _added = 0;
-  late String _mealType = widget.mealType;
+  int _searchGeneration = 0;
+  late String _mealType =
+      const ['breakfast', 'lunch', 'dinner', 'snack'].contains(widget.mealType)
+          ? widget.mealType
+          : 'snack';
   static const _sample = <_Food>[
     _Food('White rice, cooked', 130, 2.7, 28.2, .3),
     _Food('Chicken breast, cooked', 165, 31, 0, 3.6),
@@ -92,6 +96,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
 
   Future<void> _searchOnline(String query) async {
     _debounce?.cancel();
+    final generation = ++_searchGeneration;
     if (query.trim().isEmpty) {
       setState(() {
         _foods = _sample;
@@ -101,7 +106,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 450), () async {
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _loading = true;
         _error = null;
@@ -128,7 +133,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
             .map(_Food.fromOff)
             .where((f) => f.name != 'Food product')
             .toList();
-        if (!mounted) return;
+        if (!mounted || generation != _searchGeneration) return;
         setState(() {
           _foods = results;
           _loading = false;
@@ -137,7 +142,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
                 'Không tìm thấy món. Thử tên tiếng Anh hoặc thêm thủ công bằng Voice/Text.';
         });
       } catch (_) {
-        if (mounted)
+        if (mounted && generation == _searchGeneration)
           setState(() {
             _loading = false;
             _foods = [];
@@ -199,6 +204,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
 
   Future<void> _details(_Food food) async {
     final amount = TextEditingController(text: '100');
+    String? amountError;
     final grams = await showModalBottomSheet<double>(
         context: context,
         isScrollControlled: true,
@@ -207,40 +213,55 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         builder: (ctx) {
           final p = ctx.palette;
-          return Padding(
-              padding: EdgeInsets.fromLTRB(
-                  22, 20, 22, MediaQuery.viewInsetsOf(ctx).bottom + 22),
-              child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${foodEmoji(food.name)}  ${food.name}',
-                        style: Theme.of(ctx).textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    Text('Dinh dưỡng ước tính trên 100 g',
-                        style: TextStyle(color: p.textSecondary)),
-                    const SizedBox(height: 15),
-                    Text(
-                        '${food.kcal} kcal  ·  P ${food.protein.toStringAsFixed(1)} g  ·  C ${food.carbs.toStringAsFixed(1)} g  ·  F ${food.fat.toStringAsFixed(1)} g'),
-                    const SizedBox(height: 14),
-                    TextField(
-                        controller: amount,
-                        keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
-                        decoration: const InputDecoration(
-                            labelText: 'Khẩu phần', suffixText: 'g')),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                            onPressed: () {
-                              final v = double.tryParse(
-                                  amount.text.replaceAll(',', '.'));
-                              if (v != null && v > 0 && v <= 3000)
-                                Navigator.pop(ctx, v);
-                            },
-                            child: const Text('Thêm vào nhật ký'))),
-                  ]));
+          return StatefulBuilder(
+            builder: (ctx, setSheetState) => Padding(
+                padding: EdgeInsets.fromLTRB(
+                    22, 20, 22, MediaQuery.viewInsetsOf(ctx).bottom + 22),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${foodEmoji(food.name)}  ${food.name}',
+                          style: Theme.of(ctx).textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      Text('Dinh dưỡng ước tính trên 100 g',
+                          style: TextStyle(color: p.textSecondary)),
+                      const SizedBox(height: 15),
+                      Text(
+                          '${food.kcal} kcal  ·  P ${food.protein.toStringAsFixed(1)} g  ·  C ${food.carbs.toStringAsFixed(1)} g  ·  F ${food.fat.toStringAsFixed(1)} g'),
+                      const SizedBox(height: 14),
+                      TextField(
+                          controller: amount,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          onChanged: (_) {
+                            if (amountError != null) {
+                              setSheetState(() => amountError = null);
+                            }
+                          },
+                          decoration: InputDecoration(
+                              labelText: 'Khẩu phần',
+                              suffixText: 'g',
+                              errorText: amountError)),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                              onPressed: () {
+                                final v = double.tryParse(
+                                    amount.text.replaceAll(',', '.'));
+                                if (v != null && v > 0 && v <= 3000) {
+                                  Navigator.pop(ctx, v);
+                                } else {
+                                  setSheetState(() {
+                                    amountError =
+                                        'Nhập khẩu phần từ 1 đến 3000 g.';
+                                  });
+                                }
+                              },
+                              child: const Text('Thêm vào nhật ký'))),
+                    ])),
+          );
         });
     amount.dispose();
     if (grams == null || !mounted) return;

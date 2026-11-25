@@ -70,19 +70,16 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
                         border: Border.all(color: p.outline),
                         borderRadius: BorderRadius.circular(22)),
                     child: Stack(fit: StackFit.expand, children: [
-                      if (photoPath != null && File(photoPath).existsSync())
-                        Image.file(File(photoPath), fit: BoxFit.cover)
+                      if (photoPath != null)
+                        Image.file(
+                          File(photoPath),
+                          fit: BoxFit.cover,
+                          cacheWidth: 900,
+                          errorBuilder: (_, __, ___) =>
+                              _mealEmojiFallback(_meal),
+                        )
                       else
-                        Center(
-                            child: Text(
-                                _meal == 'breakfast'
-                                    ? '☕'
-                                    : _meal == 'lunch'
-                                        ? '🍜'
-                                        : _meal == 'dinner'
-                                            ? '🥗'
-                                            : '🍎',
-                                style: const TextStyle(fontSize: 74))),
+                        _mealEmojiFallback(_meal),
                       Positioned(
                         right: 12,
                         bottom: 12,
@@ -153,22 +150,20 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(children: [
-                            if (m.imagePath != null &&
-                                File(m.imagePath!).existsSync())
+                            if (m.imagePath != null)
                               ClipRRect(
                                   borderRadius: BorderRadius.circular(14),
-                                  child: Image.file(File(m.imagePath!),
-                                      width: 76, height: 76, fit: BoxFit.cover))
+                                  child: Image.file(
+                                    File(m.imagePath!),
+                                    width: 76,
+                                    height: 76,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 200,
+                                    errorBuilder: (_, __, ___) =>
+                                        _smallEmojiFallback(p, m.name),
+                                  ))
                             else
-                              Container(
-                                  width: 76,
-                                  height: 76,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                      color: p.brandSoft,
-                                      borderRadius: BorderRadius.circular(14)),
-                                  child: Text(foodEmoji(m.name),
-                                      style: const TextStyle(fontSize: 32))),
+                              _smallEmojiFallback(p, m.name),
                             const SizedBox(width: 12),
                             Expanded(
                                 child: Column(
@@ -260,6 +255,25 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
         'dinner' => context.tr('Dinner', 'Bữa tối'),
         _ => context.tr('Snacks', 'Bữa phụ'),
       };
+
+  Widget _mealEmojiFallback(String meal) => Center(
+      child: Text(
+          meal == 'breakfast'
+              ? '☕'
+              : meal == 'lunch'
+                  ? '🍜'
+                  : meal == 'dinner'
+                      ? '🥗'
+                      : '🍎',
+          style: const TextStyle(fontSize: 74)));
+
+  Widget _smallEmojiFallback(AppPalette p, String name) => Container(
+      width: 76,
+      height: 76,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+          color: p.brandSoft, borderRadius: BorderRadius.circular(14)),
+      child: Text(foodEmoji(name), style: const TextStyle(fontSize: 32)));
 
   Widget _mealStat(String label, String value) => Column(children: [
         Text(value,
