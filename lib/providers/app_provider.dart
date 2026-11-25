@@ -8,8 +8,17 @@ import '../services/api_client.dart';
 import '../services/auth_service.dart';
 
 class AppProvider extends ChangeNotifier {
-  final StorageService _storage = StorageService();
-  final ApiClient _api = ApiClient();
+  AppProvider({
+    StorageService? storage,
+    ApiClient? api,
+    AuthService? authService,
+  })  : _storage = storage ?? StorageService(),
+        _api = api ?? ApiClient(),
+        _authService = authService ?? AuthService();
+
+  final StorageService _storage;
+  final ApiClient _api;
+  final AuthService _authService;
   final _uuid = const Uuid();
 
   List<MealEntry> _meals = [];
@@ -21,7 +30,6 @@ class AppProvider extends ChangeNotifier {
   int _streakFreezers = 0;
   Set<String> _claimedChests = {};
   Set<String> _shieldedDays = {};
-  Set<int> _rewardedStreakMilestones = {};
   Set<String> _rewardActivityDates = {};
   Map<String, List<String>> _rewardChestPeriods = {};
   bool _hasServerRewardState = false;
@@ -74,10 +82,11 @@ class AppProvider extends ChangeNotifier {
   }
 
   bool chestUnlocked(DateTime date, String period) => _hasServerRewardState
-      ? (_rewardChestPeriods[_dateKey(date)] ?? const <String>[]).contains(period)
+      ? (_rewardChestPeriods[_dateKey(date)] ?? const <String>[])
+          .contains(period)
       : _meals.any((meal) =>
-      _dateOnly(meal.timestamp.toLocal()) == _dateOnly(date) &&
-      _mealPeriod(meal.mealType, meal.timestamp.toLocal()) == period);
+          _dateOnly(meal.timestamp.toLocal()) == _dateOnly(date) &&
+          _mealPeriod(meal.mealType, meal.timestamp.toLocal()) == period);
 
   bool chestClaimed(DateTime date, String period) =>
       _claimedChests.contains('${_dateKey(date)}:$period');
@@ -102,27 +111,19 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<bool> claimChest(DateTime date, String period) async {
-    try {
-      _applyRewardSnapshot(await _api.claimRewardChest(date, period));
-      notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    }
+    _applyRewardSnapshot(await _api.claimRewardChest(date, period));
+    notifyListeners();
+    return true;
   }
 
   Future<bool> buyStreakFreezer() async {
-    try {
-      _applyRewardSnapshot(await _api.buyStreakShield());
-      notifyListeners();
-      return true;
-    } catch (_) {
-      return false;
-    }
+    _applyRewardSnapshot(await _api.buyStreakShield());
+    notifyListeners();
+    return true;
   }
 
   Future<void> _loadRewardState() async {
-    final account = await AuthService().currentUser;
+    final account = await _authService.currentUser;
     _storage.setRewardScope(account?.id ?? 'guest');
     _hasServerRewardState = false;
     _diamonds = 0;
@@ -137,7 +138,8 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  void _applyRewardSnapshot(Map<String, dynamic> snapshot, {bool persist = true}) {
+  void _applyRewardSnapshot(Map<String, dynamic> snapshot,
+      {bool persist = true}) {
     _diamonds = (snapshot['diamonds'] as num?)?.toInt() ?? 0;
     _streakFreezers = (snapshot['streak_shields'] as num?)?.toInt() ?? 0;
     _rewardActivityDates = (snapshot['activity_dates'] as List<dynamic>? ?? [])
@@ -149,11 +151,14 @@ class AppProvider extends ChangeNotifier {
     _claimedChests = (snapshot['claimed_chests'] as List<dynamic>? ?? [])
         .map((value) => value.toString())
         .toSet();
-    _rewardChestPeriods = (snapshot['chest_periods'] as Map<String, dynamic>? ?? {})
-        .map((key, value) => MapEntry(
-              key,
-              (value as List<dynamic>).map((period) => period.toString()).toList(),
-            ));
+    _rewardChestPeriods =
+        (snapshot['chest_periods'] as Map<String, dynamic>? ?? {})
+            .map((key, value) => MapEntry(
+                  key,
+                  (value as List<dynamic>)
+                      .map((period) => period.toString())
+                      .toList(),
+                ));
     _hasServerRewardState = true;
     if (persist) unawaited(_storage.saveRewardSnapshot(snapshot));
   }
@@ -186,10 +191,14 @@ class AppProvider extends ChangeNotifier {
   double get todayCarbs => todayMeals.fold(0.0, (s, m) => s + m.carbs);
   double get todayFat => todayMeals.fold(0.0, (s, m) => s + m.fat);
 
-  double get calorieProgress => (todayCalories / _calorieGoal).clamp(0.0, 1.0);
-  double get proteinProgress => (todayProtein / _proteinGoal).clamp(0.0, 1.0);
-  double get carbsProgress => (todayCarbs / _carbsGoal).clamp(0.0, 1.0);
-  double get fatProgress => (todayFat / _fatGoal).clamp(0.0, 1.0);
+  double get calorieProgress =>
+      _calorieGoal <= 0 ? 0.0 : (todayCalories / _calorieGoal).clamp(0.0, 1.0);
+  double get proteinProgress =>
+      _proteinGoal <= 0 ? 0.0 : (todayProtein / _proteinGoal).clamp(0.0, 1.0);
+  double get carbsProgress =>
+      _carbsGoal <= 0 ? 0.0 : (todayCarbs / _carbsGoal).clamp(0.0, 1.0);
+  double get fatProgress =>
+      _fatGoal <= 0 ? 0.0 : (todayFat / _fatGoal).clamp(0.0, 1.0);
 
   int get remainingCalories => (_calorieGoal - todayCalories).clamp(0, 9999);
 
@@ -256,7 +265,6 @@ class AppProvider extends ChangeNotifier {
     _streakFreezers = 0;
     _claimedChests = {};
     _shieldedDays = {};
-    _rewardedStreakMilestones = {};
     _rewardActivityDates = {};
     _rewardChestPeriods = {};
     _hasServerRewardState = false;
@@ -341,9 +349,13 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> deleteMeal(String id) async {
-    final meal = _meals.firstWhere((entry) => entry.id == id);
+    final index = _meals.indexWhere((entry) => entry.id == id);
+    if (index == -1) {
+      return;
+    }
+    final meal = _meals[index];
     await _api.deleteMeal(id, mealId: meal.mealId, itemId: meal.itemId);
-    _meals.removeWhere((m) => m.id == id);
+    _meals.removeAt(index);
     await _storage.deleteMeal(id);
     notifyListeners();
   }

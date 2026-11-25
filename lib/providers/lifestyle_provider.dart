@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/user_profile.dart';
+
 class ActivityEntry {
   const ActivityEntry({
     required this.id,
@@ -424,29 +426,15 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  int get recalculatedCalorieTarget {
-    final bmr = sex == 'male'
-        ? 10 * currentWeightKg + 6.25 * heightCm - 5 * ageYears + 5
-        : 10 * currentWeightKg + 6.25 * heightCm - 5 * ageYears - 161;
-    const factors = {
-      'sedentary': 1.2,
-      'light': 1.375,
-      'moderate': 1.55,
-      'active': 1.725,
-      'very_active': 1.9
-    };
-    final maintenance = bmr * (factors[activityLevel] ?? 1.375);
-    const deficits = {'slow': 250, 'moderate': 500, 'fast': 750};
-    const surpluses = {'slow': 150, 'moderate': 300, 'fast': 500};
-    final target = switch (weightGoal) {
-      'lose_weight' => maintenance - (deficits[goalRate] ?? 500),
-      'gain_weight' ||
-      'build_muscle' =>
-        maintenance + (surpluses[goalRate] ?? 300),
-      _ => maintenance,
-    };
-    return target.round().clamp(1200, 6000);
-  }
+  int get recalculatedCalorieTarget => UserProfile.calculateTDEE(
+        sex: sex,
+        weight: currentWeightKg,
+        height: heightCm,
+        age: ageYears,
+        activity: activityLevel,
+        goal: weightGoal,
+        rate: goalRate,
+      );
 
   Future<void> addCustomActivity(String name) async {
     final normalized = name.trim();

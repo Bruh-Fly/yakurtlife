@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
+import '../constants/nutrition_constants.dart';
 import '../models/user_profile.dart';
 import '../services/health_connect_service.dart';
 import '../theme/app_theme.dart';
@@ -295,8 +296,9 @@ class _TodayScreenState extends State<TodayScreen> {
                                     .map((m) => m.name)
                                     .take(3)
                                     .join(', ');
-                                final mealGoal = _mealCalorieGoal(
-                                    provider.calorieGoal, item.$1);
+                                final mealGoal =
+                                    NutritionConstants.mealCalorieGoal(
+                                        provider.calorieGoal, item.$1);
                                 return ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     leading: Text(item.$3,
@@ -968,16 +970,6 @@ class _TodayScreenState extends State<TodayScreen> {
     }
     return '${date.month}/${date.day}';
   }
-}
-
-int _mealCalorieGoal(int dailyGoal, String mealType) {
-  final share = switch (mealType) {
-    'breakfast' => .25,
-    'lunch' => .35,
-    'dinner' => .30,
-    _ => .10,
-  };
-  return (dailyGoal * share).round();
 }
 
 String _activityCharacter(String name) {

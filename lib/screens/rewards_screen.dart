@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/nutrition_constants.dart';
 import '../providers/app_provider.dart';
+import '../providers/language_provider.dart';
+import '../services/api_exception.dart';
 import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 
@@ -17,7 +20,7 @@ class RewardsScreen extends StatelessWidget {
           final todayOnly = DateTime(today.year, today.month, today.day);
           final monday = todayOnly.subtract(Duration(days: today.weekday - 1));
           final locale = Localizations.localeOf(context).toLanguageTag();
-          final nextMilestone = [3, 7, 14, 30, 60, 100].firstWhere(
+          final nextMilestone = NutritionConstants.streakMilestones.firstWhere(
             (milestone) => milestone > app.currentStreak,
             orElse: () => app.currentStreak + 7,
           );
@@ -58,14 +61,8 @@ class RewardsScreen extends StatelessWidget {
                 _MilestoneCard(
                   streak: app.currentStreak,
                   target: nextMilestone,
-                  reward: const {
-                        3: 10,
-                        7: 25,
-                        14: 50,
-                        30: 100,
-                        60: 200,
-                        100: 400
-                      }[nextMilestone] ??
+                  reward: NutritionConstants
+                          .streakMilestoneRewards[nextMilestone] ??
                       0,
                   progress: milestoneProgress,
                 ),
@@ -96,14 +93,30 @@ class RewardsScreen extends StatelessWidget {
                       unlocked: app.chestUnlocked(todayOnly, chest.id),
                       claimed: app.chestClaimed(todayOnly, chest.id),
                       onClaim: () async {
-                        final claimed =
-                            await app.claimChest(todayOnly, chest.id);
-                        if (claimed && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(context.tr(
-                                '5 diamonds added to your shop balance!',
-                                'Đã nhận 5 kim cương!')),
-                          ));
+                        final messenger = ScaffoldMessenger.of(context);
+                        final lang = context.read<LanguageProvider>().code;
+                        final successMsg = context.tr(
+                          '5 diamonds added to your shop balance!',
+                          'Đã nhận 5 kim cương!',
+                        );
+                        try {
+                          final claimed =
+                              await app.claimChest(todayOnly, chest.id);
+                          if (claimed) {
+                            messenger.showSnackBar(
+                                SnackBar(content: Text(successMsg)));
+                          }
+                        } catch (error) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ApiException.userMessageFor(
+                                  error,
+                                  languageCode: lang,
+                                ),
+                              ),
+                            ),
+                          );
                         }
                       },
                     ),
@@ -114,22 +127,47 @@ class RewardsScreen extends StatelessWidget {
                   inventory: app.streakFreezers,
                   balance: app.diamonds,
                   onBuy: () async {
-                    final bought = await app.buyStreakFreezer();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(context.tr(
-                        bought
-                            ? 'Streak shield added to your inventory.'
-                            : app.streakFreezers >= 2
-                                ? 'You can keep up to 2 shields.'
-                                : 'You need 60 diamonds to get a shield.',
-                        bought
-                            ? 'Đã thêm khiên bảo vệ vào kho.'
-                            : app.streakFreezers >= 2
-                                ? 'Bạn có thể giữ tối đa 2 khiên.'
-                                : 'Bạn cần 60 kim cương để đổi khiên.',
-                      )),
-                    ));
+                    final messenger = ScaffoldMessenger.of(context);
+                    final lang = context.read<LanguageProvider>().code;
+                    final boughtMsg = context.tr(
+                      'Streak shield added to your inventory.',
+                      'Đã thêm khiên bảo vệ vào kho.',
+                    );
+                    final limitMsg = context.tr(
+                      'You can keep up to 2 shields.',
+                      'Bạn có thể giữ tối đa 2 khiên.',
+                    );
+                    final balanceMsg = context.tr(
+                      'You need 60 diamonds to get a shield.',
+                      'Bạn cần 60 kim cương để đổi khiên.',
+                    );
+                    if (app.streakFreezers >= 2) {
+                      messenger.showSnackBar(SnackBar(content: Text(limitMsg)));
+                      return;
+                    }
+                    if (app.diamonds < 60) {
+                      messenger
+                          .showSnackBar(SnackBar(content: Text(balanceMsg)));
+                      return;
+                    }
+                    try {
+                      final bought = await app.buyStreakFreezer();
+                      if (bought) {
+                        messenger
+                            .showSnackBar(SnackBar(content: Text(boughtMsg)));
+                      }
+                    } catch (error) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ApiException.userMessageFor(
+                              error,
+                              languageCode: lang,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
                   },
                 ),
                 const SizedBox(height: 10),
@@ -318,7 +356,7 @@ class _MilestoneCard extends StatelessWidget {
                 backgroundColor: p.surfaceRaised)),
         const SizedBox(height: 7),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (final day in [3, 7, 14])
+          for (final day in [0, (target / 2).round(), target])
             Text('$day',
                 style: TextStyle(
                     color: p.textSecondary,

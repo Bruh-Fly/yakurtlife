@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
+import '../../services/api_exception.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../main_screen.dart';
@@ -35,6 +36,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   String _exercise = '';
   String _sleep = '';
   int _calories = 0;
+  CalorieTargetResult? _calorieTarget;
   double _protein = 0;
   double _carbs = 0;
   double _fat = 0;
@@ -68,7 +70,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   void _computeCalories() {
-    _calories = UserProfile.calculateTDEE(
+    final target = UserProfile.calculateCalorieTarget(
         sex: _sex,
         weight: _weight,
         height: _height,
@@ -76,6 +78,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         activity: _activity,
         goal: _goal,
         rate: _rate);
+    _calorieTarget = target;
+    _calories = target.calories;
     final macros = UserProfile.calculateMacros(_calories, _goal);
     _protein = macros['protein']!;
     _carbs = macros['carbs']!;
@@ -333,6 +337,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           goal: _goal,
           rate: _rate,
           calories: _calories,
+          hitSafetyFloor: _calorieTarget?.hitSafetyFloor ?? false,
+          clampedToMaintenance: _calorieTarget?.clampedToMaintenance ?? false,
+          floorCalories: _calorieTarget?.floorCalories ?? 1200,
           protein: _protein,
           carbs: _carbs,
           fat: _fat,
@@ -429,13 +436,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           context,
           MaterialPageRoute<void>(builder: (_) => const MainScreen()),
           (_) => false);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Không thể lưu hồ sơ lên máy chủ. Vui lòng kiểm tra kết nối rồi thử lại.',
-          ),
+        SnackBar(
+          content: Text(ApiException.userMessageFor(error)),
         ),
       );
     }
@@ -866,6 +871,9 @@ class _PlanResult extends StatefulWidget {
       required this.goal,
       required this.rate,
       required this.calories,
+      required this.hitSafetyFloor,
+      required this.clampedToMaintenance,
+      required this.floorCalories,
       required this.protein,
       required this.carbs,
       required this.fat,
@@ -875,6 +883,9 @@ class _PlanResult extends StatefulWidget {
   final String goal;
   final String rate;
   final int calories;
+  final bool hitSafetyFloor;
+  final bool clampedToMaintenance;
+  final int floorCalories;
   final double protein;
   final double carbs;
   final double fat;
@@ -1032,6 +1043,36 @@ class _PlanResultState extends State<_PlanResult>
                   ]),
             ),
             const SizedBox(height: 12),
+            if (widget.hitSafetyFloor) ...[
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.brandSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.health_and_safety_outlined,
+                        color: p.brand, size: 18),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        widget.clampedToMaintenance
+                            ? 'Mức calo mục tiêu được giữ ở mức duy trì để đảm bảo an toàn sức khỏe.'
+                            : 'Mục tiêu đã được giữ ở sàn an toàn tối thiểu (${widget.floorCalories} kcal/ngày) để tránh thiếu hụt năng lượng quá mức.',
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
                 'Đây là mức ước tính ban đầu. Hãy điều chỉnh theo cảm nhận và hướng dẫn chuyên môn khi cần.',
                 style: TextStyle(

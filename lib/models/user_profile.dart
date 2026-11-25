@@ -1,3 +1,25 @@
+import 'dart:math' as math;
+
+import '../constants/nutrition_constants.dart';
+
+class CalorieTargetResult {
+  const CalorieTargetResult({
+    required this.calories,
+    required this.maintenanceCalories,
+    required this.floorCalories,
+    required this.hitSafetyFloor,
+    required this.clampedToMaintenance,
+    required this.clampedToCeiling,
+  });
+
+  final int calories;
+  final int maintenanceCalories;
+  final int floorCalories;
+  final bool hitSafetyFloor;
+  final bool clampedToMaintenance;
+  final bool clampedToCeiling;
+}
+
 class UserProfile {
   final String uid;
   final String name;
@@ -126,6 +148,79 @@ class UserProfile {
 
   // ── TDEE Calculation (Mifflin-St Jeor) ────────────────────────
   /// Calculates a daily calorie target from the Mifflin–St Jeor BMR equation,
+  /// an activity multiplier, and a goal adjustment, enforcing a safe floor
+  /// and ceiling while ensuring weight-loss targets never exceed maintenance.
+  static CalorieTargetResult calculateCalorieTarget({
+    required String sex,
+    required double weight,
+    required double height,
+    required int age,
+    required String activity,
+    required String goal,
+    String rate = 'moderate',
+  }) {
+    final bmr = sex == 'male'
+        ? 10 * weight + 6.25 * height - 5 * age + 5
+        : 10 * weight + 6.25 * height - 5 * age - 161;
+
+    const factors = {
+      'sedentary': 1.2,
+      'light': 1.375,
+      'moderate': 1.55,
+      'active': 1.725,
+      'very_active': 1.9,
+    };
+    final tdee = bmr * (factors[activity] ?? 1.375);
+    final maintenance = tdee.round();
+    final floor = sex == 'male'
+        ? NutritionConstants.minMaleCalories
+        : NutritionConstants.minFemaleCalories;
+
+    const deficits = {'slow': 250, 'moderate': 500, 'fast': 750};
+    const surpluses = {'slow': 150, 'moderate': 300, 'fast': 500};
+
+    switch (goal) {
+      case 'lose_weight':
+        final rawTarget = (tdee - (deficits[rate] ?? 500)).round();
+        final floored = math.max(floor, rawTarget);
+        final capped = math.min(maintenance, floored);
+        final calories = capped.clamp(0, NutritionConstants.maxDailyCalories);
+        return CalorieTargetResult(
+          calories: calories,
+          maintenanceCalories: maintenance,
+          floorCalories: floor,
+          hitSafetyFloor: rawTarget < floor || maintenance <= floor,
+          clampedToMaintenance: floored > maintenance,
+          clampedToCeiling: capped > NutritionConstants.maxDailyCalories,
+        );
+      case 'gain_weight':
+      case 'build_muscle':
+        final rawTarget = (tdee + (surpluses[rate] ?? 300)).round();
+        final calories =
+            rawTarget.clamp(floor, NutritionConstants.maxDailyCalories);
+        return CalorieTargetResult(
+          calories: calories,
+          maintenanceCalories: maintenance,
+          floorCalories: floor,
+          hitSafetyFloor: rawTarget < floor,
+          clampedToMaintenance: false,
+          clampedToCeiling: rawTarget > NutritionConstants.maxDailyCalories,
+        );
+      default:
+        final calories =
+            maintenance.clamp(floor, NutritionConstants.maxDailyCalories);
+        return CalorieTargetResult(
+          calories: calories,
+          maintenanceCalories: maintenance,
+          floorCalories: floor,
+          hitSafetyFloor: maintenance < floor,
+          clampedToMaintenance: false,
+          clampedToCeiling: maintenance > NutritionConstants.maxDailyCalories,
+        );
+    }
+  }
+
+  /// Calculates a daily calorie target from the Mifflin–St Jeor BMR equation,
   /// an activity multiplier, and a goal adjustment.
   static int calculateTDEE({
     required String sex,
@@ -135,35 +230,16 @@ class UserProfile {
     required String activity,
     required String goal,
     String rate = 'moderate',
-  }) {
-    // BMR
-    double bmr = sex == 'male'
-        ? 10 * weight + 6.25 * height - 5 * age + 5
-        : 10 * weight + 6.25 * height - 5 * age - 161;
-
-    // Activity multiplier
-    const factors = {
-      'sedentary': 1.2,
-      'light': 1.375,
-      'moderate': 1.55,
-      'active': 1.725,
-      'very_active': 1.9,
-    };
-    final tdee = bmr * (factors[activity] ?? 1.375);
-
-    // Goal adjustment
-    const deficits = {'slow': 250, 'moderate': 500, 'fast': 750};
-    const surpluses = {'slow': 150, 'moderate': 300, 'fast': 500};
-    switch (goal) {
-      case 'lose_weight':
-        return (tdee - (deficits[rate] ?? 500)).round();
-      case 'gain_weight':
-      case 'build_muscle':
-        return (tdee + (surpluses[rate] ?? 300)).round();
-      default:
-        return tdee.round();
-    }
-  }
+  }) =>
+      calculateCalorieTarget(
+        sex: sex,
+        weight: weight,
+        height: height,
+        age: age,
+        activity: activity,
+        goal: goal,
+        rate: rate,
+      ).calories;
 
   /// Converts goal-specific calorie shares into grams using 4/4/9 kcal per gram.
   static Map<String, double> calculateMacros(int calories, String goal) {

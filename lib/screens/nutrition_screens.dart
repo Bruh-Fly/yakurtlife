@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../constants/nutrition_constants.dart';
 import '../models/meal_entry.dart';
 import '../providers/app_provider.dart';
 import '../services/app_text.dart';
@@ -41,12 +42,12 @@ class NutritionItemsScreen extends StatelessWidget {
                           .where(
                             (meal) => group.$1 == 'snack'
                                 ? meal.mealType == 'snack' ||
-                                      !const [
-                                        'breakfast',
-                                        'lunch',
-                                        'dinner',
-                                        'snack',
-                                      ].contains(meal.mealType)
+                                    !const [
+                                      'breakfast',
+                                      'lunch',
+                                      'dinner',
+                                      'snack',
+                                    ].contains(meal.mealType)
                                 : meal.mealType == group.$1,
                           )
                           .toList(),
@@ -187,8 +188,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     final originalUnit = _original.unit.toLowerCase();
     final isEgg =
         RegExp(r'\b(egg|eggs)\b').hasMatch(name) || originalUnit == 'egg';
-    final isDrink =
-        RegExp(
+    final isDrink = RegExp(
           r'\b(coffee|tea|water|milk|juice|smoothie|drink|latte|soda)\b',
         ).hasMatch(name) ||
         originalUnit == 'cup' ||
@@ -199,10 +199,10 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     final preferred = isEgg
         ? ['egg', 'g']
         : isDrink
-        ? ['mL', 'cup']
-        : isFruit
-        ? ['piece', 'g']
-        : ['g', 'serving'];
+            ? ['mL', 'cup']
+            : isFruit
+                ? ['piece', 'g']
+                : ['g', 'serving'];
     return [
       if (!preferred.contains(_original.unit)) _original.unit,
       ...preferred,
@@ -338,14 +338,14 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
   }
 
   Widget _nutrientLine(String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    child: Row(
-      children: [
-        Expanded(child: Text(label)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(child: Text(label)),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      );
 
   double _readQuantity() =>
       double.tryParse(_quantity.text.trim().replaceAll(',', '.')) ?? 0;
@@ -383,13 +383,13 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     final volume = _isVolumeUnit(_unit);
     final unitLabel = _unit == 'egg'
         ? quantity == 1
-              ? 'egg'
-              : 'eggs'
+            ? 'egg'
+            : 'eggs'
         : _unit == 'piece'
-        ? quantity == 1
-              ? 'piece'
-              : 'pieces'
-        : _unit;
+            ? quantity == 1
+                ? 'piece'
+                : 'pieces'
+            : _unit;
     final serving = _isMassUnit(_unit) || volume
         ? '${_formatQuantity(quantity)} $unitLabel'
         : '${_formatQuantity(quantity)} $unitLabel (${base.round()} ${volume ? 'mL' : 'g'})';
@@ -455,8 +455,7 @@ class _ServingInfo {
       r'\((\d+(?:[.,]\d+)?)\s*(g|ml)\)',
       caseSensitive: false,
     ).firstMatch(value);
-    final base =
-        meal.servingGrams ??
+    final base = meal.servingGrams ??
         (parenthetical == null
             ? null
             : double.tryParse(parenthetical.group(1)!.replaceAll(',', '.')));
@@ -489,13 +488,6 @@ class _ServingInfo {
 class NutritionDetailsScreen extends StatelessWidget {
   const NutritionDetailsScreen({super.key, required this.date});
   final DateTime date;
-
-  static const _shares = <String, double>{
-    'breakfast': .30,
-    'lunch': .40,
-    'dinner': .25,
-    'snack': .05,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -566,8 +558,9 @@ class NutritionDetailsScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 10),
-                  for (final type in _shares.keys)
-                    _mealProgress(context, app, meals, type, _shares[type]!),
+                  for (final entry
+                      in NutritionConstants.mealCalorieShares.entries)
+                    _mealProgress(context, app, meals, entry.key, entry.value),
                 ],
               ),
             ),
@@ -589,12 +582,12 @@ class NutritionDetailsScreen extends StatelessWidget {
         .where(
           (meal) => type == 'snack'
               ? meal.mealType == 'snack' ||
-                    !const [
-                      'breakfast',
-                      'lunch',
-                      'dinner',
-                      'snack',
-                    ].contains(meal.mealType)
+                  !const [
+                    'breakfast',
+                    'lunch',
+                    'dinner',
+                    'snack',
+                  ].contains(meal.mealType)
               : meal.mealType == type,
         )
         .toList();
@@ -687,14 +680,14 @@ class NutritionDetailsScreen extends StatelessWidget {
   }
 
   Widget _surface(BuildContext context, Widget child) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: context.palette.surface,
-      border: Border.all(color: context.palette.outline),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: child,
-  );
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          border: Border.all(color: context.palette.outline),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: child,
+      );
 
   Widget _progressRow(
     BuildContext context,
@@ -735,21 +728,21 @@ class NutritionDetailsScreen extends StatelessWidget {
 }
 
 String _mealVietnamese(String meal) => switch (meal) {
-  'breakfast' => 'Bữa sáng',
-  'lunch' => 'Bữa trưa',
-  'dinner' => 'Bữa tối',
-  _ => 'Bữa phụ',
-};
+      'breakfast' => 'Bữa sáng',
+      'lunch' => 'Bữa trưa',
+      'dinner' => 'Bữa tối',
+      _ => 'Bữa phụ',
+    };
 
 String _translatedUnit(BuildContext context, String unit) => switch (unit) {
-  'egg' => context.tr('Eggs', 'Quả trứng'),
-  'piece' => context.tr('Pieces', 'Quả/miếng'),
-  'serving' => context.tr('Serving', 'Khẩu phần'),
-  'cup' => context.tr('Cup', 'Cốc'),
-  'tbsp' => context.tr('Tablespoons', 'Muỗng canh'),
-  'tsp' => context.tr('Teaspoons', 'Muỗng cà phê'),
-  _ => unit,
-};
+      'egg' => context.tr('Eggs', 'Quả trứng'),
+      'piece' => context.tr('Pieces', 'Quả/miếng'),
+      'serving' => context.tr('Serving', 'Khẩu phần'),
+      'cup' => context.tr('Cup', 'Cốc'),
+      'tbsp' => context.tr('Tablespoons', 'Muỗng canh'),
+      'tsp' => context.tr('Teaspoons', 'Muỗng cà phê'),
+      _ => unit,
+    };
 
 double _fruitWeight(String name) {
   final lower = name.toLowerCase();
@@ -766,5 +759,16 @@ String _formatQuantity(double value) => value == value.roundToDouble()
     ? value.round().toString()
     : value.toStringAsFixed(1);
 
-String _dateTitle(BuildContext context, DateTime date) =>
-    '${context.tr('Today', 'Hôm nay')} · ${date.day}/${date.month}/${date.year}';
+String _dateTitle(BuildContext context, DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final target = DateTime(date.year, date.month, date.day);
+  final formatted = '${date.day}/${date.month}/${date.year}';
+  if (target == today) {
+    return '${context.tr('Today', 'Hôm nay')} · $formatted';
+  }
+  if (target == today.subtract(const Duration(days: 1))) {
+    return '${context.tr('Yesterday', 'Hôm qua')} · $formatted';
+  }
+  return formatted;
+}
