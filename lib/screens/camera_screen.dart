@@ -65,8 +65,9 @@ class _CameraScreenState extends State<CameraScreen>
     _initializingCamera = true;
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty)
+      if (cameras.isEmpty) {
         throw CameraException('NoCamera', 'Thiết bị không tìm thấy camera.');
+      }
       final camera = cameras.firstWhere(
         (value) => value.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
@@ -88,8 +89,9 @@ class _CameraScreenState extends State<CameraScreen>
     } on CameraException catch (error) {
       if (mounted) setState(() => _cameraError = _cameraMessage(error));
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() => _cameraError = 'Không thể khởi động camera: $error');
+      }
     } finally {
       _initializingCamera = false;
     }
@@ -125,7 +127,7 @@ class _CameraScreenState extends State<CameraScreen>
         gradient: RadialGradient(
           center: Alignment.center,
           radius: 1.4,
-          colors: [AppTheme.accent.withOpacity(0.18), Colors.black],
+          colors: [AppTheme.accent.withValues(alpha: 0.18), Colors.black],
         ),
       ),
     );
@@ -188,9 +190,10 @@ class _CameraScreenState extends State<CameraScreen>
                 height: previewHeight,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.05),
+                    color: Colors.white.withValues(alpha: .05),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppTheme.accent.withOpacity(.5)),
+                    border: Border.all(
+                        color: AppTheme.accent.withValues(alpha: .5)),
                   ),
                   child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -258,7 +261,7 @@ class _CameraScreenState extends State<CameraScreen>
           ),
           boxShadow: [
             BoxShadow(
-                color: AppTheme.accent.withOpacity(0.5),
+                color: AppTheme.accent.withValues(alpha: 0.5),
                 blurRadius: 28,
                 spreadRadius: 2),
           ],
@@ -278,9 +281,9 @@ class _CameraScreenState extends State<CameraScreen>
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.09),
+              color: Colors.white.withValues(alpha: 0.09),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.18)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
             ),
             child: Icon(icon, color: Colors.white70, size: 24),
           ),
@@ -294,7 +297,7 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _buildOverlay() {
     return Container(
-      color: Colors.black.withOpacity(0.88),
+      color: Colors.black.withValues(alpha: 0.88),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -303,7 +306,7 @@ class _CameraScreenState extends State<CameraScreen>
             height: 60,
             child: CircularProgressIndicator(
               color: AppTheme.accent,
-              backgroundColor: AppTheme.accent.withOpacity(0.2),
+              backgroundColor: AppTheme.accent.withValues(alpha: 0.2),
               strokeWidth: 4,
             ),
           ),
@@ -438,9 +441,7 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       final jpeg = await _jpegForUpload(source);
       if (!mounted) return;
-      setState(() => _status = 'Đang nhận diện món ăn...');
-      await Future.delayed(const Duration(milliseconds: 400));
-      if (mounted) setState(() => _status = 'Đang tính calo và dinh dưỡng...');
+      setState(() => _status = 'Đang tính calo và dinh dưỡng...');
 
       final result = await _gemini.analyzeFood(jpeg, language: language);
 
@@ -579,7 +580,7 @@ class _ScanFrame extends StatelessWidget {
   const _ScanFrame();
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return const SizedBox(
       width: 320,
       height: 320,
       child: Stack(
@@ -627,15 +628,15 @@ class _CornerPainter extends CustomPainter {
     final h = size.height;
 
     if (top && left) {
-      canvas.drawLine(Offset(0, h), Offset(0, 0), paint);
-      canvas.drawLine(Offset(0, 0), Offset(w, 0), paint);
+      canvas.drawLine(Offset(0, h), const Offset(0, 0), paint);
+      canvas.drawLine(const Offset(0, 0), Offset(w, 0), paint);
     }
     if (top && !left) {
-      canvas.drawLine(Offset(0, 0), Offset(w, 0), paint);
+      canvas.drawLine(const Offset(0, 0), Offset(w, 0), paint);
       canvas.drawLine(Offset(w, 0), Offset(w, h), paint);
     }
     if (!top && left) {
-      canvas.drawLine(Offset(0, 0), Offset(0, h), paint);
+      canvas.drawLine(const Offset(0, 0), Offset(0, h), paint);
       canvas.drawLine(Offset(0, h), Offset(w, h), paint);
     }
     if (!top && !left) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -7,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/food_result.dart';
 import '../models/meal_entry.dart';
+import 'meal_image_service.dart';
 
 class ShareCardService {
   static Future<void> shareFoodAnalysis({
@@ -35,8 +37,7 @@ class ShareCardService {
       carbsLabel: carbsLabel,
       fatLabel: fatLabel,
     );
-    final caption =
-        '${result.name} · ${result.calories} $caloriesLabel · '
+    final caption = '${result.name} · ${result.calories} $caloriesLabel · '
         '$proteinLabel ${result.protein.toStringAsFixed(1)} g · '
         '$carbsLabel ${result.carbs.toStringAsFixed(1)} g · '
         '$fatLabel ${result.fat.toStringAsFixed(1)} g';
@@ -130,7 +131,8 @@ class ShareCardService {
       const Rect.fromLTWH(54, 76, 972, 1258),
       const Radius.circular(56),
     );
-    canvas.drawRRect(card, Paint()..color = Colors.white.withOpacity(.94));
+    canvas.drawRRect(
+        card, Paint()..color = Colors.white.withValues(alpha: .94));
 
     if (imagePath != null) {
       final imageFile = File(imagePath);
@@ -192,8 +194,8 @@ class ShareCardService {
           color: const Color(0xFFC7E5DC));
     } else {
       final macroY = kcalY + 220;
-      _macro(canvas, proteinLabel.toUpperCase(), '${protein.toStringAsFixed(1)} g',
-          Offset(110, macroY));
+      _macro(canvas, proteinLabel.toUpperCase(),
+          '${protein.toStringAsFixed(1)} g', Offset(110, macroY));
       _macro(canvas, carbsLabel.toUpperCase(), '${carbs.toStringAsFixed(1)} g',
           Offset(408, macroY));
       _macro(canvas, fatLabel.toUpperCase(), '${fat.toStringAsFixed(1)} g',
@@ -218,6 +220,7 @@ class ShareCardService {
     picture.dispose();
     if (bytes == null) throw StateError('Could not render share card.');
     final directory = await getTemporaryDirectory();
+    unawaited(MealImageService().cleanupOldShareFiles());
     final file = File(
         '${directory.path}/caloai_share_${DateTime.now().millisecondsSinceEpoch}.png');
     await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);

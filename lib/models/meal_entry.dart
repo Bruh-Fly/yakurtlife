@@ -31,6 +31,22 @@ class MealEntry {
     this.servingGrams,
   });
 
+  MealEntry copyWith({String? imagePath}) => MealEntry(
+        id: id,
+        name: name,
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        serving: serving,
+        timestamp: timestamp,
+        imagePath: imagePath ?? this.imagePath,
+        mealType: mealType,
+        mealId: mealId,
+        itemId: itemId,
+        servingGrams: servingGrams,
+      );
+
   factory MealEntry.fromFoodResult(
     FoodResult result, {
     required String id,
@@ -77,18 +93,18 @@ class MealEntry {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'calories': calories,
-    'protein': protein,
-    'carbs': carbs,
-    'fat': fat,
-    'serving': serving,
-    'timestamp': timestamp.toIso8601String(),
-    'imagePath': imagePath,
-    'mealType': mealType,
-    'mealId': mealId,
-    'itemId': itemId,
-    'servingGrams': servingGrams,
-  };
+        'id': id,
+        'name': name,
+        'calories': calories,
+        'protein': protein,
+        'carbs': carbs,
+        'fat': fat,
+        'serving': serving,
+        'timestamp': timestamp.toIso8601String(),
+        'imagePath': imagePath,
+        'mealType': mealType,
+        'mealId': mealId,
+        'itemId': itemId,
+        'servingGrams': servingGrams,
+      };
 }

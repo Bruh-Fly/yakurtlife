@@ -6,19 +6,23 @@ import '../models/meal_entry.dart';
 import '../services/storage_service.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../services/meal_image_service.dart';
 
 class AppProvider extends ChangeNotifier {
   AppProvider({
     StorageService? storage,
     ApiClient? api,
     AuthService? authService,
+    MealImageService? imageService,
   })  : _storage = storage ?? StorageService(),
         _api = api ?? ApiClient(),
-        _authService = authService ?? AuthService();
+        _authService = authService ?? AuthService(),
+        _imageService = imageService ?? MealImageService();
 
   final StorageService _storage;
   final ApiClient _api;
   final AuthService _authService;
+  final MealImageService _imageService;
   final _uuid = const Uuid();
 
   List<MealEntry> _meals = [];
@@ -56,8 +60,9 @@ class AppProvider extends ChangeNotifier {
   int get currentStreak {
     final days = streakDays;
     var cursor = _dateOnly(DateTime.now());
-    if (!days.contains(cursor))
+    if (!days.contains(cursor)) {
       cursor = cursor.subtract(const Duration(days: 1));
+    }
     var count = 0;
     while (days.contains(cursor)) {
       count++;
@@ -205,6 +210,15 @@ class AppProvider extends ChangeNotifier {
   // ── Init ───────────────────────────────────────────────────────
   Future<void> init() async {
     _meals = await _storage.loadMeals();
+    try {
+      final migration = await _imageService.migrateLegacyMealImages(_meals);
+      if (migration.changed) {
+        _meals = migration.meals;
+        await _storage.replaceMeals(_meals);
+      }
+    } catch (_) {
+      // Keep existing meal records untouched if image migration is unavailable.
+    }
     _calorieGoal = await _storage.getCalorieGoal();
     _proteinGoal = await _storage.getProteinGoal();
     _carbsGoal = await _storage.getCarbsGoal();
@@ -283,13 +297,18 @@ class AppProvider extends ChangeNotifier {
   }) async {
     final timestamp = DateTime.now();
     final remote = await _api.logMeal(result, timestamp, mealType: mealType);
+    String? savedImagePath = imagePath;
+    if (imagePath != null) {
+      savedImagePath =
+          await _imageService.persistMealImage(imagePath) ?? imagePath;
+    }
     final entry = MealEntry.fromFoodResult(
       result,
       id: remote.itemId,
       itemId: remote.itemId,
       mealId: remote.mealId,
       timestamp: timestamp,
-      imagePath: imagePath,
+      imagePath: savedImagePath,
       mealType: mealType,
       servingGrams: result.servingGrams,
     );
@@ -357,6 +376,7 @@ class AppProvider extends ChangeNotifier {
     await _api.deleteMeal(id, mealId: meal.mealId, itemId: meal.itemId);
     _meals.removeAt(index);
     await _storage.deleteMeal(id);
+    await _imageService.deleteManagedImage(meal.imagePath);
     notifyListeners();
   }
 
