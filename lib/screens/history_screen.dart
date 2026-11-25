@@ -158,7 +158,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
               icon: const Icon(Icons.share, color: Color(0xFF19A9D7)),
               label: Text(context.tr('Share Your Success', 'Chia sẻ thành tựu'),
-                  style: TextStyle(color: Color(0xFF19A9D7))),
+                  style: const TextStyle(color: Color(0xFF19A9D7))),
               style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(60),
                   backgroundColor: p.surface),
@@ -248,10 +248,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         initialDate: _selected,
         firstDate: DateTime(2020),
         lastDate: DateTime.now().add(const Duration(days: 365)));
-    if (selected != null && mounted)
+    if (selected != null && mounted) {
       setState(() {
         _selected = selected;
         _month = DateTime(selected.year, selected.month);
       });
+    }
   }
 }

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/meal_entry.dart';
@@ -46,7 +45,7 @@ class MealCard extends StatelessWidget {
         padding: const EdgeInsets.only(right: 24),
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         decoration: BoxDecoration(
-            color: p.error.withOpacity(.12),
+            color: p.error.withValues(alpha: .12),
             borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Icon(Icons.delete_outline, color: p.error),
       ),

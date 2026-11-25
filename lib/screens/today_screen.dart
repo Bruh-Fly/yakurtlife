@@ -368,7 +368,7 @@ class _TodayScreenState extends State<TodayScreen> {
                               borderRadius: BorderRadius.circular(22)),
                           child: Column(children: [
                             Text(context.tr('Fasting', 'Nhịn ăn'),
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 19, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 8),
                             Text(
@@ -612,24 +612,30 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Future<void> _editSteps(BuildContext context, LifestyleProvider life) async {
     final controller = TextEditingController(text: '${life.steps}');
-    final result = await showDialog<int>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: const Text('Track steps manually'),
-                content: TextField(
-                    controller: controller,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(suffixText: 'steps')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Hủy')),
-                  TextButton(
-                      onPressed: () =>
-                          Navigator.pop(context, int.tryParse(controller.text)),
-                      child: const Text('Lưu'))
-                ]));
-    if (result != null) await life.setSteps(result);
+    try {
+      final result = await showDialog<int>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  title: const Text('Track steps manually'),
+                  content: TextField(
+                      controller: controller,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(suffixText: 'steps')),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Hủy')),
+                    TextButton(
+                        onPressed: () => Navigator.pop(
+                            context, int.tryParse(controller.text)),
+                        child: const Text('Lưu'))
+                  ]));
+      if (result != null) {
+        await life.setSteps(result);
+      }
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _pickDate() async {
@@ -658,14 +664,16 @@ class _TodayScreenState extends State<TodayScreen> {
         return;
       }
       await life.setSteps(steps);
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('Synced $steps steps from Health Connect.')));
+      }
     } catch (error) {
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(
                 'Install and set up Health Connect, then connect apps such as Samsung Health inside it.')));
+      }
     }
   }
 
@@ -685,105 +693,33 @@ class _TodayScreenState extends State<TodayScreen> {
       BuildContext context, LifestyleProvider life) async {
     final controller =
         TextEditingController(text: life.goalWeightKg.toStringAsFixed(1));
-    final result = await showDialog<double>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: const Text('Weight goal'),
-                content: TextField(
-                    controller: controller,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(suffixText: 'kg')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () => Navigator.pop(
-                          context,
-                          double.tryParse(
-                              controller.text.replaceAll(',', '.'))),
-                      child: const Text('Save'))
-                ]));
-    if (result != null && result > 0) await life.setWeightGoal(result);
-  }
-
-  Future<void> _addMeal(BuildContext context, AppProvider provider, String type,
-      String label) async {
-    final name = TextEditingController(),
-        kcal = TextEditingController(),
-        protein = TextEditingController(),
-        carbs = TextEditingController(),
-        fat = TextEditingController();
-    final values = await showModalBottomSheet<List<String>>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: context.palette.surface,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (sheet) => Padding(
-            padding: EdgeInsets.fromLTRB(
-                22, 20, 22, MediaQuery.viewInsetsOf(sheet).bottom + 20),
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Thêm $label',
-                      style: Theme.of(sheet).textTheme.titleLarge),
-                  const SizedBox(height: 14),
-                  TextField(
-                      controller: name,
-                      decoration:
-                          const InputDecoration(labelText: 'Food name')),
-                  TextField(
-                      controller: kcal,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                          labelText: 'Calories', suffixText: 'kcal')),
-                  Row(children: [
-                    Expanded(
-                        child: TextField(
-                            controller: protein,
-                            keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Protein g'))),
-                    const SizedBox(width: 8),
-                    Expanded(
-                        child: TextField(
-                            controller: carbs,
-                            keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Carbs g'))),
-                    const SizedBox(width: 8),
-                    Expanded(
-                        child: TextField(
-                            controller: fat,
-                            keyboardType: TextInputType.number,
-                            decoration:
-                                const InputDecoration(labelText: 'Fat g')))
-                  ]),
-                  const SizedBox(height: 15),
-                  SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                          onPressed: () => Navigator.pop(sheet, [
-                                name.text,
-                                kcal.text,
-                                protein.text,
-                                carbs.text,
-                                fat.text
-                              ]),
-                          child: const Text('Add to Diary')))
-                ])));
-    if (values == null || values[0].trim().isEmpty) return;
-    await provider.logManualMeal(
-        name: values[0].trim(),
-        calories: int.tryParse(values[1]) ?? 0,
-        protein: double.tryParse(values[2]) ?? 0,
-        carbs: double.tryParse(values[3]) ?? 0,
-        fat: double.tryParse(values[4]) ?? 0,
-        serving: '1 phần',
-        mealType: type);
+    try {
+      final result = await showDialog<double>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  title: const Text('Weight goal'),
+                  content: TextField(
+                      controller: controller,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(suffixText: 'kg')),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel')),
+                    TextButton(
+                        onPressed: () => Navigator.pop(
+                            context,
+                            double.tryParse(
+                                controller.text.replaceAll(',', '.'))),
+                        child: const Text('Save'))
+                  ]));
+      if (result != null && result > 0) {
+        await life.setWeightGoal(result);
+      }
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _addActivity(
@@ -834,132 +770,155 @@ class _TodayScreenState extends State<TodayScreen> {
                               onTap: () => Navigator.pop(sheet, a))
                       ]))
                     ])))));
-    if (chosen != null && context.mounted)
+    if (chosen != null && context.mounted) {
       await _recordActivity(context, life, chosen.$1, chosen.$2);
+    }
   }
 
   Future<void> _addCustomActivity(
       BuildContext context, LifestyleProvider life) async {
     final controller = TextEditingController();
-    final name = await showDialog<String>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: const Text('Add personal activity'),
-                content: TextField(
-                    controller: controller,
-                    decoration:
-                        const InputDecoration(labelText: 'Activity name')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () =>
-                          Navigator.pop(context, controller.text.trim()),
-                      child: const Text('Add'))
-                ]));
-    if (name != null && name.isNotEmpty) {
-      await life.addCustomActivity(name);
-      if (context.mounted) Navigator.pop(context, (name, 3.5));
+    try {
+      final name = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  title: const Text('Add personal activity'),
+                  content: TextField(
+                      controller: controller,
+                      decoration:
+                          const InputDecoration(labelText: 'Activity name')),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel')),
+                    TextButton(
+                        onPressed: () =>
+                            Navigator.pop(context, controller.text.trim()),
+                        child: const Text('Add'))
+                  ]));
+      if (name != null && name.isNotEmpty) {
+        await life.addCustomActivity(name);
+        if (context.mounted) {
+          Navigator.pop(context, (name, 3.5));
+        }
+      }
+    } finally {
+      controller.dispose();
     }
   }
 
   Future<void> _recordActivity(BuildContext context, LifestyleProvider life,
       String name, double met) async {
-    final minutes = TextEditingController(text: '30'),
-        distance = TextEditingController(),
-        note = TextEditingController();
-    final usesDistance = [
-      'walking',
-      'running',
-      'jogging',
-      'cycling',
-      'bicycling',
-      'swimming'
-    ].any((v) => name.toLowerCase().contains(v));
-    final result = await showDialog<(int, double?, String)>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: Text(name),
-                content: SingleChildScrollView(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextField(
-                      controller: minutes,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                          labelText: 'Duration', suffixText: 'min')),
-                  if (usesDistance)
+    final minutes = TextEditingController(text: '30');
+    final distance = TextEditingController();
+    final note = TextEditingController();
+    try {
+      final usesDistance = [
+        'walking',
+        'running',
+        'jogging',
+        'cycling',
+        'bicycling',
+        'swimming'
+      ].any((v) => name.toLowerCase().contains(v));
+      final result = await showDialog<(int, double?, String)>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  title: Text(name),
+                  content: SingleChildScrollView(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
                     TextField(
-                        controller: distance,
-                        keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
+                        controller: minutes,
+                        keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
-                            labelText: 'Distance', suffixText: 'km')),
-                  TextField(
-                      controller: note,
-                      maxLines: 2,
-                      decoration: const InputDecoration(labelText: 'Note'))
-                ])),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () => Navigator.pop(context, (
-                            int.tryParse(minutes.text) ?? 0,
-                            double.tryParse(distance.text),
-                            note.text
-                          )),
-                      child: const Text('Save'))
-                ]));
-    if (result == null || result.$1 <= 0) return;
-    final burned = (met * 3.5 * life.currentWeightKg / 200 * result.$1).round();
-    await life.addActivity(
-        name: name,
-        minutes: result.$1,
-        calories: burned,
-        distanceKm: result.$2,
-        note: result.$3);
+                            labelText: 'Duration', suffixText: 'min')),
+                    if (usesDistance)
+                      TextField(
+                          controller: distance,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(
+                              labelText: 'Distance', suffixText: 'km')),
+                    TextField(
+                        controller: note,
+                        maxLines: 2,
+                        decoration: const InputDecoration(labelText: 'Note'))
+                  ])),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel')),
+                    TextButton(
+                        onPressed: () => Navigator.pop(context, (
+                              int.tryParse(minutes.text) ?? 0,
+                              double.tryParse(
+                                  distance.text.replaceAll(',', '.')),
+                              note.text
+                            )),
+                        child: const Text('Save'))
+                  ]));
+      if (result == null || result.$1 <= 0) {
+        return;
+      }
+      final burned =
+          (met * 3.5 * life.currentWeightKg / 200 * result.$1).round();
+      await life.addActivity(
+          name: name,
+          minutes: result.$1,
+          calories: burned,
+          distanceKm: result.$2,
+          note: result.$3);
+    } finally {
+      minutes.dispose();
+      distance.dispose();
+      note.dispose();
+    }
   }
 
   Future<void> _editNote(BuildContext context, LifestyleProvider life) async {
     var mood = life.mood;
     final note = TextEditingController(text: life.note);
-    final result = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => StatefulBuilder(
-            builder: (context, setSheet) => Padding(
-                padding: EdgeInsets.fromLTRB(
-                    22, 20, 22, MediaQuery.viewInsetsOf(context).bottom + 22),
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('How was your day?',
-                          style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 12),
-                      Wrap(spacing: 7, children: [
-                        for (var i = 1; i <= 5; i++)
-                          ChoiceChip(
-                              label:
-                                  Text(['', '😞', '😐', '🙂', '😊', '🤩'][i]),
-                              selected: mood == i,
-                              onSelected: (_) => setSheet(() => mood = i))
-                      ]),
-                      TextField(
-                          controller: note,
-                          maxLines: 3,
-                          decoration:
-                              const InputDecoration(labelText: 'Add a note')),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text('Save note')))
-                    ]))));
-    if (result == true) await life.saveNote(mood: mood, note: note.text);
+    try {
+      final result = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          builder: (context) => StatefulBuilder(
+              builder: (context, setSheet) => Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      22, 20, 22, MediaQuery.viewInsetsOf(context).bottom + 22),
+                  child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('How was your day?',
+                            style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 7, children: [
+                          for (var i = 1; i <= 5; i++)
+                            ChoiceChip(
+                                label:
+                                    Text(['', '😞', '😐', '🙂', '😊', '🤩'][i]),
+                                selected: mood == i,
+                                onSelected: (_) => setSheet(() => mood = i))
+                        ]),
+                        TextField(
+                            controller: note,
+                            maxLines: 3,
+                            decoration:
+                                const InputDecoration(labelText: 'Add a note')),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: const Text('Save note')))
+                      ]))));
+      if (result == true) {
+        await life.saveNote(mood: mood, note: note.text);
+      }
+    } finally {
+      note.dispose();
+    }
   }
 
   String _dateLabel(BuildContext context, DateTime date) {
@@ -983,41 +942,6 @@ String _activityCharacter(String name) {
   if (value.contains('weight') || value.contains('strength')) return '🏋️';
   if (value.contains('dance')) return '💃';
   return '🤸';
-}
-
-class _ProBanner extends StatelessWidget {
-  const _ProBanner({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Material(
-        color: p.brandSoft,
-        borderRadius: BorderRadius.circular(19),
-        child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(19),
-            child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: Row(children: [
-                  Icon(Icons.auto_awesome, color: p.brand),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(
-                            context.tr('Discover YakurtLife Pro',
-                                'Khám phá YakurtLife Pro'),
-                            style: TextStyle(fontWeight: FontWeight.w700)),
-                        Text(
-                            context.tr('Plans and recipes made for you',
-                                'Kế hoạch và công thức phù hợp với bạn'),
-                            style: TextStyle(fontSize: 11))
-                      ])),
-                  Icon(Icons.chevron_right, color: p.brand)
-                ]))));
-  }
 }
 
 const Map<String, double> _activityMet = {
@@ -1094,7 +1018,8 @@ class _MeasurementsCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(23)),
           child: Column(children: [
             Text(context.tr('Weight', 'Cân nặng'),
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                style:
+                    const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
                 '${context.tr('Goal', 'Mục tiêu')}: ${life.goalWeightKg.toStringAsFixed(1)} kg',
@@ -1142,63 +1067,6 @@ class _CalorieStat extends StatelessWidget {
                   color: context.palette.textSecondary, fontSize: 10)),
         ],
       );
-}
-
-class _MacroLine extends StatelessWidget {
-  const _MacroLine(
-      {required this.label,
-      required this.value,
-      required this.goal,
-      required this.color});
-  final String label;
-  final double value;
-  final double goal;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
-    return Column(
-      children: [
-        Row(
-          children: [
-            Container(
-                width: 9,
-                height: 9,
-                decoration:
-                    BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 9),
-            Expanded(
-                child: Text(label,
-                    style: TextStyle(
-                        color: p.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600))),
-            Text('${value.round()} / ${goal.round()} g',
-                style: TextStyle(
-                    color: p.textSecondary,
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
-          ],
-        ),
-        const SizedBox(height: 9),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: progress),
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.easeOutCubic,
-            builder: (_, value, __) => LinearProgressIndicator(
-                value: value,
-                minHeight: 7,
-                color: color,
-                backgroundColor: p.surfaceRaised),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _SummaryMacro extends StatelessWidget {

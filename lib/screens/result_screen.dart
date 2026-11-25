@@ -94,9 +94,9 @@ class _ResultScreenState extends State<ResultScreen>
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                        Colors.black.withOpacity(.12),
+                        Colors.black.withValues(alpha: .12),
                         Colors.transparent,
-                        p.background.withOpacity(.97)
+                        p.background.withValues(alpha: .97)
                       ],
                               stops: const [
                         0,
@@ -110,7 +110,7 @@ class _ResultScreenState extends State<ResultScreen>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 11, vertical: 7),
                           decoration: BoxDecoration(
-                              color: p.surface.withOpacity(.92),
+                              color: p.surface.withValues(alpha: .92),
                               borderRadius:
                                   BorderRadius.circular(AppRadius.pill)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -196,7 +196,7 @@ class _ResultScreenState extends State<ResultScreen>
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                        color: p.brandSoft.withOpacity(.65),
+                        color: p.brandSoft.withValues(alpha: .65),
                         borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,7 +576,7 @@ class _RoundAction extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Material(
-      color: context.palette.surface.withOpacity(.94),
+      color: context.palette.surface.withValues(alpha: .94),
       shape: const CircleBorder(),
       child: InkWell(
           customBorder: const CircleBorder(),

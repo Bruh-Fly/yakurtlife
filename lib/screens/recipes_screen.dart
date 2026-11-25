@@ -82,8 +82,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !context.read<LifestyleProvider>().recipesOnboarded)
+      if (mounted && !context.read<LifestyleProvider>().recipesOnboarded) {
         setState(() => _wizard = true);
+      }
       _ensureFavorites();
     });
     _loadAreas();
@@ -136,6 +137,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
+    _service.close();
     super.dispose();
   }
 
@@ -204,7 +206,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
         _localizeCatalogTitles(list, generation);
       }
     } catch (_) {
-      if (mounted && generation == _catalogGeneration)
+      if (mounted && generation == _catalogGeneration) {
         setState(() {
           _loading = false;
           _error = context.tr(
@@ -212,6 +214,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             'Không tải được công thức. Hãy thử lại.',
           );
         });
+      }
     }
   }
 
@@ -234,7 +237,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
         _localizeCatalogTitles(list, generation);
       }
     } catch (_) {
-      if (mounted && generation == _catalogGeneration)
+      if (mounted && generation == _catalogGeneration) {
         setState(() {
           _loading = false;
           _error = context.tr(
@@ -242,6 +245,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             'Không tải được danh mục này. Hãy thử lại.',
           );
         });
+      }
     }
   }
 
@@ -266,7 +270,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
         _localizeCatalogTitles(list, generation);
       }
     } catch (_) {
-      if (mounted && generation == _catalogGeneration)
+      if (mounted && generation == _catalogGeneration) {
         setState(() {
           _loading = false;
           _error = context.tr(
@@ -274,6 +278,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             'Tìm kiếm trực tuyến hiện không khả dụng.',
           );
         });
+      }
     }
   }
 
@@ -351,8 +356,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
   @override
   Widget build(BuildContext context) {
     final life = context.watch<LifestyleProvider>();
-    if (_wizard || !life.recipesOnboarded)
+    if (_wizard || !life.recipesOnboarded) {
       return _wizard ? _welcome(context) : _catalog(context, life);
+    }
     return _catalog(context, life);
   }
 
@@ -410,12 +416,13 @@ class _RecipesScreenState extends State<RecipesScreen> {
                           time: _time,
                         );
                     _wizard = false;
-                    if (_diet == 'Vegetarian')
+                    if (_diet == 'Vegetarian') {
                       _loadCategory('Vegetarian');
-                    else if (_diet == 'Vegan')
+                    } else if (_diet == 'Vegan') {
                       _loadCategory('Vegan');
-                    else
+                    } else {
                       _loadArea(_area);
+                    }
                   }
                 }),
                 child: Text(
@@ -1049,19 +1056,27 @@ class _RecipesScreenState extends State<RecipesScreen> {
             .toLowerCase();
     if (text.contains('soup') ||
         text.contains('broth') ||
-        text.contains('salad')) return 300;
+        text.contains('salad')) {
+      return 300;
+    }
     if (text.contains('fried') ||
         text.contains('cream') ||
         text.contains('butter') ||
-        text.contains('cheese')) return 700;
+        text.contains('cheese')) {
+      return 700;
+    }
     if (text.contains('rice') ||
         text.contains('pasta') ||
         text.contains('noodle') ||
-        text.contains('curry')) return 550;
+        text.contains('curry')) {
+      return 550;
+    }
     if (text.contains('chicken') ||
         text.contains('beef') ||
         text.contains('pork') ||
-        text.contains('lamb')) return 600;
+        text.contains('lamb')) {
+      return 600;
+    }
     return 450;
   }
 
@@ -1069,8 +1084,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
     for (final group in _filters.entries) {
       if (group.value.isEmpty) continue;
       if (!group.value
-          .any((option) => _recipeMatches(recipe, group.key, option)))
+          .any((option) => _recipeMatches(recipe, group.key, option))) {
         return false;
+      }
     }
     return true;
   }
@@ -1139,27 +1155,33 @@ class _RecipesScreenState extends State<RecipesScreen> {
       };
     }
     if (group == 'Preparation Method') {
-      if (option == 'Few Ingredients')
+      if (option == 'Few Ingredients') {
         return hasIngredientDetails
             ? recipe.ingredients.length <= 5
             : text.contains('simple') || text.contains('easy');
-      if (option == 'Quickly Prepared')
+      }
+      if (option == 'Quickly Prepared') {
         return text.contains('quick') ||
             text.contains('15 minute') ||
             text.contains('20 minute') ||
             (hasIngredientDetails && recipe.ingredients.length <= 6);
-      if (option == 'On the Go')
+      }
+      if (option == 'On the Go') {
         return ['wrap', 'sandwich', 'portable', 'lunchbox'].any(text.contains);
-      if (option == 'Baking')
+      }
+      if (option == 'Baking') {
         return ['bake', 'oven', 'roast'].any(text.contains);
+      }
       if (option == 'Casserole') return text.contains('casserole');
-      if (option == 'Easy')
+      if (option == 'Easy') {
         return text.contains('easy') ||
             (hasIngredientDetails && recipe.ingredients.length <= 6);
-      if (option == 'Basic')
+      }
+      if (option == 'Basic') {
         return hasIngredientDetails
             ? recipe.ingredients.length <= 5
             : text.contains('classic') || text.contains('basic');
+      }
     }
     if (group == 'Diets') {
       const meat = [
@@ -1185,26 +1207,31 @@ class _RecipesScreenState extends State<RecipesScreen> {
         'yogurt',
         'honey'
       ];
-      if (option == 'Vegan')
+      if (option == 'Vegan') {
         return hasIngredientDetails
             ? !animal.any(text.contains)
             : text.contains('vegan');
-      if (option == 'Vegetarian')
+      }
+      if (option == 'Vegetarian') {
         return hasIngredientDetails
             ? !meat.any(text.contains)
             : text.contains('vegetarian') || text.contains('vegan');
-      if (option == 'Pescatarian')
+      }
+      if (option == 'Pescatarian') {
         return !['chicken', 'beef', 'pork', 'lamb', 'bacon', 'turkey']
             .any(text.contains);
+      }
       if (option == 'Low Calorie') return _estimateCalories(recipe) <= 450;
-      if (option == 'High Protein')
+      if (option == 'High Protein') {
         return meat.any(text.contains) ||
             ['egg', 'bean', 'lentil', 'tofu'].any(text.contains);
+      }
       if (option == 'Low Carb' || option == 'Ketogenic') {
-        if (!hasIngredientDetails)
+        if (!hasIngredientDetails) {
           return text.contains('keto') ||
               text.contains('low carb') ||
               text.contains('ketogenic');
+        }
         return !['rice', 'pasta', 'noodle', 'bread', 'potato', 'sugar']
             .any(text.contains);
       }
@@ -1227,13 +1254,16 @@ class _RecipesScreenState extends State<RecipesScreen> {
         if (!hasIngredientDetails) return text.contains('sugar free');
         return !['sugar', 'honey', 'syrup', 'chocolate'].any(text.contains);
       }
-      if (option == 'High Fiber')
+      if (option == 'High Fiber') {
         return ['bean', 'lentil', 'oat', 'vegetable', 'wholegrain']
             .any(text.contains);
-      if (option == 'Clean Eating')
+      }
+      if (option == 'Clean Eating') {
         return ['vegetable', 'fruit', 'wholegrain', 'bean'].any(text.contains);
-      if (option == 'Detox')
+      }
+      if (option == 'Detox') {
         return ['vegetable', 'fruit', 'lemon', 'spinach'].any(text.contains);
+      }
     }
     return text.contains(normalized);
   }
@@ -1354,7 +1384,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
         );
       }),
     );
-    if (result != null && mounted)
+    if (result != null && mounted) {
       setState(() {
         _filters
           ..clear()
@@ -1364,6 +1394,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
         _filterCalories = result.$2;
         _calorieRange = result.$3;
       });
+    }
   }
 
   IconData _filterIcon(String option) => switch (option) {
@@ -1448,16 +1479,17 @@ class _RecipesScreenState extends State<RecipesScreen> {
                       Text(sheet.tr('Choose from gallery', 'Chọn từ thư viện')),
                   onTap: () => Navigator.pop(sheet, ImageSource.gallery)),
             ])));
-    if (source == null) return;
+    if (source == null || !context.mounted) return;
+    final language = Localizations.localeOf(context).languageCode;
+    final messenger = ScaffoldMessenger.of(context);
     final image = await ImagePicker().pickImage(
         source: source, imageQuality: 84, maxWidth: 1600, maxHeight: 1600);
     if (image == null || !mounted) return;
     setState(() => _generatingIngredientRecipes = true);
     try {
-      final language = Localizations.localeOf(context).languageCode;
       final result = await ApiClient()
           .generateRecipesFromIngredients(File(image.path), language: language);
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
       final ingredients =
           (result['identified_ingredients'] as List<dynamic>? ?? [])
               .map((value) => value.toString())
@@ -1468,8 +1500,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
       await _showGeneratedRecipes(context, life, ingredients, recipes);
     } catch (error) {
       if (mounted) {
-        final language = Localizations.localeOf(context).languageCode;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               ApiException.userMessageFor(error, languageCode: language),

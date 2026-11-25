@@ -124,8 +124,9 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         final response = await http.get(uri, headers: {
           'User-Agent': 'YakurtLife/1.0 (food tracker)'
         }).timeout(const Duration(seconds: 12));
-        if (response.statusCode != 200)
+        if (response.statusCode != 200) {
           throw Exception('Search service is unavailable.');
+        }
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         final products =
             (json['products'] as List? ?? []).whereType<Map<String, dynamic>>();
@@ -137,18 +138,20 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         setState(() {
           _foods = results;
           _loading = false;
-          if (results.isEmpty)
+          if (results.isEmpty) {
             _error =
                 'Không tìm thấy món. Thử tên tiếng Anh hoặc thêm thủ công bằng Voice/Text.';
+          }
         });
       } catch (_) {
-        if (mounted && generation == _searchGeneration)
+        if (mounted && generation == _searchGeneration) {
           setState(() {
             _loading = false;
             _foods = [];
             _error =
                 'Không thể tìm trực tuyến. Kiểm tra kết nối mạng rồi thử lại.';
           });
+        }
       }
     });
   }
@@ -186,19 +189,21 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           {'fields': 'product_name,nutriments,image_front_small_url'});
       final response = await http.get(url).timeout(const Duration(seconds: 12));
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode != 200 || data['status'] != 1)
+      if (response.statusCode != 200 || data['status'] != 1) {
         throw Exception('not found');
+      }
       final food = _Food.fromOff(data['product'] as Map<String, dynamic>);
       setState(() {
         _foods = [food];
         _loading = false;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _loading = false;
           _error = 'Không tìm thấy sản phẩm có mã vạch này.';
         });
+      }
     }
   }
 

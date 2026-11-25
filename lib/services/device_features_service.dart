@@ -13,14 +13,16 @@ class DeviceFeaturesService {
     required List<String> texts,
   }) async {
     if (kIsWeb || !Platform.isAndroid) {
-      throw UnsupportedError('On-device translation is only enabled on Android.');
+      throw UnsupportedError(
+          'On-device translation is only enabled on Android.');
     }
     final translated = await _channel.invokeListMethod<String>(
       'translateTexts',
       {'language': language, 'texts': texts},
     );
     if (translated == null || translated.length != texts.length) {
-      throw const FormatException('Device translator returned incomplete output.');
+      throw const FormatException(
+          'Device translator returned incomplete output.');
     }
     return translated;
   }

@@ -143,6 +143,7 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
     _carbs.dispose();
     _fat.dispose();
     _steps.dispose();
+    _recipeService.close();
     super.dispose();
   }
 
@@ -471,11 +472,13 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
                       final p = await SharedPreferences.getInstance();
                       await p.setBool(entry.$3, value ?? true);
                       setState(() {
-                        if (entry.$1 == 'Breakfast')
+                        if (entry.$1 == 'Breakfast') {
                           _breakfastReminder = value ?? true;
+                        }
                         if (entry.$1 == 'Lunch') _lunchReminder = value ?? true;
-                        if (entry.$1 == 'Dinner')
+                        if (entry.$1 == 'Dinner') {
                           _dinnerReminder = value ?? true;
+                        }
                       });
                     }),
         _infoCard(context, Icons.notifications_none, 'Reminder schedule',
@@ -483,22 +486,30 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
       ];
 
   List<Widget> _unitsContent(BuildContext context) => [
-        for (final entry in [
-          ('metric', 'Metric · kg, cm, ml'),
-          ('imperial', 'Imperial · lb, in, fl oz')
-        ])
-          RadioListTile<String>(
-              title: Text(entry.$2),
-              value: entry.$1,
-              groupValue: _units,
-              onChanged: (value) async {
-                if (value == null || value == _units) return;
-                _convertUnitFields(value);
-                setState(() => _units = value);
-                final p = await SharedPreferences.getInstance();
-                await p.setString('yakurtlife_unit_system', value);
-                await _saveProfile(context, showToast: false);
-              }),
+        RadioGroup<String>(
+          groupValue: _units,
+          onChanged: (value) async {
+            if (value == null || value == _units) return;
+            _convertUnitFields(value);
+            setState(() => _units = value);
+            final p = await SharedPreferences.getInstance();
+            await p.setString('yakurtlife_unit_system', value);
+            if (!context.mounted) return;
+            await _saveProfile(context, showToast: false);
+          },
+          child: Column(
+            children: [
+              for (final entry in const [
+                ('metric', 'Metric · kg, cm, ml'),
+                ('imperial', 'Imperial · lb, in, fl oz')
+              ])
+                RadioListTile<String>(
+                  title: Text(entry.$2),
+                  value: entry.$1,
+                ),
+            ],
+          ),
+        ),
       ];
 
   List<Widget> _countryContent(BuildContext context) => [
@@ -507,33 +518,49 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
                 'Chọn quốc gia dùng làm nguồn công thức trong mục Khám phá.'),
             style: TextStyle(color: context.palette.textSecondary)),
         const SizedBox(height: 10),
-        for (final country in _countries)
-          RadioListTile<String>(
-              title: Text(_countryName(context, country)),
-              value: country,
-              groupValue: _country,
-              onChanged: (value) async {
-                if (value == null) return;
-                setState(() => _country = value);
-                final p = await SharedPreferences.getInstance();
-                await p.setString('yakurtlife_recipe_country', value);
-                await _saveProfile(context, showToast: false);
-              }),
+        RadioGroup<String>(
+          groupValue: _country,
+          onChanged: (value) async {
+            if (value == null) return;
+            setState(() => _country = value);
+            final p = await SharedPreferences.getInstance();
+            await p.setString('yakurtlife_recipe_country', value);
+            if (!context.mounted) return;
+            await _saveProfile(context, showToast: false);
+          },
+          child: Column(
+            children: [
+              for (final country in _countries)
+                RadioListTile<String>(
+                  title: Text(_countryName(context, country)),
+                  value: country,
+                ),
+            ],
+          ),
+        ),
       ];
 
   List<Widget> _languageContent(BuildContext context) => [
         Consumer<LanguageProvider>(
-            builder: (context, language, _) => Column(children: [
-                  for (final option in LanguageProvider.options)
-                    RadioListTile<String>(
-                        title: Text(option.nativeName),
-                        subtitle: Text(option.name),
-                        value: option.code,
-                        groupValue: language.code,
-                        onChanged: (value) {
-                          if (value != null) language.setLanguage(value);
-                        }),
-                ])),
+          builder: (context, language, _) => RadioGroup<String>(
+            groupValue: language.code,
+            onChanged: (value) {
+              if (value != null) {
+                language.setLanguage(value);
+              }
+            },
+            child: Column(
+              children: [
+                for (final option in LanguageProvider.options)
+                  RadioListTile<String>(
+                    title: Text(option.nativeName),
+                    subtitle: Text(option.name),
+                    value: option.code,
+                  ),
+              ],
+            ),
+          ),
+        ),
       ];
 
   Widget _textField(BuildContext context, TextEditingController controller,
@@ -565,7 +592,8 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: DropdownButtonFormField<String>(
-            value: choices.containsKey(value) ? value : choices.keys.first,
+            initialValue:
+                choices.containsKey(value) ? value : choices.keys.first,
             decoration: InputDecoration(
                 labelText: context.tr(label, vi),
                 filled: true,
@@ -677,28 +705,30 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
           email: current.email,
           photoUrl: current.photoUrl,
           createdAt: current.createdAt);
+      final app = context.read<AppProvider>();
+      final life = context.read<LifestyleProvider>();
       await AuthService().saveProfile(profile);
       _profile = profile;
-      if (mounted) {
-        await context.read<AppProvider>().updateCalorieGoal(calories);
-        await context.read<AppProvider>().updateMacroGoals(
-            protein: macros['protein']!,
-            carbs: macros['carbs']!,
-            fat: macros['fat']!);
-        await context.read<LifestyleProvider>().configureMeasurements(
-            weight: weight,
-            targetWeight: target,
-            height: height,
-            age: profile.age,
-            sex: _sex,
-            activity: _activity,
-            goal: _goal,
-            rate: _weeklyGoal);
-        await context.read<LifestyleProvider>().setStepGoal(profile.stepsGoal);
-        if (showToast) _toast(context, 'Profile saved.', 'Đã lưu hồ sơ.');
+      await app.updateCalorieGoal(calories);
+      await app.updateMacroGoals(
+          protein: macros['protein']!,
+          carbs: macros['carbs']!,
+          fat: macros['fat']!);
+      await life.configureMeasurements(
+          weight: weight,
+          targetWeight: target,
+          height: height,
+          age: profile.age,
+          sex: _sex,
+          activity: _activity,
+          goal: _goal,
+          rate: _weeklyGoal);
+      await life.setStepGoal(profile.stepsGoal);
+      if (mounted && context.mounted && showToast) {
+        _toast(context, 'Profile saved.', 'Đã lưu hồ sơ.');
       }
     } catch (error) {
-      if (mounted) {
+      if (mounted && context.mounted) {
         final lang = context.read<LanguageProvider>().code;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -714,6 +744,8 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
   }
 
   Future<void> _pickAvatar(BuildContext context) async {
+    final lang = context.read<LanguageProvider>().code;
+    final messenger = ScaffoldMessenger.of(context);
     final picked = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 78,
@@ -727,8 +759,9 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
           minHeight: 384,
           quality: 68,
           format: CompressFormat.jpeg);
-      if (bytes == null || bytes.length > 150000)
+      if (bytes == null || bytes.length > 150000) {
         throw Exception('Image must be smaller than 150 KB.');
+      }
       final profile = _profile;
       if (profile == null) throw Exception('Profile is not available.');
       final photo = 'data:image/jpeg;base64,${base64Encode(bytes)}';
@@ -765,8 +798,7 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
       if (mounted) setState(() => _profile = updated);
     } catch (error) {
       if (mounted) {
-        final lang = context.read<LanguageProvider>().code;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               ApiException.userMessageFor(error, languageCode: lang),
@@ -806,27 +838,32 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
     final controller = TextEditingController(
         text:
             '${isMetric ? life.waterGoalMl : (life.waterGoalMl / 29.5735).round()}');
-    final value = await showDialog<int>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.tr(
-            isMetric ? 'Water goal (ml)' : 'Water goal (fl oz)',
-            isMetric ? 'Mục tiêu nước (ml)' : 'Mục tiêu nước (fl oz)')),
-        content: TextField(
-            controller: controller, keyboardType: TextInputType.number),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialog),
-              child: Text(context.tr('Cancel', 'Hủy'))),
-          TextButton(
-              onPressed: () =>
-                  Navigator.pop(dialog, int.tryParse(controller.text)),
-              child: Text(context.tr('Save', 'Lưu'))),
-        ],
-      ),
-    );
-    if (value != null)
-      await life.setWaterGoal(isMetric ? value : (value * 29.5735).round());
+    try {
+      final value = await showDialog<int>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(context.tr(
+              isMetric ? 'Water goal (ml)' : 'Water goal (fl oz)',
+              isMetric ? 'Mục tiêu nước (ml)' : 'Mục tiêu nước (fl oz)')),
+          content: TextField(
+              controller: controller, keyboardType: TextInputType.number),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: Text(context.tr('Cancel', 'Hủy'))),
+            TextButton(
+                onPressed: () =>
+                    Navigator.pop(dialog, int.tryParse(controller.text)),
+                child: Text(context.tr('Save', 'Lưu'))),
+          ],
+        ),
+      );
+      if (value != null) {
+        await life.setWaterGoal(isMetric ? value : (value * 29.5735).round());
+      }
+    } finally {
+      controller.dispose();
+    }
   }
 
   void _convertUnitFields(String targetSystem) {
@@ -834,16 +871,19 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
     final height = double.tryParse(_height.text.replaceAll(',', '.'));
     final weight = double.tryParse(_weight.text.replaceAll(',', '.'));
     final target = double.tryParse(_targetWeight.text.replaceAll(',', '.'));
-    if (height != null)
+    if (height != null) {
       _height.text =
           (metricToImperial ? height / 2.54 : height * 2.54).toStringAsFixed(1);
-    if (weight != null)
+    }
+    if (weight != null) {
       _weight.text = (metricToImperial ? weight / 0.453592 : weight * 0.453592)
           .toStringAsFixed(1);
-    if (target != null)
+    }
+    if (target != null) {
       _targetWeight.text =
           (metricToImperial ? target / 0.453592 : target * 0.453592)
               .toStringAsFixed(1);
+    }
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -852,10 +892,12 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
         danger: true);
     if (!confirmed || !context.mounted) return;
     try {
+      final app = context.read<AppProvider>();
+      final life = context.read<LifestyleProvider>();
       await _api.resetAccountData();
       await AuthService().clearCachedProfile();
-      await context.read<AppProvider>().clearForSignOut();
-      await context.read<LifestyleProvider>().clearForSignOut();
+      await app.clearForSignOut();
+      await life.clearForSignOut();
       if (!context.mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
@@ -885,10 +927,11 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
       await context.read<AppProvider>().clearForSignOut();
       if (!context.mounted) return;
       await context.read<LifestyleProvider>().clearForSignOut();
-      if (context.mounted)
+      if (context.mounted) {
         Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
             (_) => false);
+      }
     } catch (error) {
       if (context.mounted) {
         final lang = context.read<LanguageProvider>().code;
@@ -904,13 +947,16 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
   }
 
   Future<void> _signOut(BuildContext context) async {
-    await context.read<AppProvider>().clearForSignOut();
-    await context.read<LifestyleProvider>().clearForSignOut();
+    final app = context.read<AppProvider>();
+    final life = context.read<LifestyleProvider>();
+    await app.clearForSignOut();
+    await life.clearForSignOut();
     await AuthService().signOut();
-    if (context.mounted)
+    if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
           (_) => false);
+    }
   }
 
   Future<bool> _confirm(BuildContext context, String title, String message,

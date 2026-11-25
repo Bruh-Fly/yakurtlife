@@ -30,17 +30,18 @@ class FoodResult {
     String? serving,
     String? description,
     double? servingGrams,
-  }) => FoodResult(
-    analysisId: analysisId,
-    name: name ?? this.name,
-    calories: calories ?? this.calories,
-    protein: protein ?? this.protein,
-    carbs: carbs ?? this.carbs,
-    fat: fat ?? this.fat,
-    serving: serving ?? this.serving,
-    description: description ?? this.description,
-    servingGrams: servingGrams ?? this.servingGrams,
-  );
+  }) =>
+      FoodResult(
+        analysisId: analysisId,
+        name: name ?? this.name,
+        calories: calories ?? this.calories,
+        protein: protein ?? this.protein,
+        carbs: carbs ?? this.carbs,
+        fat: fat ?? this.fat,
+        serving: serving ?? this.serving,
+        description: description ?? this.description,
+        servingGrams: servingGrams ?? this.servingGrams,
+      );
 
   factory FoodResult.fromJson(Map<String, dynamic> json) {
     return FoodResult(
@@ -66,16 +67,16 @@ class FoodResult {
   }
 
   Map<String, dynamic> toJson() => {
-    'analysis_id': analysisId,
-    'name': name,
-    'calories': calories,
-    'protein': protein,
-    'carbs': carbs,
-    'fat': fat,
-    'serving': serving,
-    'description': description,
-    'serving_grams': servingGrams,
-  };
+        'analysis_id': analysisId,
+        'name': name,
+        'calories': calories,
+        'protein': protein,
+        'carbs': carbs,
+        'fat': fat,
+        'serving': serving,
+        'description': description,
+        'serving_grams': servingGrams,
+      };
 
   // Calories from each macro (for percentage display)
   double get caloriesFromProtein => protein * 4;

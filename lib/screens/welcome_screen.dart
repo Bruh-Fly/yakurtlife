@@ -62,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                      color: p.brand.withOpacity(.15),
+                                      color: p.brand.withValues(alpha: .15),
                                       blurRadius: 28,
                                       offset: const Offset(0, 9))
                                 ]),
@@ -85,13 +85,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   fontSize: 14,
                                   height: 1.45)),
                           const SizedBox(height: 30),
-                          _Benefit(
+                          const _Benefit(
                               icon: Icons.camera_alt_outlined,
                               text: 'Phân tích món ăn từ ảnh'),
-                          _Benefit(
+                          const _Benefit(
                               icon: Icons.donut_large_outlined,
                               text: 'Theo dõi calo và macros'),
-                          _Benefit(
+                          const _Benefit(
                               icon: Icons.tune_rounded,
                               text: 'Mục tiêu phù hợp với bạn'),
                           const SizedBox(height: 26),
@@ -144,6 +144,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
     if (profile != null) {
       final life = context.read<LifestyleProvider>();
+      final app = context.read<AppProvider>();
       await life.configureMeasurements(
         weight: profile.weight,
         targetWeight: profile.targetWeight,
@@ -155,7 +156,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         rate: profile.rate,
       );
       await life.setStepGoal(profile.stepsGoal);
-      final app = context.read<AppProvider>();
       await app.updateCalorieGoal(profile.dailyCalories);
       await app.updateMacroGoals(
           protein: profile.proteinGoal,

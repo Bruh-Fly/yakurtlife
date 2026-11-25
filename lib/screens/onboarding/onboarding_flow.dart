@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -573,8 +572,9 @@ class _ChoiceQuestion extends StatelessWidget {
                       color: isSelected ? p.brandSoft : p.surface,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
-                          color:
-                              isSelected ? p.brand.withOpacity(.65) : p.outline,
+                          color: isSelected
+                              ? p.brand.withValues(alpha: .65)
+                              : p.outline,
                           width: isSelected ? 1.4 : 1),
                     ),
                     child: Row(children: [
@@ -583,7 +583,7 @@ class _ChoiceQuestion extends StatelessWidget {
                           height: 38,
                           decoration: BoxDecoration(
                               color: isSelected
-                                  ? p.brand.withOpacity(.12)
+                                  ? p.brand.withValues(alpha: .12)
                                   : p.surfaceRaised,
                               borderRadius: BorderRadius.circular(13)),
                           child: Icon(option.icon,
@@ -901,8 +901,9 @@ class _PlanResultState extends State<_PlanResult>
   late final AnimationController _controller = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 900))
     ..forward();
-  late Animation<int> _count = IntTween(begin: 0, end: widget.calories).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  late final Animation<int> _count = IntTween(begin: 0, end: widget.calories)
+      .animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
   bool _signingIn = false;
 
   @override
@@ -952,7 +953,7 @@ class _PlanResultState extends State<_PlanResult>
                   children: [
                     Text('MỤC TIÊU NĂNG LƯỢNG',
                         style: TextStyle(
-                            color: p.onBrand.withOpacity(.75),
+                            color: p.onBrand.withValues(alpha: .75),
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.2)),
@@ -976,7 +977,8 @@ class _PlanResultState extends State<_PlanResult>
                                       padding: const EdgeInsets.only(bottom: 5),
                                       child: Text('kcal / ngày',
                                           style: TextStyle(
-                                              color: p.onBrand.withOpacity(.75),
+                                              color: p.onBrand
+                                                  .withValues(alpha: .75),
                                               fontSize: 12)))
                                 ])),
                   ]),

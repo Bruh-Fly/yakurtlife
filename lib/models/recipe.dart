@@ -26,20 +26,21 @@ class Recipe {
     String? instructions,
     List<(String, String)>? ingredients,
     List<String>? tags,
-  }) => Recipe(
-    id: id,
-    name: name ?? this.name,
-    thumbnail: thumbnail,
-    area: area ?? this.area,
-    category: category ?? this.category,
-    instructions: instructions ?? this.instructions,
-    ingredients: ingredients ?? this.ingredients,
-    source: source,
-    youtube: youtube,
-    tags: tags ?? this.tags,
-    sourceName: sourceName ?? this.sourceName ?? this.name,
-    sourceCategory: sourceCategory ?? this.sourceCategory ?? this.category,
-  );
+  }) =>
+      Recipe(
+        id: id,
+        name: name ?? this.name,
+        thumbnail: thumbnail,
+        area: area ?? this.area,
+        category: category ?? this.category,
+        instructions: instructions ?? this.instructions,
+        ingredients: ingredients ?? this.ingredients,
+        source: source,
+        youtube: youtube,
+        tags: tags ?? this.tags,
+        sourceName: sourceName ?? sourceName ?? this.name,
+        sourceCategory: sourceCategory ?? sourceCategory ?? this.category,
+      );
 
   factory Recipe.fromJson(Map<String, dynamic> json) {
     final ingredients = <(String, String)>[];

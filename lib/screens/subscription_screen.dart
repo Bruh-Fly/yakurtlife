@@ -154,11 +154,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       if (purchase.productID != _productId) continue;
       var verified = false;
       if (purchase.status == PurchaseStatus.pending) {
-        if (mounted)
+        if (mounted) {
           setState(() => _message = context.tr(
                 'Purchase pending in Google Play.',
                 'Đang chờ Google Play xác nhận thanh toán.',
               ));
+        }
         continue;
       }
       if (purchase.status == PurchaseStatus.purchased ||
@@ -233,7 +234,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                     borderRadius: BorderRadius.circular(30),
                   ),
-                  child: Stack(alignment: Alignment.center, children: [
+                  child: const Stack(alignment: Alignment.center, children: [
                     Positioned(
                         top: 18,
                         left: 29,
@@ -249,7 +250,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         left: 33,
                         child: Icon(Icons.auto_awesome,
                             color: Color(0xFF6AD7BB), size: 18)),
-                    const Text('🍓   🥣   🥕', style: TextStyle(fontSize: 57)),
+                    Text('🍓   🥣   🥕', style: TextStyle(fontSize: 57)),
                   ]),
                 ),
                 const SizedBox(height: 18),

@@ -265,7 +265,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
                   Expanded(
                     flex: 2,
                     child: DropdownButtonFormField<String>(
-                      value: _unit,
+                      initialValue: _unit,
                       decoration: InputDecoration(
                         labelText: context.tr('Unit', 'Đơn vị'),
                         border: const OutlineInputBorder(),
@@ -365,8 +365,9 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     if (normalized == 'tsp' || normalized == 'teaspoon') return 5;
     if (normalized == 'oz') return 28.35;
     if (normalized == 'egg') return _original.massPerUnit ?? 47;
-    if (normalized == 'piece')
+    if (normalized == 'piece') {
       return _original.massPerUnit ?? _fruitWeight(widget.meal.name);
+    }
     if (normalized == 'serving') return _original.massPerUnit ?? 100;
     return _original.massPerUnit ?? 100;
   }
@@ -697,7 +698,7 @@ class NutritionDetailsScreen extends StatelessWidget {
     String unit,
   ) {
     final palette = context.palette;
-    final formatter = (double v) => v.toStringAsFixed(v % 1 == 0 ? 0 : 1);
+    String formatter(double v) => v.toStringAsFixed(v % 1 == 0 ? 0 : 1);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
