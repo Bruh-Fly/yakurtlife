@@ -1,0 +1,173 @@
+import 'package:calo_ai/providers/app_provider.dart';
+import 'package:calo_ai/providers/language_provider.dart';
+import 'package:calo_ai/providers/lifestyle_provider.dart';
+import 'package:calo_ai/screens/fasting_screen.dart';
+import 'package:calo_ai/screens/history_screen.dart';
+import 'package:calo_ai/screens/onboarding/onboarding_flow.dart';
+import 'package:calo_ai/screens/today_screen.dart';
+import 'package:calo_ai/services/api_client.dart';
+import 'package:calo_ai/services/auth_service.dart';
+import 'package:calo_ai/services/storage_service.dart';
+import 'package:calo_ai/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _TestTokenStore implements TokenStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {}
+}
+
+Widget _wrapWithProviders(
+  Widget child, {
+  AppProvider? appProvider,
+  LifestyleProvider? lifestyleProvider,
+}) {
+  final api = ApiClient.forTesting(
+    client: MockClient((_) async => http.Response('{}', 200)),
+    tokenStore: _TestTokenStore(),
+  );
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AppProvider>.value(
+        value: appProvider ??
+            AppProvider(
+              storage: StorageService(),
+              api: api,
+              authService: AuthService(),
+            ),
+      ),
+      ChangeNotifierProvider<LifestyleProvider>.value(
+        value: lifestyleProvider ?? LifestyleProvider(),
+      ),
+      ChangeNotifierProvider<LanguageProvider>.value(
+        value: LanguageProvider(),
+      ),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.light,
+      locale: const Locale('vi'),
+      supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: child,
+    ),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('Phase 1 Widget Tests', () {
+    testWidgets(
+        'TodayScreen renders without ParentDataWidget error, has SafeArea, and opens HistoryScreen',
+        (tester) async {
+      await tester.pumpWidget(_wrapWithProviders(const Scaffold(
+        body: TodayScreen(),
+      )));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SafeArea), findsWidgets);
+
+      final calendarIcon = find.byIcon(Icons.calendar_month_outlined);
+      expect(calendarIcon, findsOneWidget);
+      await tester.tap(calendarIcon);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HistoryScreen), findsOneWidget);
+    });
+
+    testWidgets(
+        'FastingScreen has Scaffold/AppBar and selecting schedule does not start timer',
+        (tester) async {
+      final life = LifestyleProvider();
+      await life.init();
+
+      await tester.pumpWidget(_wrapWithProviders(
+        const FastingScreen(),
+        lifestyleProvider: life,
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Scaffold), findsOneWidget);
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(life.fastStartedAt, isNull);
+
+      await tester.ensureVisible(find.text('18:6'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('18:6'));
+      await tester.pumpAndSettle();
+
+      expect(life.fastGoalHours, 18);
+      expect(life.fastStartedAt, isNull);
+    });
+
+    testWidgets(
+        'OnboardingFlow slider step does not overflow on small screen (320x568)',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(_wrapWithProviders(const OnboardingFlow()));
+      await tester.pumpAndSettle();
+
+      // Step 1: Goal
+      await tester.ensureVisible(find.text('Giảm cân'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Giảm cân'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 2: Rate
+      await tester.ensureVisible(find.text('Từ từ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Từ từ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 3: Sex
+      await tester.ensureVisible(find.text('Nam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 4: Name
+      await tester.enterText(find.byType(TextField), 'Minh');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 5: Welcome greeting
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 6: Age slider (formerly had Spacer() overflow on small screens)
+      expect(find.byType(Slider), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
