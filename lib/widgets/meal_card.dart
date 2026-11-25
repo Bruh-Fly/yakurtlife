@@ -9,7 +9,7 @@ class MealCard extends StatelessWidget {
   const MealCard({super.key, required this.meal, required this.onDelete});
 
   final MealEntry meal;
-  final VoidCallback onDelete;
+  final Future<bool> Function() onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -17,24 +17,30 @@ class MealCard extends StatelessWidget {
     return Dismissible(
       key: ValueKey(meal.id),
       direction: DismissDirection.endToStart,
-      confirmDismiss: (_) => showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: p.surface,
-          title: Text('Xóa món ăn?', style: TextStyle(color: p.textPrimary)),
-          content: Text('Xóa “${meal.name}” khỏi nhật ký?',
-              style: TextStyle(color: p.textSecondary)),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text('Hủy', style: TextStyle(color: p.textSecondary))),
-            TextButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text('Xóa', style: TextStyle(color: p.error))),
-          ],
-        ),
-      ),
-      onDismissed: (_) => onDelete(),
+      confirmDismiss: (_) async {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: p.surface,
+            title: Text('Xóa món ăn?', style: TextStyle(color: p.textPrimary)),
+            content: Text('Xóa “${meal.name}” khỏi nhật ký?',
+                style: TextStyle(color: p.textSecondary)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text('Hủy', style: TextStyle(color: p.textSecondary))),
+              TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: Text('Xóa', style: TextStyle(color: p.error))),
+            ],
+          ),
+        );
+        if (confirmed != true) {
+          return false;
+        }
+        return await onDelete();
+      },
+      onDismissed: (_) {},
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
@@ -111,8 +117,12 @@ class MealCard extends StatelessWidget {
   Widget _thumbnail(BuildContext context) {
     final p = context.palette;
     if (meal.imagePath != null) {
-      return Image.file(File(meal.imagePath!),
-          fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder(p));
+      return Image.file(
+        File(meal.imagePath!),
+        fit: BoxFit.cover,
+        cacheWidth: 160,
+        errorBuilder: (_, __, ___) => _placeholder(p),
+      );
     }
     return Container(
       color: p.brandSoft,

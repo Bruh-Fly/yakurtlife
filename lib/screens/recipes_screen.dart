@@ -633,161 +633,185 @@ class _RecipesScreenState extends State<RecipesScreen> {
       final estimate = _estimateCalories(recipe);
       return estimate >= _calorieRange.start && estimate <= _calorieRange.end;
     }).toList();
-    return RefreshIndicator(
-      color: p.brand,
-      backgroundColor: p.surface,
-      onRefresh: _refreshInitialRecipes,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
-            sliver: SliverList.list(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.tr('Recipes', 'Công thức'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.w900),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.tr(
-                        'Filter recipes',
-                        'Lọc công thức',
-                      ),
-                      onPressed: () => _showFilters(context),
-                      icon: Icon(
-                        Icons.tune,
-                        color: _filterCalories ||
-                                _filters.values
-                                    .any((values) => values.isNotEmpty)
-                            ? p.brand
-                            : p.textPrimary,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => _shopping(context, life),
-                      icon: Badge(
-                        isLabelVisible: life.shoppingList.isNotEmpty,
-                        label: Text('${life.shoppingList.length}'),
-                        child: const Icon(Icons.shopping_basket_outlined),
-                      ),
-                    ),
-                  ],
-                ),
-                TextField(
-                  controller: _search,
-                  decoration: InputDecoration(
-                    hintText: context.tr(
-                      'Search recipes around the world',
-                      'Tìm công thức trên khắp thế giới',
-                    ),
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: p.surface,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (v) {
-                    _debounce?.cancel();
-                    _debounce = Timer(
-                      const Duration(milliseconds: 450),
-                      () => _searchRecipes(v),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: _generatingIngredientRecipes
-                      ? null
-                      : () => _generateRecipesFromPhoto(context, life),
-                  icon: _generatingIngredientRecipes
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.document_scanner_outlined),
-                  label: Text(context.tr(
-                      'Find recipes from an ingredient photo',
-                      'Tìm món từ ảnh nguyên liệu')),
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14))),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _tab(
-                        context.tr('Discover', 'Khám phá'),
-                        !_favorites,
-                        () => setState(() => _favorites = false),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _tab(
-                        context.tr('My Favorites', 'Món yêu thích'),
-                        _favorites,
-                        () {
-                          setState(() => _favorites = true);
-                          _ensureFavorites();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                if (!_favorites && _search.text.isEmpty) ...[
-                  const SizedBox(height: 22),
-                  Text(
-                    context.tr('Popular Categories', 'Danh mục phổ biến'),
-                    style: Theme.of(
-                      context,
-                    )
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 9,
-                    runSpacing: 9,
+    return SafeArea(
+      bottom: false,
+      child: RefreshIndicator(
+        color: p.brand,
+        backgroundColor: p.surface,
+        onRefresh: _refreshInitialRecipes,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
+              sliver: SliverList.list(
+                children: [
+                  Row(
                     children: [
-                      for (final c in [
-                        'Breakfast',
-                        'Chicken',
-                        'Seafood',
-                        'Vegetarian',
-                        'Vegan',
-                      ])
-                        ActionChip(
-                          avatar: Text(
-                            {
-                              'Breakfast': '☕',
-                              'Chicken': '🍗',
-                              'Seafood': '🐟',
-                              'Vegetarian': '🥗',
-                              'Vegan': '🌱',
-                            }[c]!,
-                          ),
-                          label: Text(context.tr(c, _recipeVietnamese(c))),
-                          onPressed: () => _loadCategory(c),
+                      Expanded(
+                        child: Text(
+                          context.tr('Recipes', 'Công thức'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(fontWeight: FontWeight.w900),
                         ),
+                      ),
+                      IconButton(
+                        tooltip: context.tr(
+                          'Filter recipes',
+                          'Lọc công thức',
+                        ),
+                        onPressed: () => _showFilters(context),
+                        icon: Icon(
+                          Icons.tune,
+                          color: _filterCalories ||
+                                  _filters.values
+                                      .any((values) => values.isNotEmpty)
+                              ? p.brand
+                              : p.textPrimary,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => _shopping(context, life),
+                        icon: Badge(
+                          isLabelVisible: life.shoppingList.isNotEmpty,
+                          label: Text('${life.shoppingList.length}'),
+                          child: const Icon(Icons.shopping_basket_outlined),
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 22),
+                  TextField(
+                    controller: _search,
+                    decoration: InputDecoration(
+                      hintText: context.tr(
+                        'Search recipes around the world',
+                        'Tìm công thức trên khắp thế giới',
+                      ),
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: p.surface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: (v) {
+                      _debounce?.cancel();
+                      _debounce = Timer(
+                        const Duration(milliseconds: 450),
+                        () => _searchRecipes(v),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _generatingIngredientRecipes
+                        ? null
+                        : () => _generateRecipesFromPhoto(context, life),
+                    icon: _generatingIngredientRecipes
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.document_scanner_outlined),
+                    label: Text(context.tr(
+                        'Find recipes from an ingredient photo',
+                        'Tìm món từ ảnh nguyên liệu')),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14))),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _tab(
+                          context.tr('Discover', 'Khám phá'),
+                          !_favorites,
+                          () => setState(() => _favorites = false),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _tab(
+                          context.tr('My Favorites', 'Món yêu thích'),
+                          _favorites,
+                          () {
+                            setState(() => _favorites = true);
+                            _ensureFavorites();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!_favorites && _search.text.isEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(
+                      context.tr('Popular Categories', 'Danh mục phổ biến'),
+                      style: Theme.of(
+                        context,
+                      )
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 9,
+                      runSpacing: 9,
+                      children: [
+                        for (final c in [
+                          'Breakfast',
+                          'Chicken',
+                          'Seafood',
+                          'Vegetarian',
+                          'Vegan',
+                        ])
+                          ActionChip(
+                            avatar: Text(
+                              {
+                                'Breakfast': '☕',
+                                'Chicken': '🍗',
+                                'Seafood': '🐟',
+                                'Vegetarian': '🥗',
+                                'Vegan': '🌱',
+                              }[c]!,
+                            ),
+                            label: Text(context.tr(c, _recipeVietnamese(c))),
+                            onPressed: () => _loadCategory(c),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    Text(
+                      context.tr(
+                          'Explore by country', 'Khám phá theo quốc gia'),
+                      style: Theme.of(
+                        context,
+                      )
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                        context.tr(
+                            'Recipe database: ${_countryLabel(context, _area)}',
+                            'Nguồn công thức: ${_countryLabel(context, _area)}'),
+                        style: TextStyle(color: p.textSecondary, fontSize: 12)),
+                  ],
+                  const SizedBox(height: 20),
                   Text(
-                    context.tr('Explore by country', 'Khám phá theo quốc gia'),
+                    _favorites
+                        ? context.tr('My Favorites', 'Món yêu thích')
+                        : _search.text.isEmpty
+                            ? '${context.tr('Recipes from', 'Công thức từ')} ${_countryLabel(context, _area)}'
+                            : context.tr('Search results', 'Kết quả tìm kiếm'),
                     style: Theme.of(
                       context,
                     )
@@ -796,77 +820,61 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                      context.tr(
-                          'Recipe database: ${_countryLabel(context, _area)}',
-                          'Nguồn công thức: ${_countryLabel(context, _area)}'),
-                      style: TextStyle(color: p.textSecondary, fontSize: 12)),
-                ],
-                const SizedBox(height: 20),
-                Text(
-                  _favorites
-                      ? context.tr('My Favorites', 'Món yêu thích')
-                      : _search.text.isEmpty
-                          ? '${context.tr('Recipes from', 'Công thức từ')} ${_countryLabel(context, _area)}'
-                          : context.tr('Search results', 'Kết quả tìm kiếm'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 10),
-                if (_error.isNotEmpty)
-                  Center(
-                    child: Column(
-                      children: [
-                        Text(_error, style: TextStyle(color: p.textSecondary)),
-                        TextButton(
-                          onPressed: () => _search.text.isEmpty
-                              ? _loadArea(_area)
-                              : _searchRecipes(_search.text),
-                          child: Text(context.tr('Retry', 'Thử lại')),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.all(28),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(25),
-                    child: Center(
-                      child: Text(
-                        _favorites
-                            ? context.tr(
-                                'No favorite recipes yet.',
-                                'Bạn chưa lưu món yêu thích nào.',
-                              )
-                            : context.tr(
-                                'No recipes found.',
-                                'Không tìm thấy công thức.',
-                              ),
-                        style: TextStyle(color: p.textSecondary),
+                  if (_error.isNotEmpty)
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(_error,
+                              style: TextStyle(color: p.textSecondary)),
+                          TextButton(
+                            onPressed: () => _search.text.isEmpty
+                                ? _loadArea(_area)
+                                : _searchRecipes(_search.text),
+                            child: Text(context.tr('Retry', 'Thử lại')),
+                          ),
+                        ],
                       ),
+                    )
+                  else if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.all(28),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(25),
+                      child: Center(
+                        child: Text(
+                          _favorites
+                              ? context.tr(
+                                  'No favorite recipes yet.',
+                                  'Bạn chưa lưu món yêu thích nào.',
+                                )
+                              : context.tr(
+                                  'No recipes found.',
+                                  'Không tìm thấy công thức.',
+                                ),
+                          style: TextStyle(color: p.textSecondary),
+                        ),
+                      ),
+                    )
+                  else
+                    for (final recipe in shown)
+                      _recipeTile(context, recipe, life),
+                  const SizedBox(height: 15),
+                  Text(
+                    context.tr(
+                      'Recipe data by TheMealDB · nutrition values are not supplied for every recipe.',
+                      'Dữ liệu công thức từ TheMealDB · không phải món nào cũng có thông tin dinh dưỡng.',
                     ),
-                  )
-                else
-                  for (final recipe in shown)
-                    _recipeTile(context, recipe, life),
-                const SizedBox(height: 15),
-                Text(
-                  context.tr(
-                    'Recipe data by TheMealDB · nutrition values are not supplied for every recipe.',
-                    'Dữ liệu công thức từ TheMealDB · không phải món nào cũng có thông tin dinh dưỡng.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.textSecondary, fontSize: 10),
                   ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: p.textSecondary, fontSize: 10),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

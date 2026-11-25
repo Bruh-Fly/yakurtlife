@@ -353,80 +353,92 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       return;
     }
 
-    // If this Google account already has a profile, preserve it and its goals;
-    // the onboarding answers must never overwrite an existing account.
-    final existing = await AuthService().loadProfile();
-    if (existing != null) {
+    try {
+      final existing = await AuthService().loadProfile();
+      if (existing != null) {
+        if (!mounted) return;
+        final provider = context.read<AppProvider>();
+        final lifestyle = context.read<LifestyleProvider>();
+        await lifestyle.configureMeasurements(
+          weight: existing.weight,
+          targetWeight: existing.targetWeight,
+          height: existing.height,
+          age: existing.age,
+          sex: existing.sex,
+          activity: existing.activity,
+          goal: existing.goal,
+          rate: existing.rate,
+        );
+        await provider.updateCalorieGoal(existing.dailyCalories);
+        await provider.updateMacroGoals(
+            protein: existing.proteinGoal,
+            carbs: existing.carbsGoal,
+            fat: existing.fatGoal);
+        await provider.loadAccountDataFromBackend();
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const MainScreen()),
+            (_) => false);
+        return;
+      }
+
+      final profile = UserProfile(
+        uid: account.id,
+        name: _name,
+        goal: _goal,
+        rate: _rate,
+        sex: _sex,
+        age: _age,
+        height: _height,
+        weight: _weight,
+        targetWeight: _target,
+        activity: _activity,
+        diet: _diet,
+        mealsPerDay: _meals,
+        exercise: _exercise,
+        sleep: _sleep,
+        dailyCalories: _calories,
+        proteinGoal: _protein,
+        carbsGoal: _carbs,
+        fatGoal: _fat,
+        email: account.email,
+        photoUrl: account.photoUrl,
+        createdAt: DateTime.now(),
+      );
+      await AuthService().saveProfile(profile);
+      if (!mounted) return;
       final provider = context.read<AppProvider>();
-      await context.read<LifestyleProvider>().configureMeasurements(
-            weight: existing.weight,
-            targetWeight: existing.targetWeight,
-            height: existing.height,
-            age: existing.age,
-            sex: existing.sex,
-            activity: existing.activity,
-            goal: existing.goal,
-            rate: existing.rate,
-          );
-      await provider.updateCalorieGoal(existing.dailyCalories);
+      final lifestyle = context.read<LifestyleProvider>();
+      await provider.updateCalorieGoal(_calories);
       await provider.updateMacroGoals(
-          protein: existing.proteinGoal,
-          carbs: existing.carbsGoal,
-          fat: existing.fatGoal);
+          protein: _protein, carbs: _carbs, fat: _fat);
+      await lifestyle.configureMeasurements(
+        weight: profile.weight,
+        targetWeight: profile.targetWeight,
+        height: profile.height,
+        age: profile.age,
+        sex: profile.sex,
+        activity: profile.activity,
+        goal: profile.goal,
+        rate: profile.rate,
+      );
       await provider.loadAccountDataFromBackend();
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute<void>(builder: (_) => const MainScreen()),
           (_) => false);
-      return;
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Không thể lưu hồ sơ lên máy chủ. Vui lòng kiểm tra kết nối rồi thử lại.',
+          ),
+        ),
+      );
     }
-
-    final profile = UserProfile(
-      uid: account.id,
-      name: _name,
-      goal: _goal,
-      rate: _rate,
-      sex: _sex,
-      age: _age,
-      height: _height,
-      weight: _weight,
-      targetWeight: _target,
-      activity: _activity,
-      diet: _diet,
-      mealsPerDay: _meals,
-      exercise: _exercise,
-      sleep: _sleep,
-      dailyCalories: _calories,
-      proteinGoal: _protein,
-      carbsGoal: _carbs,
-      fatGoal: _fat,
-      email: account.email,
-      photoUrl: account.photoUrl,
-      createdAt: DateTime.now(),
-    );
-    await AuthService().saveProfile(profile);
-    if (!mounted) return;
-    final provider = context.read<AppProvider>();
-    await provider.updateCalorieGoal(_calories);
-    await provider.updateMacroGoals(
-        protein: _protein, carbs: _carbs, fat: _fat);
-    await context.read<LifestyleProvider>().configureMeasurements(
-          weight: profile.weight,
-          targetWeight: profile.targetWeight,
-          height: profile.height,
-          age: profile.age,
-          sex: profile.sex,
-          activity: profile.activity,
-          goal: profile.goal,
-          rate: profile.rate,
-        );
-    await provider.loadAccountDataFromBackend();
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const MainScreen()),
-        (_) => false);
   }
 }
 
@@ -747,79 +759,102 @@ class _SliderQuestion extends StatelessWidget {
     final p = context.palette;
     return Column(children: [
       Expanded(
-          child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 28, 22, 18),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 18),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight:
+                    (constraints.maxHeight - 46).clamp(0.0, double.infinity),
+              ),
               child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                        width: 46,
-                        height: 46,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                            color: p.brandSoft,
-                            borderRadius: BorderRadius.circular(16)),
-                        child: Icon(icon, color: p.brand, size: 23)),
-                    const SizedBox(height: 22),
-                    Text(eyebrow,
-                        style: TextStyle(
-                            color: p.textSecondary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5)),
-                    const SizedBox(height: 8),
-                    Text(title,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(fontSize: 27)),
-                    const SizedBox(height: 8),
-                    Text(subtitle,
-                        style: TextStyle(color: p.textSecondary, fontSize: 13)),
-                    const Spacer(),
-                    Center(
-                        child: Column(children: [
-                      Text(format(value),
-                          style: TextStyle(
-                              color: p.textPrimary,
-                              fontSize: 52,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -1.5,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ])),
-                      Text(unit,
-                          style:
-                              TextStyle(color: p.textSecondary, fontSize: 13)),
-                    ])),
-                    const SizedBox(height: 22),
-                    SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                            activeTrackColor: p.brand,
-                            inactiveTrackColor: p.surfaceRaised,
-                            thumbColor: p.brand,
-                            overlayColor: p.brand.withOpacity(.14),
-                            trackHeight: 5,
-                            thumbShape: const RoundSliderThumbShape(
-                                enabledThumbRadius: 12)),
-                        child: Slider(
-                            value: value.clamp(min, max),
-                            min: min,
-                            max: max,
-                            divisions: divisions,
-                            onChanged: onChanged)),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                            width: 46,
+                            height: 46,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                                color: p.brandSoft,
+                                borderRadius: BorderRadius.circular(16)),
+                            child: Icon(icon, color: p.brand, size: 23)),
+                        const SizedBox(height: 22),
+                        Text(eyebrow,
+                            style: TextStyle(
+                                color: p.textSecondary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.5)),
+                        const SizedBox(height: 8),
+                        Text(title,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(fontSize: 27)),
+                        const SizedBox(height: 8),
+                        Text(subtitle,
+                            style: TextStyle(
+                                color: p.textSecondary, fontSize: 13)),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Column(
                         children: [
-                          Text('${min.toInt()} $unit',
-                              style: TextStyle(
-                                  color: p.textSecondary, fontSize: 10)),
-                          Text('${max.toInt()} $unit',
-                              style: TextStyle(
-                                  color: p.textSecondary, fontSize: 10))
-                        ]),
-                    const Spacer(),
-                  ]))),
+                          Center(
+                              child: Column(children: [
+                            Text(format(value),
+                                style: TextStyle(
+                                    color: p.textPrimary,
+                                    fontSize: 52,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -1.5,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ])),
+                            Text(unit,
+                                style: TextStyle(
+                                    color: p.textSecondary, fontSize: 13)),
+                          ])),
+                          const SizedBox(height: 22),
+                          SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                  activeTrackColor: p.brand,
+                                  inactiveTrackColor: p.surfaceRaised,
+                                  thumbColor: p.brand,
+                                  overlayColor: p.brand.withValues(alpha: .14),
+                                  trackHeight: 5,
+                                  thumbShape: const RoundSliderThumbShape(
+                                      enabledThumbRadius: 12)),
+                              child: Slider(
+                                  value: value.clamp(min, max),
+                                  min: min,
+                                  max: max,
+                                  divisions: divisions,
+                                  onChanged: onChanged)),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('${min.toInt()} $unit',
+                                    style: TextStyle(
+                                        color: p.textSecondary, fontSize: 10)),
+                                Text('${max.toInt()} $unit',
+                                    style: TextStyle(
+                                        color: p.textSecondary, fontSize: 10))
+                              ]),
+                        ],
+                      ),
+                    ),
+                    const SizedBox.shrink(),
+                  ]),
+            ),
+          ),
+        ),
+      ),
       _BottomContinue(onPressed: onNext),
     ]);
   }

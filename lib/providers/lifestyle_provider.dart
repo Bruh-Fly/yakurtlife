@@ -291,6 +291,13 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setFastGoalHours(int hours) async {
+    fastGoalHours = hours.clamp(8, 20);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_fastGoalKey, fastGoalHours);
+    notifyListeners();
+  }
+
   Future<void> startFast({int? hours}) async {
     if (hours != null) fastGoalHours = hours.clamp(8, 20);
     fastStartedAt = DateTime.now();

@@ -9,6 +9,7 @@ import '../services/app_text.dart';
 import 'fasting_screen.dart';
 import 'track_food_screen.dart';
 import 'day_summary_screen.dart';
+import 'history_screen.dart';
 import 'nutrition_screens.dart';
 import 'rewards_screen.dart';
 import '../widgets/meal_card.dart';
@@ -47,504 +48,561 @@ class _TodayScreenState extends State<TodayScreen> {
             : 0;
         final dateLabel = _dateLabel(context, _selectedDate);
 
-        return CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(context.tr('Today', 'Hôm nay'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
-                                  ?.copyWith(fontSize: 29)),
-                          Text(dateLabel,
-                              style: TextStyle(
-                                  color: p.textSecondary, fontSize: 12)),
-                        ],
+        return SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(dateLabel,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(fontSize: 29)),
+                            InkWell(
+                              onTap: _pickDate,
+                              borderRadius: BorderRadius.circular(8),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                                      style: TextStyle(
+                                          color: p.textSecondary, fontSize: 12),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    Icon(Icons.keyboard_arrow_down_rounded,
+                                        size: 16, color: p.textSecondary),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const RewardsScreen())),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 5, vertical: 8),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.local_fire_department_rounded,
-                              color: Color(0xFFFF8D2C), size: 21),
-                          const SizedBox(width: 2),
-                          Text('${provider.currentStreak}',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 12)),
-                        ]),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RewardsScreen())),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 5, vertical: 8),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.local_fire_department_rounded,
+                                color: Color(0xFFFF8D2C), size: 21),
+                            const SizedBox(width: 2),
+                            Text('${provider.currentStreak}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800, fontSize: 12)),
+                          ]),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const RewardsScreen())),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 5, vertical: 8),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.diamond_rounded,
-                              color: Color(0xFF278CE8), size: 19),
-                          const SizedBox(width: 2),
-                          Text('${provider.diamonds}',
-                              style: const TextStyle(
-                                  color: Color(0xFF278CE8),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12)),
-                        ]),
+                      const SizedBox(width: 5),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RewardsScreen())),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 5, vertical: 8),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.diamond_rounded,
+                                color: Color(0xFF278CE8), size: 19),
+                            const SizedBox(width: 2),
+                            Text('${provider.diamonds}',
+                                style: const TextStyle(
+                                    color: Color(0xFF278CE8),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12)),
+                          ]),
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: context.tr('Choose a date', 'Chọn ngày'),
-                      onPressed: _pickDate,
-                      icon: Icon(Icons.calendar_month_outlined,
-                          color: p.textPrimary),
-                    ),
-                  ],
+                      IconButton(
+                        tooltip: context.tr('History', 'Lịch sử'),
+                        onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const HistoryScreen())),
+                        icon: Icon(Icons.calendar_month_outlined,
+                            color: p.textPrimary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SliverToBoxAdapter(
-                child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
-              child: Row(children: [
-                Expanded(
-                    child: InkWell(
-                        onTap: () => _openDaySummary(context),
-                        child: Text(context.tr('Summary', 'Tổng quan'),
-                            style: Theme.of(context).textTheme.titleLarge))),
-                TextButton(
-                    onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                NutritionDetailsScreen(date: _selectedDate))),
-                    child: Text(context.tr('Details', 'Chi tiết')))
-              ]),
-            )),
-            SliverToBoxAdapter(
-                child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-              child: InkWell(
-                  onTap: () => _openDaySummary(context),
-                  borderRadius: BorderRadius.circular(22),
-                  child: Container(
-                      padding: const EdgeInsets.all(17),
-                      decoration: BoxDecoration(
-                          color: p.surface,
-                          border: Border.all(color: p.outline),
-                          borderRadius: BorderRadius.circular(22)),
-                      child: Column(children: [
-                        Row(children: [
-                          Expanded(
-                              child: _CalorieStat(
-                                  label: context.tr('Eaten', 'Đã nạp'),
-                                  value: calories,
-                                  color: p.textPrimary)),
-                          SizedBox(
-                              width: 125,
-                              height: 125,
-                              child:
-                                  Stack(alignment: Alignment.center, children: [
-                                SizedBox(
-                                  width: 112,
-                                  height: 112,
-                                  child: CircularProgressIndicator(
-                                    value: provider.calorieGoal <= 0
-                                        ? 0
-                                        : (calories / provider.calorieGoal)
-                                            .clamp(0.0, 1.0),
-                                    strokeWidth: 9,
-                                    backgroundColor: p.surfaceRaised,
-                                    color: p.brand,
-                                  ),
-                                ),
-                                Column(
-                                    mainAxisSize: MainAxisSize.min,
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
+                child: Row(children: [
+                  Expanded(
+                      child: InkWell(
+                          onTap: () => _openDaySummary(context),
+                          child: Text(context.tr('Summary', 'Tổng quan'),
+                              style: Theme.of(context).textTheme.titleLarge))),
+                  TextButton(
+                      onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  NutritionDetailsScreen(date: _selectedDate))),
+                      child: Text(context.tr('Details', 'Chi tiết')))
+                ]),
+              )),
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                child: InkWell(
+                    onTap: () => _openDaySummary(context),
+                    borderRadius: BorderRadius.circular(22),
+                    child: Container(
+                        padding: const EdgeInsets.all(17),
+                        decoration: BoxDecoration(
+                            color: p.surface,
+                            border: Border.all(color: p.outline),
+                            borderRadius: BorderRadius.circular(22)),
+                        child: Column(children: [
+                          Row(children: [
+                            Expanded(
+                                child: _CalorieStat(
+                                    label: context.tr('Eaten', 'Đã nạp'),
+                                    value: calories,
+                                    color: p.textPrimary)),
+                            SizedBox(
+                                width: 125,
+                                height: 125,
+                                child: Stack(
+                                    alignment: Alignment.center,
                                     children: [
-                                      Text('$remaining',
-                                          style: TextStyle(
-                                              fontSize: 24,
-                                              fontWeight: FontWeight.w800,
-                                              color: p.textPrimary)),
-                                      Text(context.tr('Remaining', 'Còn lại'),
-                                          style: TextStyle(
-                                              color: p.textSecondary,
-                                              fontSize: 11)),
-                                    ]),
-                              ])),
-                          Expanded(
-                              child: _CalorieStat(
-                                  label: context.tr('Burned', 'Đã đốt'),
-                                  value: burned,
-                                  color: p.textPrimary))
-                        ]),
-                        const SizedBox(height: 16),
-                        Row(children: [
-                          Expanded(
-                              child: _SummaryMacro(
-                                  label: 'Carbs',
-                                  value: carbs,
-                                  goal: provider.carbsGoal,
-                                  color: p.carbs)),
-                          Expanded(
-                              child: _SummaryMacro(
-                                  label: 'Protein',
-                                  value: protein,
-                                  goal: provider.proteinGoal,
-                                  color: p.protein)),
-                          Expanded(
-                              child: _SummaryMacro(
-                                  label: 'Fat',
-                                  value: fat,
-                                  goal: provider.fatGoal,
-                                  color: p.fat))
-                        ])
+                                      SizedBox(
+                                        width: 112,
+                                        height: 112,
+                                        child: CircularProgressIndicator(
+                                          value: provider.calorieGoal <= 0
+                                              ? 0
+                                              : (calories /
+                                                      provider.calorieGoal)
+                                                  .clamp(0.0, 1.0),
+                                          strokeWidth: 9,
+                                          backgroundColor: p.surfaceRaised,
+                                          color: p.brand,
+                                        ),
+                                      ),
+                                      Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text('$remaining',
+                                                style: TextStyle(
+                                                    fontSize: 24,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: p.textPrimary)),
+                                            Text(
+                                                context.tr(
+                                                    'Remaining', 'Còn lại'),
+                                                style: TextStyle(
+                                                    color: p.textSecondary,
+                                                    fontSize: 11)),
+                                          ]),
+                                    ])),
+                            Expanded(
+                                child: _CalorieStat(
+                                    label: context.tr('Burned', 'Đã đốt'),
+                                    value: burned,
+                                    color: p.textPrimary))
+                          ]),
+                          const SizedBox(height: 16),
+                          Row(children: [
+                            Expanded(
+                                child: _SummaryMacro(
+                                    label: 'Carbs',
+                                    value: carbs,
+                                    goal: provider.carbsGoal,
+                                    color: p.carbs)),
+                            Expanded(
+                                child: _SummaryMacro(
+                                    label: 'Protein',
+                                    value: protein,
+                                    goal: provider.proteinGoal,
+                                    color: p.protein)),
+                            Expanded(
+                                child: _SummaryMacro(
+                                    label: 'Fat',
+                                    value: fat,
+                                    goal: provider.fatGoal,
+                                    color: p.fat))
+                          ])
+                        ]))),
+              )),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(context.tr('Nutrition', 'Dinh dưỡng'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontSize: 17))),
+                        TextButton(
+                            onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) => NutritionItemsScreen(
+                                        date: _selectedDate))),
+                            child: Text(context.tr('More', 'Thêm')))
                       ]))),
-            )),
-            SliverToBoxAdapter(
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                              color: p.surface,
+                              borderRadius: BorderRadius.circular(22)),
+                          child: Column(children: [
+                            for (final item in [
+                              (
+                                'breakfast',
+                                context.tr('Breakfast', 'Bữa sáng'),
+                                '☕'
+                              ),
+                              ('lunch', context.tr('Lunch', 'Bữa trưa'), '🍜'),
+                              ('dinner', context.tr('Dinner', 'Bữa tối'), '🥗'),
+                              ('snack', context.tr('Snacks', 'Bữa phụ'), '🍎')
+                            ])
+                              Builder(builder: (context) {
+                                final total = meals
+                                    .where((m) => m.mealType == item.$1)
+                                    .fold<int>(0, (s, m) => s + m.calories);
+                                final foods = meals
+                                    .where((m) => m.mealType == item.$1)
+                                    .map((m) => m.name)
+                                    .take(3)
+                                    .join(', ');
+                                final mealGoal = _mealCalorieGoal(
+                                    provider.calorieGoal, item.$1);
+                                return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Text(item.$3,
+                                        style: const TextStyle(fontSize: 25)),
+                                    title: Text(item.$2,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600)),
+                                    subtitle: Text(
+                                        '$total / $mealGoal kcal${foods.isEmpty ? '' : '\n$foods'}',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            color: p.textSecondary,
+                                            fontSize: 11)),
+                                    onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) => DaySummaryScreen(
+                                                date: _selectedDate,
+                                                initialMealType: item.$1))),
+                                    trailing: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                              tooltip: 'Open ${item.$2}',
+                                              onPressed: () => Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          DaySummaryScreen(
+                                                              date:
+                                                                  _selectedDate,
+                                                              initialMealType:
+                                                                  item.$1))),
+                                              icon: const Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  size: 16)),
+                                          IconButton(
+                                              onPressed: () => Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          TrackFoodScreen(
+                                                              mealType:
+                                                                  item.$1))),
+                                              icon: const Icon(Icons.add_circle,
+                                                  color: Colors.black,
+                                                  size: 34)),
+                                        ]));
+                              })
+                          ])))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                      child: _MeasurementsCard(
+                          life: life,
+                          onAdjust: (delta) =>
+                              _adjustWeight(context, life, provider, delta),
+                          onGoal: () => _editWeightGoal(context, life)))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: Container(
+                          padding: const EdgeInsets.all(19),
+                          decoration: BoxDecoration(
+                              color: p.surface,
+                              borderRadius: BorderRadius.circular(22)),
+                          child: Column(children: [
+                            Text(context.tr('Fasting', 'Nhịn ăn'),
+                                style: TextStyle(
+                                    fontSize: 19, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 8),
+                            Text(
+                                'Manage your fasting routine · plan and track your fasts.',
+                                style: TextStyle(color: p.textSecondary)),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                                onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const FastingScreen())),
+                                child: Text(
+                                    context.tr('Go to Fasting', 'Mở nhịn ăn')))
+                          ])))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 23, 20, 0),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(context.tr('Water', 'Nước'),
+                                style:
+                                    Theme.of(context).textTheme.titleMedium)),
+                        Text(
+                            '${(life.waterMl / 1000).toStringAsFixed(1)} / ${(life.waterGoalMl / 1000).toStringAsFixed(1)} L',
+                            style: TextStyle(color: p.textSecondary))
+                      ]))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                      child: Container(
+                          padding: const EdgeInsets.all(17),
+                          decoration: BoxDecoration(
+                              color: p.surface,
+                              borderRadius: BorderRadius.circular(22)),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LinearProgressIndicator(
+                                    value: life.waterProgress,
+                                    minHeight: 7,
+                                    borderRadius: BorderRadius.circular(8),
+                                    backgroundColor: p.surfaceRaised,
+                                    color: p.brand),
+                                const SizedBox(height: 12),
+                                Wrap(spacing: 8, runSpacing: 8, children: [
+                                  for (var i = 0; i < life.waterCupsGoal; i++)
+                                    InkWell(
+                                        onTap: () => i < life.waterCups
+                                            ? life.undoWater()
+                                            : life.addWater(),
+                                        child: Container(
+                                            width: 34,
+                                            height: 38,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                                color: i < life.waterCups
+                                                    ? p.brandSoft
+                                                    : p.surfaceRaised,
+                                                borderRadius:
+                                                    BorderRadius.circular(11)),
+                                            child: Icon(
+                                                Icons.water_drop_outlined,
+                                                size: 18,
+                                                color: i < life.waterCups
+                                                    ? p.brand
+                                                    : p.textSecondary)))
+                                ]),
+                                Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton.icon(
+                                        onPressed: () => life.addWater(),
+                                        icon: const Icon(Icons.add),
+                                        label: const Text('250 ml')))
+                              ])))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(context.tr('Activities', 'Hoạt động'),
+                                style:
+                                    Theme.of(context).textTheme.titleMedium)),
+                        TextButton(
+                            onPressed: () => _addActivity(context, life),
+                            child: const Text('More'))
+                      ]))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Container(
+                          padding: const EdgeInsets.all(17),
+                          decoration: BoxDecoration(
+                              color: p.surface,
+                              borderRadius: BorderRadius.circular(22)),
+                          child: Column(children: [
+                            Row(children: [
+                              Icon(Icons.directions_walk,
+                                  color: p.brand, size: 25),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                    Text(
+                                        '${life.steps} ${context.tr('steps', 'bước')}',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 17)),
+                                    Text(
+                                        '${context.tr('Goal', 'Mục tiêu')} ${life.stepGoal}',
+                                        style: TextStyle(
+                                            color: p.textSecondary,
+                                            fontSize: 12))
+                                  ])),
+                              Text('${(life.stepProgress * 100).round()}%',
+                                  style: TextStyle(
+                                      color: p.brand,
+                                      fontWeight: FontWeight.w700))
+                            ]),
+                            const SizedBox(height: 11),
+                            LinearProgressIndicator(
+                                value: life.stepProgress,
+                                minHeight: 7,
+                                borderRadius: BorderRadius.circular(8),
+                                backgroundColor: p.surfaceRaised,
+                                color: p.brand),
+                            const SizedBox(height: 7),
+                            Row(children: [
+                              Text(
+                                  '${life.activityCaloriesToday} ${context.tr('kcal burned', 'kcal đã đốt')}',
+                                  style: TextStyle(
+                                      color: p.textSecondary, fontSize: 12)),
+                              const Spacer(),
+                              TextButton.icon(
+                                  onPressed: () =>
+                                      _connectHealth(context, life),
+                                  icon: const Icon(Icons.link, size: 17),
+                                  label: const Text('Connect'))
+                            ]),
+                            TextButton(
+                                onPressed: () => _editSteps(context, life),
+                                child: const Text('Track steps manually'))
+                          ])))),
+              SliverToBoxAdapter(
+                  child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      child: Container(
+                          padding: const EdgeInsets.all(17),
+                          decoration: BoxDecoration(
+                              color: p.surface,
+                              borderRadius: BorderRadius.circular(22)),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  const Expanded(
+                                      child: Text('How was your day?',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w700))),
+                                  TextButton(
+                                      onPressed: () => _editNote(context, life),
+                                      child: Text(life.note.isEmpty
+                                          ? 'Add Note'
+                                          : 'Edit'))
+                                ]),
+                                Text(
+                                    life.mood == 0
+                                        ? 'Track your health & feelings'
+                                        : [
+                                            '',
+                                            'Not great',
+                                            'Okay',
+                                            'Good',
+                                            'Very good',
+                                            'Excellent'
+                                          ][life.mood.clamp(0, 5)],
+                                    style: TextStyle(color: p.textSecondary)),
+                                if (life.note.isNotEmpty)
+                                  Padding(
+                                      padding: const EdgeInsets.only(top: 7),
+                                      child: Text(life.note))
+                              ])))),
+              SliverToBoxAdapter(
                 child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                    child: Row(children: [
+                  padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
+                  child: Row(
+                    children: [
                       Expanded(
-                          child: Text(context.tr('Nutrition', 'Dinh dưỡng'),
+                          child: Text(
+                              context.tr('Food diary', 'Nhật ký món ăn'),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
                                   ?.copyWith(fontSize: 17))),
-                      TextButton(
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => NutritionItemsScreen(
-                                      date: _selectedDate))),
-                          child: Text(context.tr('More', 'Thêm')))
-                    ]))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                    child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 15, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(children: [
-                          for (final item in [
-                            (
-                              'breakfast',
-                              context.tr('Breakfast', 'Bữa sáng'),
-                              '☕'
-                            ),
-                            ('lunch', context.tr('Lunch', 'Bữa trưa'), '🍜'),
-                            ('dinner', context.tr('Dinner', 'Bữa tối'), '🥗'),
-                            ('snack', context.tr('Snacks', 'Bữa phụ'), '🍎')
-                          ])
-                            Builder(builder: (context) {
-                              final total = meals
-                                  .where((m) => m.mealType == item.$1)
-                                  .fold<int>(0, (s, m) => s + m.calories);
-                              final foods = meals
-                                  .where((m) => m.mealType == item.$1)
-                                  .map((m) => m.name)
-                                  .take(3)
-                                  .join(', ');
-                              final mealGoal = _mealCalorieGoal(
-                                  provider.calorieGoal, item.$1);
-                              return ListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  leading: Text(item.$3,
-                                      style: const TextStyle(fontSize: 25)),
-                                  title: Text(item.$2,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w600)),
-                                  subtitle: Text(
-                                      '$total / $mealGoal kcal${foods.isEmpty ? '' : '\n$foods'}',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                          color: p.textSecondary,
-                                          fontSize: 11)),
-                                  onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => DaySummaryScreen(
-                                              date: _selectedDate,
-                                              initialMealType: item.$1))),
-                                  trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                            tooltip: 'Open ${item.$2}',
-                                            onPressed: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        DaySummaryScreen(
-                                                            date: _selectedDate,
-                                                            initialMealType:
-                                                                item.$1))),
-                                            icon: const Icon(
-                                                Icons.arrow_forward_ios,
-                                                size: 16)),
-                                        IconButton(
-                                            onPressed: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        TrackFoodScreen(
-                                                            mealType:
-                                                                item.$1))),
-                                            icon: const Icon(Icons.add_circle,
-                                                color: Colors.black, size: 34)),
-                                      ]));
-                            })
-                        ])))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                    child: _MeasurementsCard(
-                        life: life,
-                        onAdjust: (delta) =>
-                            _adjustWeight(context, life, provider, delta),
-                        onGoal: () => _editWeightGoal(context, life)))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                    child: Container(
-                        padding: const EdgeInsets.all(19),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(children: [
-                          Text(context.tr('Fasting', 'Nhịn ăn'),
-                              style: TextStyle(
-                                  fontSize: 19, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          Text(
-                              'Manage your fasting routine · plan and track your fasts.',
-                              style: TextStyle(color: p.textSecondary)),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                              onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) => const FastingScreen())),
-                              child: Text(
-                                  context.tr('Go to Fasting', 'Mở nhịn ăn')))
-                        ])))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 23, 20, 0),
-                    child: Row(children: [
-                      Expanded(
-                          child: Text(context.tr('Water', 'Nước'),
-                              style: Theme.of(context).textTheme.titleMedium)),
-                      Text(
-                          '${(life.waterMl / 1000).toStringAsFixed(1)} / ${(life.waterGoalMl / 1000).toStringAsFixed(1)} L',
-                          style: TextStyle(color: p.textSecondary))
-                    ]))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                    child: Container(
-                        padding: const EdgeInsets.all(17),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              LinearProgressIndicator(
-                                  value: life.waterProgress,
-                                  minHeight: 7,
-                                  borderRadius: BorderRadius.circular(8),
-                                  backgroundColor: p.surfaceRaised,
-                                  color: p.brand),
-                              const SizedBox(height: 12),
-                              Wrap(spacing: 8, runSpacing: 8, children: [
-                                for (var i = 0; i < life.waterCupsGoal; i++)
-                                  InkWell(
-                                      onTap: () => i < life.waterCups
-                                          ? life.undoWater()
-                                          : life.addWater(),
-                                      child: Container(
-                                          width: 34,
-                                          height: 38,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                              color: i < life.waterCups
-                                                  ? p.brandSoft
-                                                  : p.surfaceRaised,
-                                              borderRadius:
-                                                  BorderRadius.circular(11)),
-                                          child: Icon(Icons.water_drop_outlined,
-                                              size: 18,
-                                              color: i < life.waterCups
-                                                  ? p.brand
-                                                  : p.textSecondary)))
-                              ]),
-                              Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton.icon(
-                                      onPressed: () => life.addWater(),
-                                      icon: const Icon(Icons.add),
-                                      label: const Text('250 ml')))
-                            ])))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
-                    child: Row(children: [
-                      Expanded(
-                          child: Text(context.tr('Activities', 'Hoạt động'),
-                              style: Theme.of(context).textTheme.titleMedium)),
-                      TextButton(
-                          onPressed: () => _addActivity(context, life),
-                          child: const Text('More'))
-                    ]))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                        padding: const EdgeInsets.all(17),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(children: [
-                          Row(children: [
-                            Icon(Icons.directions_walk,
-                                color: p.brand, size: 25),
-                            const SizedBox(width: 10),
-                            Expanded(
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                  Text(
-                                      '${life.steps} ${context.tr('steps', 'bước')}',
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 17)),
-                                  Text(
-                                      '${context.tr('Goal', 'Mục tiêu')} ${life.stepGoal}',
-                                      style: TextStyle(
-                                          color: p.textSecondary, fontSize: 12))
-                                ])),
-                            Text('${(life.stepProgress * 100).round()}%',
-                                style: TextStyle(
-                                    color: p.brand,
-                                    fontWeight: FontWeight.w700))
-                          ]),
-                          const SizedBox(height: 11),
-                          LinearProgressIndicator(
-                              value: life.stepProgress,
-                              minHeight: 7,
-                              borderRadius: BorderRadius.circular(8),
-                              backgroundColor: p.surfaceRaised,
-                              color: p.brand),
-                          const SizedBox(height: 7),
-                          Row(children: [
-                            Text(
-                                '${life.activityCaloriesToday} ${context.tr('kcal burned', 'kcal đã đốt')}',
-                                style: TextStyle(
-                                    color: p.textSecondary, fontSize: 12)),
-                            const Spacer(),
-                            TextButton.icon(
-                                onPressed: () => _connectHealth(context, life),
-                                icon: const Icon(Icons.link, size: 17),
-                                label: const Text('Connect'))
-                          ]),
-                          TextButton(
-                              onPressed: () => _editSteps(context, life),
-                              child: const Text('Track steps manually'))
-                        ])))),
-            SliverToBoxAdapter(
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                    child: Container(
-                        padding: const EdgeInsets.all(17),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [
-                                const Expanded(
-                                    child: Text('How was your day?',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.w700))),
-                                TextButton(
-                                    onPressed: () => _editNote(context, life),
-                                    child: Text(life.note.isEmpty
-                                        ? 'Add Note'
-                                        : 'Edit'))
-                              ]),
-                              Text(
-                                  life.mood == 0
-                                      ? 'Track your health & feelings'
-                                      : [
-                                          '',
-                                          'Not great',
-                                          'Okay',
-                                          'Good',
-                                          'Very good',
-                                          'Excellent'
-                                        ][life.mood.clamp(0, 5)],
-                                  style: TextStyle(color: p.textSecondary)),
-                              if (life.note.isNotEmpty)
-                                Padding(
-                                    padding: const EdgeInsets.only(top: 7),
-                                    child: Text(life.note))
-                            ])))),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                        child: Text(context.tr('Food diary', 'Nhật ký món ăn'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontSize: 17))),
-                    Text('${meals.length} ${context.tr('foods', 'món')}',
-                        style: TextStyle(color: p.textSecondary, fontSize: 12)),
-                  ],
+                      Text('${meals.length} ${context.tr('foods', 'món')}',
+                          style:
+                              TextStyle(color: p.textSecondary, fontSize: 12)),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (meals.isEmpty)
-              SliverToBoxAdapter(
-                  child: _EmptyMeals(
-                      isToday: _selectedDate == _day(DateTime.now())))
-            else
-              SliverList.builder(
-                itemCount: meals.length,
-                itemBuilder: (context, index) => MealCard(
+              if (meals.isEmpty)
+                SliverToBoxAdapter(
+                    child: _EmptyMeals(
+                        isToday: _selectedDate == _day(DateTime.now())))
+              else
+                SliverList.builder(
+                  itemCount: meals.length,
+                  itemBuilder: (context, index) => MealCard(
                     meal: meals[index],
-                    onDelete: () => provider.deleteMeal(meals[index].id)),
-              ),
-            const SliverPadding(padding: EdgeInsets.only(bottom: 112)),
-          ],
+                    onDelete: () async {
+                      try {
+                        await provider.deleteMeal(meals[index].id);
+                        return true;
+                      } catch (_) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                context.tr(
+                                  'Could not delete meal. Check your connection and try again.',
+                                  'Không thể xóa món ăn. Vui lòng kiểm tra kết nối và thử lại.',
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        return false;
+                      }
+                    },
+                  ),
+                ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 112)),
+            ],
+          ),
         );
       },
     );
@@ -1078,21 +1136,19 @@ class _CalorieStat extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            Text('$value',
-                style: TextStyle(
-                    color: color,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
-            const SizedBox(height: 3),
-            Text(label,
-                style: TextStyle(
-                    color: context.palette.textSecondary, fontSize: 10)),
-          ],
-        ),
+  Widget build(BuildContext context) => Column(
+        children: [
+          Text('$value',
+              style: TextStyle(
+                  color: color,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          const SizedBox(height: 3),
+          Text(label,
+              style: TextStyle(
+                  color: context.palette.textSecondary, fontSize: 10)),
+        ],
       );
 }
 
