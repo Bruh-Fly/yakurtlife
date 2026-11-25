@@ -161,29 +161,35 @@ class ProfileScreen extends StatelessWidget {
         text: life.weightHistory.isEmpty
             ? ''
             : life.weightHistory.first.toString());
-    final value = await showDialog<double>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: Text(context.tr('Update weight', 'Cập nhật cân nặng')),
-                content: TextField(
-                    controller: controller,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                        labelText: context.tr('Weight', 'Cân nặng'),
-                        suffixText: 'kg')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(context.tr('Cancel', 'Hủy'))),
-                  TextButton(
-                      onPressed: () => Navigator.pop(
-                          context,
-                          double.tryParse(
-                              controller.text.replaceAll(',', '.'))),
-                      child: Text(context.tr('Save', 'Lưu')))
-                ]));
-    if (value != null && value > 0 && value < 500) await life.addWeight(value);
+    try {
+      final value = await showDialog<double>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  title: Text(context.tr('Update weight', 'Cập nhật cân nặng')),
+                  content: TextField(
+                      controller: controller,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                          labelText: context.tr('Weight', 'Cân nặng'),
+                          suffixText: 'kg')),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(context.tr('Cancel', 'Hủy'))),
+                    TextButton(
+                        onPressed: () => Navigator.pop(
+                            context,
+                            double.tryParse(
+                                controller.text.replaceAll(',', '.'))),
+                        child: Text(context.tr('Save', 'Lưu')))
+                  ]));
+      if (value != null && value > 0 && value < 500) {
+        await life.addWeight(value);
+      }
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _editCalories(BuildContext context, AppProvider provider) async {
@@ -199,8 +205,9 @@ class ProfileScreen extends StatelessWidget {
         title: context.tr('Calorie goal', 'Mục tiêu calo'),
         onSave: () {
           final parsed = int.tryParse(controller.text);
-          if (parsed != null && parsed >= 500 && parsed <= 10000)
+          if (parsed != null && parsed >= 500 && parsed <= 10000) {
             Navigator.pop(sheetContext, parsed);
+          }
         },
         child: TextField(
           controller: controller,
@@ -280,9 +287,10 @@ class ProfileScreen extends StatelessWidget {
     protein.dispose();
     carbs.dispose();
     fat.dispose();
-    if (values != null)
+    if (values != null) {
       await provider.updateMacroGoals(
           protein: values[0], carbs: values[1], fat: values[2]);
+    }
   }
 
   Future<void> _signOut(BuildContext context) async {
@@ -310,8 +318,10 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await context.read<AppProvider>().clearForSignOut();
-    await context.read<LifestyleProvider>().clearForSignOut();
+    final app = context.read<AppProvider>();
+    final life = context.read<LifestyleProvider>();
+    await app.clearForSignOut();
+    await life.clearForSignOut();
     await AuthService().signOut();
     if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -372,20 +382,21 @@ class _BuddyCard extends StatelessWidget {
                 Text(
                     context.tr('Build healthy habits together',
                         'Cùng bạn bè tạo động lực'),
-                    style: TextStyle(fontWeight: FontWeight.w700)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text(
                     context.tr('Invite a friend to follow your goals',
                         'Mời bạn cùng theo dõi mục tiêu'),
-                    style: TextStyle(fontSize: 11))
+                    style: const TextStyle(fontSize: 11))
               ])),
           TextButton(
               onPressed: () async {
                 await Clipboard.setData(const ClipboardData(
                     text: 'Track your nutrition with me on YakurtLife!'));
-                if (context.mounted)
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
                           context.tr('Invite copied', 'Đã sao chép lời mời'))));
+                }
               },
               child: Text(context.tr('Invite', 'Mời')))
         ]));
@@ -509,7 +520,7 @@ class _GoalCard extends StatelessWidget {
                   children: [
                 Text(context.tr('Energy', 'Năng lượng'),
                     style: TextStyle(
-                        color: p.onBrand.withOpacity(.72), fontSize: 12)),
+                        color: p.onBrand.withValues(alpha: .72), fontSize: 12)),
                 const SizedBox(height: 7),
                 Text('$calories',
                     style: TextStyle(
@@ -522,7 +533,7 @@ class _GoalCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(context.tr('kcal / day', 'kcal / ngày'),
                   style: TextStyle(
-                      color: p.onBrand.withOpacity(.78), fontSize: 12))),
+                      color: p.onBrand.withValues(alpha: .78), fontSize: 12))),
         ],
       ),
     );

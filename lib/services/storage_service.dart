@@ -9,59 +9,16 @@ class StorageService {
   static const _carbsGoalKey = 'caloai_carbs_goal';
   static const _fatGoalKey = 'caloai_fat_goal';
   String _rewardScope = 'guest';
-  String get _diamondsKey => 'yakurtlife_diamonds_${_rewardScope}_v1';
-  String get _claimedChestsKey =>
-      'yakurtlife_claimed_chests_${_rewardScope}_v1';
-  String get _streakFreezersKey =>
-      'yakurtlife_streak_freezers_${_rewardScope}_v1';
-  String get _shieldedDaysKey => 'yakurtlife_shielded_days_${_rewardScope}_v1';
-  String get _rewardedStreakMilestonesKey =>
-      'yakurtlife_streak_rewards_${_rewardScope}_v1';
-  String get _rewardSnapshotKey => 'yakurtlife_reward_snapshot_${_rewardScope}_v1';
+  String get _rewardSnapshotKey =>
+      'yakurtlife_reward_snapshot_${_rewardScope}_v1';
 
   void setRewardScope(String scope) {
     _rewardScope = scope.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
   }
 
-  Future<int> getDiamonds() async =>
-      (await SharedPreferences.getInstance()).getInt(_diamondsKey) ?? 0;
-  Future<void> saveDiamonds(int value) async =>
-      (await SharedPreferences.getInstance()).setInt(_diamondsKey, value);
-  Future<Set<String>> getClaimedChests() async =>
-      (await SharedPreferences.getInstance())
-          .getStringList(_claimedChestsKey)
-          ?.toSet() ??
-      {};
-  Future<void> saveClaimedChests(Set<String> values) async =>
-      (await SharedPreferences.getInstance())
-          .setStringList(_claimedChestsKey, values.toList());
-  Future<int> getStreakFreezers() async =>
-      (await SharedPreferences.getInstance()).getInt(_streakFreezersKey) ?? 0;
-  Future<void> saveStreakFreezers(int value) async =>
-      (await SharedPreferences.getInstance()).setInt(_streakFreezersKey, value);
-  Future<Set<String>> getShieldedDays() async =>
-      (await SharedPreferences.getInstance())
-          .getStringList(_shieldedDaysKey)
-          ?.toSet() ??
-      {};
-  Future<void> saveShieldedDays(Set<String> values) async =>
-      (await SharedPreferences.getInstance())
-          .setStringList(_shieldedDaysKey, values.toList());
-  Future<Set<int>> getRewardedStreakMilestones() async =>
-      (await SharedPreferences.getInstance())
-          .getStringList(_rewardedStreakMilestonesKey)
-          ?.map(int.tryParse)
-          .whereType<int>()
-          .toSet() ??
-      {};
-  Future<void> saveRewardedStreakMilestones(Set<int> values) async =>
-      (await SharedPreferences.getInstance()).setStringList(
-        _rewardedStreakMilestonesKey,
-        values.map((value) => value.toString()).toList(),
-      );
-
   Future<Map<String, dynamic>?> loadRewardSnapshot() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_rewardSnapshotKey);
+    final raw =
+        (await SharedPreferences.getInstance()).getString(_rewardSnapshotKey);
     if (raw == null) return null;
     try {
       return jsonDecode(raw) as Map<String, dynamic>;

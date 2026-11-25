@@ -14,8 +14,11 @@ class RecipeService {
   final Map<String, Future<Recipe>> _pendingTranslations = {};
   RecipeService({http.Client? client}) : _client = client ?? http.Client();
 
+  void close() => _client.close();
+
   Future<List<String>> areas({bool forceRefresh = false}) async {
-    final json = await _get('/list.php', {'a': 'list'}, forceRefresh: forceRefresh);
+    final json =
+        await _get('/list.php', {'a': 'list'}, forceRefresh: forceRefresh);
     return (json['meals'] as List? ?? [])
         .map((e) => (e as Map<String, dynamic>)['strArea'] as String)
         .toList()
@@ -28,12 +31,15 @@ class RecipeService {
   }
 
   Future<List<Recipe>> byArea(String area, {bool forceRefresh = false}) async {
-    final json = await _get('/filter.php', {'a': area}, forceRefresh: forceRefresh);
+    final json =
+        await _get('/filter.php', {'a': area}, forceRefresh: forceRefresh);
     return _recipes(json);
   }
 
-  Future<List<Recipe>> byCategory(String category, {bool forceRefresh = false}) async {
-    final json = await _get('/filter.php', {'c': category}, forceRefresh: forceRefresh);
+  Future<List<Recipe>> byCategory(String category,
+      {bool forceRefresh = false}) async {
+    final json =
+        await _get('/filter.php', {'c': category}, forceRefresh: forceRefresh);
     return _recipes(json);
   }
 
@@ -64,8 +70,7 @@ class RecipeService {
         continue;
       }
       try {
-        translations[recipe.id] =
-            jsonDecode(cached) as Map<String, dynamic>;
+        translations[recipe.id] = jsonDecode(cached) as Map<String, dynamic>;
       } catch (_) {
         await prefs.remove(cacheKeys[recipe.id]!);
         pending.add(recipe);
@@ -96,7 +101,8 @@ class RecipeService {
               'category': localized[i * 2 + 1],
             };
             translations[recipe.id] = translation;
-            await prefs.setString(cacheKeys[recipe.id]!, jsonEncode(translation));
+            await prefs.setString(
+                cacheKeys[recipe.id]!, jsonEncode(translation));
           }
         }
       } catch (_) {
@@ -105,7 +111,9 @@ class RecipeService {
       }
     }
 
-    final stillPending = pending.where((recipe) => !translations.containsKey(recipe.id)).toList();
+    final stillPending = pending
+        .where((recipe) => !translations.containsKey(recipe.id))
+        .toList();
     for (var start = 0; start < stillPending.length; start += 30) {
       final batch = stillPending.skip(start).take(30).toList();
       try {
@@ -246,27 +254,24 @@ class RecipeService {
     );
   }
 
-  Future<Map<String, dynamic>> _get(
-    String path,
-    Map<String, String> params,
-    {bool forceRefresh = false}
-  ) async {
+  Future<Map<String, dynamic>> _get(String path, Map<String, String> params,
+      {bool forceRefresh = false}) async {
     final uri = Uri.parse('$_base$path').replace(queryParameters: params);
     final prefs = await SharedPreferences.getInstance();
     final cacheKey =
         'caloai_recipe_cache_${Uri.encodeComponent(uri.toString())}';
     final cached = prefs.getString(cacheKey);
     final cachedAt = prefs.getInt('${cacheKey}_time');
-    if (!forceRefresh && cached != null &&
+    if (!forceRefresh &&
+        cached != null &&
         cachedAt != null &&
         DateTime.now().millisecondsSinceEpoch - cachedAt <
             const Duration(hours: 24).inMilliseconds) {
       return jsonDecode(cached) as Map<String, dynamic>;
     }
     try {
-      final response = await _client
-          .get(uri)
-          .timeout(const Duration(seconds: 15));
+      final response =
+          await _client.get(uri).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
         throw const RecipeApiException('Recipe service is unavailable.');
       }
