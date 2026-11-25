@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
+import '../services/api_exception.dart';
 import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 
@@ -420,10 +421,11 @@ class _UsersTabState extends State<_UsersTab> {
       await _load(_search.text);
     } catch (error) {
       if (!mounted) return;
+      final lang = Localizations.localeOf(context).languageCode;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(context.tr('Could not update user: $error',
-                'Không cập nhật được tài khoản: $error'))),
+          content: Text(ApiException.userMessageFor(error, languageCode: lang)),
+        ),
       );
     }
   }

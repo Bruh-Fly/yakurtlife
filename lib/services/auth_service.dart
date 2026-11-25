@@ -4,6 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_profile.dart';
 import 'api_client.dart';
+import 'api_exception.dart';
 
 class AuthService {
   static final AuthService _i = AuthService._();
@@ -93,8 +94,7 @@ class AuthService {
       return remoteProfile;
     } catch (error) {
       // A cached profile is not authentication; require a valid backend session.
-      lastSignInError =
-          'Đăng nhập được nhưng không tải được hồ sơ từ máy chủ: $error';
+      lastSignInError = ApiException.userMessageFor(error);
       return null;
     }
   }

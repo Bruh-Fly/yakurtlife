@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/food_result.dart';
 import '../providers/app_provider.dart';
+import '../providers/language_provider.dart';
+import '../services/api_exception.dart';
 import '../services/app_text.dart';
 import '../services/api_client.dart';
 import '../services/share_card_service.dart';
@@ -273,7 +275,8 @@ class _ResultScreenState extends State<ResultScreen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.tr(
+          SnackBar(
+              content: Text(context.tr(
             'Could not prepare the share image.',
             'Không thể tạo ảnh để chia sẻ.',
           ))),
@@ -332,7 +335,8 @@ class _ResultScreenState extends State<ResultScreen>
                       onPressed:
                           _feedbackSaving ? null : () => _sendFeedback(false),
                       icon: const Icon(Icons.thumb_down_alt_outlined, size: 17),
-                      label: Text(context.tr('Needs correction', 'Cần chỉnh sửa')),
+                      label:
+                          Text(context.tr('Needs correction', 'Cần chỉnh sửa')),
                     ),
                   ]),
                 ],
@@ -410,9 +414,13 @@ class _ResultScreenState extends State<ResultScreen>
           SnackBar(content: Text('Đã lưu ${_result.name} vào nhật ký.')));
     } catch (error) {
       if (!mounted) return;
+      final lang = context.read<LanguageProvider>().code;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không thể lưu món ăn: $error')));
+        SnackBar(
+          content: Text(ApiException.userMessageFor(error, languageCode: lang)),
+        ),
+      );
     }
   }
 
@@ -426,85 +434,103 @@ class _ResultScreenState extends State<ResultScreen>
     final fat = TextEditingController(text: _result.fat.toStringAsFixed(1));
     final p = context.palette;
 
+    String? validationError;
+
     final edited = await showModalBottomSheet<FoodResult>(
       context: context,
       isScrollControlled: true,
       backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(
-            22, 14, 22, MediaQuery.viewInsetsOf(sheetContext).bottom + 20),
-        child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                  child: Container(
-                      width: 35,
-                      height: 4,
-                      decoration: BoxDecoration(
-                          color: p.outline,
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.pill)))),
-              const SizedBox(height: 18),
-              Text('Chỉnh sửa ước tính',
-                  style: Theme.of(sheetContext).textTheme.titleLarge),
-              const SizedBox(height: 15),
-              Flexible(
-                  child: SingleChildScrollView(
-                      child: Column(children: [
-                _editField(name, 'Tên món'),
-                _editField(serving, 'Khẩu phần'),
-                Row(children: [
-                  Expanded(child: _editField(calories, 'Calo', numeric: true)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: _editField(protein, 'Protein (g)', numeric: true))
-                ]),
-                Row(children: [
-                  Expanded(
-                      child: _editField(carbs, 'Carbs (g)', numeric: true)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _editField(fat, 'Fat (g)', numeric: true))
-                ]),
-              ]))),
-              const SizedBox(height: 14),
-              SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                      onPressed: () {
-                        final c = int.tryParse(calories.text);
-                        final pr = double.tryParse(protein.text);
-                        final cb = double.tryParse(carbs.text);
-                        final ft = double.tryParse(fat.text);
-                        if (name.text.trim().isEmpty ||
-                            serving.text.trim().isEmpty ||
-                            c == null ||
-                            pr == null ||
-                            cb == null ||
-                            ft == null ||
-                            c < 0 ||
-                            pr < 0 ||
-                            cb < 0 ||
-                            ft < 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                              content: Text(
-                                  'Kiểm tra lại tên, khẩu phần và các giá trị dinh dưỡng.')));
-                          return;
-                        }
-                        Navigator.pop(
-                            sheetContext,
-                            _result.copyWith(
-                                name: name.text.trim(),
-                                serving: serving.text.trim(),
-                                calories: c,
-                                protein: pr,
-                                carbs: cb,
-                                fat: ft));
-                      },
-                      child: const Text('Áp dụng'))),
-            ]),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+              22, 14, 22, MediaQuery.viewInsetsOf(sheetContext).bottom + 20),
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                    child: Container(
+                        width: 35,
+                        height: 4,
+                        decoration: BoxDecoration(
+                            color: p.outline,
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.pill)))),
+                const SizedBox(height: 18),
+                Text('Chỉnh sửa ước tính',
+                    style: Theme.of(sheetContext).textTheme.titleLarge),
+                const SizedBox(height: 15),
+                Flexible(
+                    child: SingleChildScrollView(
+                        child: Column(children: [
+                  _editField(name, 'Tên món'),
+                  _editField(serving, 'Khẩu phần'),
+                  Row(children: [
+                    Expanded(
+                        child: _editField(calories, 'Calo',
+                            numeric: true, integerOnly: true)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child:
+                            _editField(protein, 'Protein (g)', numeric: true))
+                  ]),
+                  Row(children: [
+                    Expanded(
+                        child: _editField(carbs, 'Carbs (g)', numeric: true)),
+                    const SizedBox(width: 10),
+                    Expanded(child: _editField(fat, 'Fat (g)', numeric: true))
+                  ]),
+                ]))),
+                if (validationError != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    validationError!,
+                    style: TextStyle(color: p.error, fontSize: 12),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                        onPressed: () {
+                          final c = int.tryParse(calories.text.trim());
+                          final pr = double.tryParse(
+                              protein.text.trim().replaceAll(',', '.'));
+                          final cb = double.tryParse(
+                              carbs.text.trim().replaceAll(',', '.'));
+                          final ft = double.tryParse(
+                              fat.text.trim().replaceAll(',', '.'));
+                          if (name.text.trim().isEmpty ||
+                              serving.text.trim().isEmpty ||
+                              c == null ||
+                              pr == null ||
+                              cb == null ||
+                              ft == null ||
+                              c < 0 ||
+                              pr < 0 ||
+                              cb < 0 ||
+                              ft < 0) {
+                            setSheetState(() {
+                              validationError =
+                                  'Kiểm tra lại tên, khẩu phần và các giá trị dinh dưỡng.';
+                            });
+                            return;
+                          }
+                          Navigator.pop(
+                              sheetContext,
+                              _result.copyWith(
+                                  name: name.text.trim(),
+                                  serving: serving.text.trim(),
+                                  calories: c,
+                                  protein: pr,
+                                  carbs: cb,
+                                  fat: ft));
+                        },
+                        child: const Text('Áp dụng'))),
+              ]),
+        ),
       ),
     );
     name.dispose();
@@ -524,16 +550,20 @@ class _ResultScreenState extends State<ResultScreen>
   }
 
   Widget _editField(TextEditingController controller, String label,
-          {bool numeric = false}) =>
+          {bool numeric = false, bool integerOnly = false}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: TextField(
           controller: controller,
           keyboardType: numeric
-              ? const TextInputType.numberWithOptions(decimal: true)
+              ? TextInputType.numberWithOptions(decimal: !integerOnly)
               : TextInputType.text,
           inputFormatters: numeric
-              ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))]
+              ? [
+                  FilteringTextInputFormatter.allow(
+                    integerOnly ? RegExp(r'^\d*') : RegExp(r'^\d*[.,]?\d*'),
+                  ),
+                ]
               : null,
           decoration: InputDecoration(labelText: label),
         ),

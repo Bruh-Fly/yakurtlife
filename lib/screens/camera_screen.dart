@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../providers/language_provider.dart';
+import '../services/api_exception.dart';
 import '../services/gemini_service.dart';
 import '../theme/app_theme.dart';
 import 'result_screen.dart';
@@ -459,16 +460,14 @@ class _CameraScreenState extends State<CameraScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() => _analyzing = false);
-      final message = e.toString().replaceAll('Exception: ', '');
-      _showError(message.contains('Upload a JPEG, PNG, or WebP')
-          ? 'Ảnh chưa được chuyển về JPEG phù hợp. Hãy chọn lại ảnh hoặc chụp trực tiếp trong YakurtLife.'
-          : message);
+      final message = ApiException.userMessageFor(e, languageCode: language);
+      _showError(message);
     }
   }
 
   void _showError(String message) {
-    final isDailyLimit = message.contains('đã dùng hết lượt') ||
-        message.contains('used today');
+    final isDailyLimit =
+        message.contains('đã dùng hết lượt') || message.contains('used today');
     final isVietnamese = context.read<LanguageProvider>().code == 'vi';
     showDialog(
       context: context,

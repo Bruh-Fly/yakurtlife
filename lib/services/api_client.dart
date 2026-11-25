@@ -1,16 +1,64 @@
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/food_result.dart';
 import '../models/meal_entry.dart';
 import '../models/user_profile.dart';
+import 'api_exception.dart';
+
+abstract class TokenStore {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+  Future<void> delete(String key);
+}
+
+class SecureTokenStore implements TokenStore {
+  const SecureTokenStore([
+    FlutterSecureStorage storage = const FlutterSecureStorage(),
+  ]) : _storage = storage;
+
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<String?> read(String key) => _storage.read(key: key);
+
+  @override
+  Future<void> write(String key, String value) =>
+      _storage.write(key: key, value: value);
+
+  @override
+  Future<void> delete(String key) => _storage.delete(key: key);
+}
 
 class ApiClient {
-  static const _baseUrl = String.fromEnvironment(
+  static final ApiClient _instance = ApiClient._internal();
+
+  factory ApiClient() => _instance;
+
+  ApiClient._internal({
+    http.Client? client,
+    TokenStore? tokenStore,
+    String? baseUrl,
+  })  : _client = client ?? http.Client(),
+        _tokenStore = tokenStore ?? const SecureTokenStore(),
+        _baseUrlOverride = baseUrl;
+
+  @visibleForTesting
+  ApiClient.forTesting({
+    required http.Client client,
+    required TokenStore tokenStore,
+    String baseUrl = 'https://test.local',
+    this.onSessionExpired,
+  })  : _client = client,
+        _tokenStore = tokenStore,
+        _baseUrlOverride = baseUrl;
+
+  static const _envBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8000',
   );
@@ -19,10 +67,17 @@ class ApiClient {
   // Render's free instance can take around a minute to wake after inactivity.
   static const _requestTimeout = Duration(seconds: 90);
 
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final http.Client _client;
+  final TokenStore _tokenStore;
+  final String? _baseUrlOverride;
+  VoidCallback? onSessionExpired;
+  Future<bool>? _refreshInFlight;
+  bool _sessionExpiredNotified = false;
+
+  String get _baseUrl => _baseUrlOverride ?? _envBaseUrl;
 
   Future<bool> hasStoredSession() async =>
-      await _secureStorage.read(key: _refreshKey) != null;
+      await _tokenStore.read(_refreshKey) != null;
 
   Future<void> signInWithGoogle(String idToken) async {
     final response = await _sendJson(
@@ -32,10 +87,11 @@ class ApiClient {
       authenticated: false,
     );
     await _saveTokens(_decode(response) as Map<String, dynamic>);
+    _sessionExpiredNotified = false;
   }
 
   Future<void> signOut() async {
-    final refresh = await _secureStorage.read(key: _refreshKey);
+    final refresh = await _tokenStore.read(_refreshKey);
     if (refresh != null) {
       try {
         await _sendJson(
@@ -47,8 +103,9 @@ class ApiClient {
         // Local sign-out must still complete when the server is unavailable.
       }
     }
-    await _secureStorage.delete(key: _accessKey);
-    await _secureStorage.delete(key: _refreshKey);
+    await _tokenStore.delete(_accessKey);
+    await _tokenStore.delete(_refreshKey);
+    _sessionExpiredNotified = false;
   }
 
   Future<Map<String, dynamic>> getUsage() async {
@@ -149,8 +206,9 @@ class ApiClient {
   Future<void> deleteAccount() async {
     final response = await _send('DELETE', '/api/v1/me/account');
     _decode(response);
-    await _secureStorage.delete(key: _accessKey);
-    await _secureStorage.delete(key: _refreshKey);
+    await _tokenStore.delete(_accessKey);
+    await _tokenStore.delete(_refreshKey);
+    _sessionExpiredNotified = false;
   }
 
   Future<void> resetAccountData() async {
@@ -215,43 +273,66 @@ class ApiClient {
   }
 
   Future<FoodResult> analyzeFood(File image, {String language = 'vi'}) async {
-    final token = await _secureStorage.read(key: _accessKey);
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('$_baseUrl/api/v1/food/analyze'),
-    )
-      ..headers['Accept-Language'] = language
-      ..files.add(await http.MultipartFile.fromPath('image', image.path));
-    if (token != null) request.headers['Authorization'] = 'Bearer $token';
-
-    var streamed = await request.send().timeout(const Duration(seconds: 60));
-    var response = await http.Response.fromStream(streamed);
-    if (response.statusCode == 401 && await _refreshAccessToken()) {
-      final refreshed = await _secureStorage.read(key: _accessKey);
-      final retry = http.MultipartRequest(
+    Future<http.Response> send(String? authToken) async {
+      final request = http.MultipartRequest(
         'POST',
         Uri.parse('$_baseUrl/api/v1/food/analyze'),
       )
         ..headers['Accept-Language'] = language
-        ..headers['Authorization'] = 'Bearer $refreshed'
         ..files.add(await http.MultipartFile.fromPath('image', image.path));
-      streamed = await retry.send().timeout(const Duration(seconds: 60));
-      response = await http.Response.fromStream(streamed);
+      if (authToken != null) {
+        request.headers['Authorization'] = 'Bearer $authToken';
+      }
+      return http.Response.fromStream(
+        await _client.send(request).timeout(const Duration(seconds: 60)),
+      );
     }
-    if (response.statusCode == 429) {
-      throw Exception(language == 'vi'
-          ? 'Bạn đã dùng hết lượt phân tích món ăn hôm nay. Lượt mới sẽ có lúc 0 giờ.'
-          : 'You have used today’s food analysis allowance. New scans are available at midnight.');
+
+    try {
+      final token = await _tokenStore.read(_accessKey);
+      var response = await send(token);
+      if (response.statusCode == 401) {
+        if (await _refreshAccessToken()) {
+          response = await send(await _tokenStore.read(_accessKey));
+        } else {
+          throw ApiException(
+            code: 'unauthorized',
+            userMessage:
+                ApiException.unauthorizedMessage(languageCode: language),
+            debugMessage: 'Access token refresh failed during analyzeFood',
+            statusCode: 401,
+          )..logIfDebug();
+        }
+      }
+      if (response.statusCode == 429) {
+        throw ApiException(
+          code: 'rate_limited',
+          userMessage: ApiException.rateLimitedMessage(languageCode: language),
+          debugMessage: 'Food analysis rate limit reached (429)',
+          statusCode: 429,
+        )..logIfDebug();
+      }
+      final json = _decode(response) as Map<String, dynamic>;
+      return FoodResult.fromJson(json);
+    } on TimeoutException catch (error) {
+      throw ApiException(
+        code: 'timeout',
+        userMessage: ApiException.timeoutMessage(languageCode: language),
+        debugMessage: 'analyzeFood timeout after 60s ($_baseUrl): $error',
+      )..logIfDebug();
+    } on SocketException catch (error) {
+      throw ApiException(
+        code: 'network',
+        userMessage: ApiException.networkMessage(languageCode: language),
+        debugMessage: 'analyzeFood socket error ($_baseUrl): ${error.message}',
+      )..logIfDebug();
     }
-    final json = _decode(response) as Map<String, dynamic>;
-    return FoodResult.fromJson(json);
   }
 
   Future<Map<String, dynamic>> generateRecipesFromIngredients(
     File image, {
     String language = 'vi',
   }) async {
-    final token = await _secureStorage.read(key: _accessKey);
     Future<http.Response> send(String? authToken) async {
       final request = http.MultipartRequest(
         'POST',
@@ -259,17 +340,47 @@ class ApiClient {
       )
         ..headers['Accept-Language'] = language
         ..files.add(await http.MultipartFile.fromPath('image', image.path));
-      if (authToken != null)
+      if (authToken != null) {
         request.headers['Authorization'] = 'Bearer $authToken';
+      }
       return http.Response.fromStream(
-          await request.send().timeout(const Duration(seconds: 60)));
+        await _client.send(request).timeout(const Duration(seconds: 60)),
+      );
     }
 
-    var response = await send(token);
-    if (response.statusCode == 401 && await _refreshAccessToken()) {
-      response = await send(await _secureStorage.read(key: _accessKey));
+    try {
+      final token = await _tokenStore.read(_accessKey);
+      var response = await send(token);
+      if (response.statusCode == 401) {
+        if (await _refreshAccessToken()) {
+          response = await send(await _tokenStore.read(_accessKey));
+        } else {
+          throw ApiException(
+            code: 'unauthorized',
+            userMessage:
+                ApiException.unauthorizedMessage(languageCode: language),
+            debugMessage:
+                'Access token refresh failed during generateRecipesFromIngredients',
+            statusCode: 401,
+          )..logIfDebug();
+        }
+      }
+      return _decode(response) as Map<String, dynamic>;
+    } on TimeoutException catch (error) {
+      throw ApiException(
+        code: 'timeout',
+        userMessage: ApiException.timeoutMessage(languageCode: language),
+        debugMessage:
+            'generateRecipesFromIngredients timeout ($_baseUrl): $error',
+      )..logIfDebug();
+    } on SocketException catch (error) {
+      throw ApiException(
+        code: 'network',
+        userMessage: ApiException.networkMessage(languageCode: language),
+        debugMessage:
+            'generateRecipesFromIngredients socket error ($_baseUrl): ${error.message}',
+      )..logIfDebug();
     }
-    return _decode(response) as Map<String, dynamic>;
   }
 
   Future<({String mealId, String itemId})> logMeal(
@@ -479,54 +590,83 @@ class ApiClient {
   }) async {
     Future<http.Response> sendOnce({String? token}) {
       final headers = <String, String>{'Content-Type': 'application/json'};
-      if (token != null) headers['Authorization'] = 'Bearer $token';
+      if (token != null) {
+        headers['Authorization'] = 'Bearer $token';
+      }
       final uri = Uri.parse('$_baseUrl$path');
       switch (method) {
         case 'GET':
-          return http.get(uri, headers: headers).timeout(_requestTimeout);
+          return _client.get(uri, headers: headers).timeout(_requestTimeout);
         case 'DELETE':
-          return http.delete(uri, headers: headers).timeout(_requestTimeout);
+          return _client.delete(uri, headers: headers).timeout(_requestTimeout);
         case 'PUT':
-          return http
+          return _client
               .put(uri, headers: headers, body: body)
               .timeout(_requestTimeout);
         case 'PATCH':
-          return http
+          return _client
               .patch(uri, headers: headers, body: body)
               .timeout(_requestTimeout);
         default:
-          return http
+          return _client
               .post(uri, headers: headers, body: body)
               .timeout(_requestTimeout);
       }
     }
 
     try {
-      var token =
-          authenticated ? await _secureStorage.read(key: _accessKey) : null;
+      var token = authenticated ? await _tokenStore.read(_accessKey) : null;
       var response = await sendOnce(token: token);
-      if (authenticated &&
-          response.statusCode == 401 &&
-          await _refreshAccessToken()) {
-        token = await _secureStorage.read(key: _accessKey);
-        response = await sendOnce(token: token);
+      if (authenticated && response.statusCode == 401) {
+        if (await _refreshAccessToken()) {
+          token = await _tokenStore.read(_accessKey);
+          response = await sendOnce(token: token);
+        } else {
+          throw ApiException(
+            code: 'unauthorized',
+            userMessage: ApiException.unauthorizedMessage(),
+            debugMessage: 'Access token refresh failed for $method $path',
+            statusCode: 401,
+          )..logIfDebug();
+        }
       }
       return response;
-    } on TimeoutException {
-      throw TimeoutException(
-        'Máy chủ không phản hồi trong ${_requestTimeout.inSeconds} giây ($_baseUrl). Nếu đây là lần đầu truy cập sau thời gian không hoạt động, Render Free có thể đang khởi động; hãy giữ màn hình chờ rồi thử lại. Nếu dùng backend local, hãy bật FastAPI và chạy: adb reverse tcp:8000 tcp:8000',
-        _requestTimeout,
-      );
+    } on TimeoutException catch (error) {
+      throw ApiException(
+        code: 'timeout',
+        userMessage: ApiException.timeoutMessage(),
+        debugMessage:
+            'Request timeout after ${_requestTimeout.inSeconds}s ($_baseUrl$path): $error',
+      )..logIfDebug();
     } on SocketException catch (error) {
-      throw Exception(
-        'Không kết nối được backend tại $_baseUrl. Hãy kiểm tra backend và kết nối ADB reverse. (${error.message})',
-      );
+      throw ApiException(
+        code: 'network',
+        userMessage: ApiException.networkMessage(),
+        debugMessage: 'Socket error reaching $_baseUrl$path: ${error.message}',
+      )..logIfDebug();
     }
   }
 
-  Future<bool> _refreshAccessToken() async {
-    final refresh = await _secureStorage.read(key: _refreshKey);
-    if (refresh == null) return false;
+  Future<bool> _refreshAccessToken() {
+    final inFlight = _refreshInFlight;
+    if (inFlight != null) {
+      return inFlight;
+    }
+    final future = _performRefreshAccessToken();
+    _refreshInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
+      }
+    });
+  }
+
+  Future<bool> _performRefreshAccessToken() async {
+    final refresh = await _tokenStore.read(_refreshKey);
+    if (refresh == null || refresh.isEmpty) {
+      await _notifySessionExpiredOnce();
+      return false;
+    }
     try {
       final response = await _sendJson(
         'POST',
@@ -534,22 +674,40 @@ class ApiClient {
         body: {'refresh_token': refresh},
         authenticated: false,
       );
-      if (response.statusCode != 200) return false;
+      if (response.statusCode != 200) {
+        await _notifySessionExpiredOnce();
+        return false;
+      }
       await _saveTokens(_decode(response) as Map<String, dynamic>);
+      _sessionExpiredNotified = false;
       return true;
-    } catch (_) {
+    } catch (error) {
+      if (error is ApiException) {
+        error.logIfDebug();
+      }
+      await _notifySessionExpiredOnce();
       return false;
     }
   }
 
+  Future<void> _notifySessionExpiredOnce() async {
+    await _tokenStore.delete(_accessKey);
+    await _tokenStore.delete(_refreshKey);
+    if (_sessionExpiredNotified) {
+      return;
+    }
+    _sessionExpiredNotified = true;
+    onSessionExpired?.call();
+  }
+
   Future<void> _saveTokens(Map<String, dynamic> json) async {
-    await _secureStorage.write(
-      key: _accessKey,
-      value: json['access_token'] as String,
+    await _tokenStore.write(
+      _accessKey,
+      json['access_token'] as String,
     );
-    await _secureStorage.write(
-      key: _refreshKey,
-      value: json['refresh_token'] as String,
+    await _tokenStore.write(
+      _refreshKey,
+      json['refresh_token'] as String,
     );
   }
 
@@ -561,11 +719,27 @@ class ApiClient {
       json = null;
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message =
+      final detail =
           json is Map<String, dynamic> ? json['detail']?.toString() : null;
-      throw Exception(
-        message ?? 'Backend request failed (${response.statusCode})',
-      );
+      final status = response.statusCode;
+      final code = status == 401
+          ? 'unauthorized'
+          : status == 429
+              ? 'rate_limited'
+              : status >= 500
+                  ? 'server'
+                  : 'bad_response';
+      final userMessage = switch (code) {
+        'unauthorized' => ApiException.unauthorizedMessage(),
+        'rate_limited' => ApiException.rateLimitedMessage(),
+        _ => ApiException.defaultMessage(),
+      };
+      throw ApiException(
+        code: code,
+        userMessage: userMessage,
+        debugMessage: detail ?? 'Backend request failed ($status)',
+        statusCode: status,
+      )..logIfDebug();
     }
     return json;
   }

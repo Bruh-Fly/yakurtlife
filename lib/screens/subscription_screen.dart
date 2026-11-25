@@ -7,6 +7,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../services/api_client.dart';
+import '../services/api_exception.dart';
 import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 
@@ -94,7 +95,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _message = error.toString();
+        _message = ApiException.userMessageFor(
+          error,
+          languageCode: Localizations.localeOf(context).languageCode,
+        );
         _loading = false;
       });
     }
@@ -175,7 +179,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             });
           }
         } catch (error) {
-          if (mounted) setState(() => _message = error.toString());
+          if (mounted) {
+            setState(
+              () => _message = ApiException.userMessageFor(
+                error,
+                languageCode: Localizations.localeOf(context).languageCode,
+              ),
+            );
+          }
         }
       } else if (purchase.status == PurchaseStatus.error) {
         if (mounted) {

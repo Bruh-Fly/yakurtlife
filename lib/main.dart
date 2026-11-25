@@ -7,6 +7,7 @@ import 'providers/lifestyle_provider.dart';
 import 'providers/language_provider.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/main_screen.dart';
+import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
@@ -27,6 +28,11 @@ void main() async {
 
   // Load saved user profile (update calorie goals if exists)
   final authService = AuthService();
+  ApiClient().onSessionExpired = () {
+    appProvider.clearForSignOut();
+    lifestyleProvider.clearForSignOut();
+    authService.clearCachedProfile();
+  };
   final profile = await authService.loadCachedProfileForSession();
   if (profile != null) {
     await lifestyleProvider.configureMeasurements(

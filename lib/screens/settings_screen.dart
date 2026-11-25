@@ -11,6 +11,7 @@ import '../providers/app_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/api_client.dart';
+import '../services/api_exception.dart';
 import '../services/app_text.dart';
 import '../services/auth_service.dart';
 import '../services/recipe_service.dart';
@@ -697,9 +698,16 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
         if (showToast) _toast(context, 'Profile saved.', 'Đã lưu hồ sơ.');
       }
     } catch (error) {
-      if (mounted)
-        _toast(context, 'Could not save changes: $error',
-            'Không thể lưu thay đổi: $error');
+      if (mounted) {
+        final lang = context.read<LanguageProvider>().code;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiException.userMessageFor(error, languageCode: lang),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -756,9 +764,16 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
       await AuthService().saveProfile(updated);
       if (mounted) setState(() => _profile = updated);
     } catch (error) {
-      if (mounted)
-        _toast(context, 'Could not upload photo: $error',
-            'Không thể tải ảnh lên: $error');
+      if (mounted) {
+        final lang = context.read<LanguageProvider>().code;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiException.userMessageFor(error, languageCode: lang),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -846,8 +861,16 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
           MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
           (_) => false);
     } catch (error) {
-      if (context.mounted)
-        _toast(context, 'Reset failed: $error', 'Đặt lại thất bại: $error');
+      if (context.mounted) {
+        final lang = context.read<LanguageProvider>().code;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiException.userMessageFor(error, languageCode: lang),
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -858,16 +881,25 @@ class _SettingsDetailScreenState extends State<_SettingsDetailScreen> {
     if (!confirmed || !context.mounted) return;
     try {
       await AuthService().deleteAccount();
+      if (!context.mounted) return;
       await context.read<AppProvider>().clearForSignOut();
+      if (!context.mounted) return;
       await context.read<LifestyleProvider>().clearForSignOut();
       if (context.mounted)
         Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
             (_) => false);
     } catch (error) {
-      if (context.mounted)
-        _toast(context, 'Could not delete account: $error',
-            'Không thể xóa tài khoản: $error');
+      if (context.mounted) {
+        final lang = context.read<LanguageProvider>().code;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiException.userMessageFor(error, languageCode: lang),
+            ),
+          ),
+        );
+      }
     }
   }
 

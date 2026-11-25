@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/recipe.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/api_client.dart';
+import '../services/api_exception.dart';
 import '../services/recipe_service.dart';
 import '../theme/app_theme.dart';
 import '../services/app_text.dart';
@@ -1466,10 +1467,16 @@ class _RecipesScreenState extends State<RecipesScreen> {
           .toList();
       await _showGeneratedRecipes(context, life, ingredients, recipes);
     } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.tr('Could not generate recipes: $error',
-                'Không thể tạo công thức: $error'))));
+      if (mounted) {
+        final language = Localizations.localeOf(context).languageCode;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiException.userMessageFor(error, languageCode: language),
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _generatingIngredientRecipes = false);
     }
