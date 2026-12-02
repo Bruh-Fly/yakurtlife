@@ -14,7 +14,18 @@ class OnboardingChoiceOption {
 class OnboardingConstants {
   OnboardingConstants._();
 
-  static const int totalPages = 15;
+  /// Maximum number of question steps (6 with target weight, 5 for maintain)
+  /// plus the final plan result screen.
+  static const int maxQuestionSteps = 6;
+  static const int totalPages = maxQuestionSteps + 1;
+
+  /// Safe defaults for non-TDEE questions removed from onboarding (all editable
+  /// later in Settings).
+  static const String defaultDiet = 'none';
+  static const int defaultMealsPerDay = 3;
+  static const String defaultExercise = 'never';
+  static const String defaultSleep = '7_8';
+  static const String defaultRate = 'moderate';
 
   static List<OnboardingChoiceOption> goalOptions(AppLocalizations l10n) => [
         OnboardingChoiceOption(

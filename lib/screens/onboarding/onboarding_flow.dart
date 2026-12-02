@@ -8,12 +8,24 @@ import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/guest_upgrade_helper.dart';
 import '../../services/sync_queue_service.dart';
 import '../../theme/app_theme.dart';
 import '../main_screen.dart';
+import 'onboarding_combined_steps.dart';
 import 'onboarding_header.dart';
 import 'onboarding_plan_result.dart';
 import 'onboarding_questions.dart';
+
+enum _OnboardingStep {
+  goalPace,
+  sexAge,
+  heightWeight,
+  targetWeight,
+  activity,
+  name,
+  result,
+}
 
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key});
@@ -28,7 +40,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   int _page = 0;
 
   String _goal = '';
-  String _rate = '';
+  String _rate = OnboardingConstants.defaultRate;
   String _sex = '';
   String _name = '';
   int _age = 25;
@@ -36,15 +48,24 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   double _weight = 65;
   double _target = 60;
   String _activity = '';
-  String _diet = '';
-  int _meals = 3;
-  String _exercise = '';
-  String _sleep = '';
+
   int _calories = 0;
   CalorieTargetResult? _calorieTarget;
   double _protein = 0;
   double _carbs = 0;
   double _fat = 0;
+
+  List<_OnboardingStep> get _steps => [
+        _OnboardingStep.goalPace,
+        _OnboardingStep.sexAge,
+        _OnboardingStep.heightWeight,
+        if (_goal != 'eat_healthier') _OnboardingStep.targetWeight,
+        _OnboardingStep.activity,
+        _OnboardingStep.name,
+        _OnboardingStep.result,
+      ];
+
+  int get _questionCount => _steps.length - 1;
 
   @override
   void dispose() {
@@ -53,40 +74,67 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     super.dispose();
   }
 
-  void _next() {
-    if (_page < OnboardingConstants.totalPages - 1) {
-      HapticFeedback.selectionClick();
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 320),
+  void _goToPage(int targetPage) {
+    final clamped = targetPage.clamp(0, _steps.length - 1);
+    if (_steps[clamped] == _OnboardingStep.result) {
+      _computeCalories();
+    }
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _pageController.jumpToPage(clamped);
+    } else {
+      _pageController.animateToPage(
+        clamped,
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
       );
+    }
+  }
+
+  void _next() {
+    if (_page < _steps.length - 1) {
+      HapticFeedback.selectionClick();
+      _goToPage(_page + 1);
     }
   }
 
   void _back() {
     if (_page > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-      );
+      _goToPage(_page - 1);
     } else {
       Navigator.maybePop(context);
     }
   }
 
+  void _skipName() {
+    HapticFeedback.selectionClick();
+    _name = '';
+    _nameController.clear();
+    _goToPage(_page + 1);
+  }
+
   void _computeCalories() {
+    final effectiveRate = _goal == 'eat_healthier'
+        ? OnboardingConstants.defaultRate
+        : (_rate.isEmpty ? OnboardingConstants.defaultRate : _rate);
+    final effectiveSex = _sex.isEmpty ? 'female' : _sex;
+    final effectiveActivity = _activity.isEmpty ? 'light' : _activity;
+    final effectiveGoal = _goal.isEmpty ? 'eat_healthier' : _goal;
+    if (effectiveGoal == 'eat_healthier') {
+      _target = _weight;
+    }
     final target = UserProfile.calculateCalorieTarget(
-      sex: _sex,
+      sex: effectiveSex,
       weight: _weight,
       height: _height,
       age: _age,
-      activity: _activity,
-      goal: _goal,
-      rate: _rate,
+      activity: effectiveActivity,
+      goal: effectiveGoal,
+      rate: effectiveRate,
     );
     _calorieTarget = target;
     _calories = target.calories;
-    final macros = UserProfile.calculateMacros(_calories, _goal);
+    final macros = UserProfile.calculateMacros(_calories, effectiveGoal);
     _protein = macros['protein']!;
     _carbs = macros['carbs']!;
     _fat = macros['fat']!;
@@ -95,24 +143,31 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final pages = _buildPages(context.l10n);
+    final l10n = context.l10n;
+    final steps = _steps;
+    final safePage = _page.clamp(0, steps.length - 1);
+    final currentStep = steps[safePage];
+
     return Scaffold(
       backgroundColor: p.background,
       body: SafeArea(
         child: Column(
           children: [
-            if (_page < OnboardingConstants.totalPages - 1)
+            if (currentStep != _OnboardingStep.result)
               OnboardingHeader(
-                page: _page,
-                total: OnboardingConstants.totalPages - 1,
+                page: safePage,
+                total: _questionCount,
                 onBack: _back,
+                onSkip: currentStep == _OnboardingStep.name ? _skipName : null,
               ),
             Expanded(
               child: PageView(
                 controller: _pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: (value) => setState(() => _page = value),
-                children: pages,
+                children: [
+                  for (final step in steps) _buildStep(step, l10n),
+                ],
               ),
             ),
           ],
@@ -121,167 +176,150 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     );
   }
 
-  List<Widget> _buildPages(AppLocalizations l10n) => [
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowGoal,
-          icon: Icons.flag_outlined,
-          title: l10n.onboardingGoalTitle,
-          subtitle: l10n.onboardingGoalSubtitle,
-          selected: _goal,
-          options: OnboardingConstants.goalOptions(l10n),
-          onSelect: (value) => setState(() => _goal = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowRate,
-          icon: Icons.speed_outlined,
-          title: l10n.onboardingRateTitle,
-          subtitle: l10n.onboardingRateSubtitle,
-          selected: _rate,
-          options: OnboardingConstants.rateOptions(l10n),
-          onSelect: (value) => setState(() => _rate = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowBody,
-          icon: Icons.person_outline_rounded,
-          title: l10n.onboardingSexTitle,
-          subtitle: l10n.onboardingSexSubtitle,
-          selected: _sex,
-          options: OnboardingConstants.sexOptions(l10n),
-          onSelect: (value) => setState(() => _sex = value),
-          onNext: _next,
-        ),
-        OnboardingNameQuestion(
-          controller: _nameController,
-          onChanged: (value) => setState(() => _name = value),
-          onNext: _next,
-        ),
-        OnboardingWelcomeStep(name: _name, onNext: _next),
-        OnboardingSliderQuestion(
-          eyebrow: l10n.onboardingEyebrowBody,
-          icon: Icons.cake_outlined,
-          title: l10n.onboardingAgeTitle,
-          subtitle: l10n.onboardingAgeSubtitle,
-          value: _age.toDouble(),
-          min: 10,
-          max: 80,
-          divisions: 70,
-          unit: l10n.onboardingAgeUnit,
-          format: (value) => value.toInt().toString(),
-          onChanged: (value) => setState(() => _age = value.toInt()),
-          onNext: _next,
-        ),
-        OnboardingSliderQuestion(
-          eyebrow: l10n.onboardingEyebrowBody,
-          icon: Icons.height_rounded,
-          title: l10n.onboardingHeightTitle,
-          subtitle: l10n.onboardingHeightSubtitle,
-          value: _height,
-          min: 140,
-          max: 220,
-          divisions: 80,
-          unit: 'cm',
-          format: (value) => value.toInt().toString(),
-          onChanged: (value) => setState(() => _height = value),
-          onNext: _next,
-        ),
-        OnboardingSliderQuestion(
-          eyebrow: l10n.onboardingEyebrowBody,
-          icon: Icons.monitor_weight_outlined,
-          title: l10n.onboardingWeightTitle,
-          subtitle: l10n.onboardingWeightSubtitle,
-          value: _weight,
-          min: 30,
-          max: 200,
-          divisions: 170,
-          unit: 'kg',
-          format: (value) => value.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _weight = value),
-          onNext: _next,
-        ),
-        OnboardingSliderQuestion(
-          eyebrow: l10n.onboardingEyebrowTarget,
-          icon: Icons.flag_circle_outlined,
-          title: l10n.onboardingTargetWeightTitle,
-          subtitle: l10n.onboardingTargetWeightSubtitle,
-          value: _target,
-          min: 30,
-          max: 200,
-          divisions: 170,
-          unit: 'kg',
-          format: (value) => value.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _target = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowActivity,
-          icon: Icons.directions_run_outlined,
-          title: l10n.onboardingActivityTitle,
-          subtitle: l10n.onboardingActivitySubtitle,
-          selected: _activity,
-          options: OnboardingConstants.activityOptions(l10n),
-          onSelect: (value) => setState(() => _activity = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowDiet,
-          icon: Icons.restaurant_outlined,
-          title: l10n.onboardingDietTitle,
-          subtitle: l10n.onboardingDietSubtitle,
-          selected: _diet,
-          options: OnboardingConstants.dietOptions(l10n),
-          onSelect: (value) => setState(() => _diet = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowMeals,
-          icon: Icons.restaurant_menu_outlined,
-          title: l10n.onboardingMealsTitle,
-          subtitle: l10n.onboardingMealsSubtitle,
-          selected: '$_meals',
-          options: OnboardingConstants.mealsOptions(l10n),
-          onSelect: (value) => setState(() => _meals = int.parse(value)),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowActivity,
-          icon: Icons.fitness_center_outlined,
-          title: l10n.onboardingExerciseTitle,
-          subtitle: l10n.onboardingExerciseSubtitle,
-          selected: _exercise,
-          options: OnboardingConstants.exerciseOptions(l10n),
-          onSelect: (value) => setState(() => _exercise = value),
-          onNext: _next,
-        ),
-        OnboardingChoiceQuestion(
-          eyebrow: l10n.onboardingEyebrowRecovery,
-          icon: Icons.bedtime_outlined,
-          title: l10n.onboardingSleepTitle,
-          subtitle: l10n.onboardingSleepSubtitle,
-          selected: _sleep,
-          options: OnboardingConstants.sleepOptions(l10n),
-          onSelect: (value) {
-            setState(() => _sleep = value);
-            _computeCalories();
-          },
-          onNext: _next,
-        ),
-        OnboardingPlanResult(
-          name: _name,
-          goal: _goal,
-          rate: _rate,
-          calories: _calories,
-          hitSafetyFloor: _calorieTarget?.hitSafetyFloor ?? false,
-          clampedToMaintenance: _calorieTarget?.clampedToMaintenance ?? false,
-          floorCalories: _calorieTarget?.floorCalories ?? 1200,
-          protein: _protein,
-          carbs: _carbs,
-          fat: _fat,
-          meals: _meals,
-          onSignIn: _onSignIn,
-        ),
-      ];
+  Widget _buildStep(_OnboardingStep step, AppLocalizations l10n) =>
+      switch (step) {
+        _OnboardingStep.goalPace => OnboardingGoalPaceStep(
+            goal: _goal,
+            rate: _rate,
+            onSelectGoal: (value) => setState(() {
+              _goal = value;
+              if (value == 'eat_healthier') {
+                _rate = OnboardingConstants.defaultRate;
+                _target = _weight;
+              } else if (_rate.isEmpty) {
+                _rate = OnboardingConstants.defaultRate;
+              }
+            }),
+            onSelectRate: (value) => setState(() => _rate = value),
+            onNext: _next,
+          ),
+        _OnboardingStep.sexAge => OnboardingSexAgeStep(
+            sex: _sex,
+            age: _age,
+            onSelectSex: (value) => setState(() => _sex = value),
+            onAgeChanged: (value) => setState(() => _age = value),
+            onNext: _next,
+          ),
+        _OnboardingStep.heightWeight => OnboardingHeightWeightStep(
+            height: _height,
+            weight: _weight,
+            onHeightChanged: (value) => setState(() => _height = value),
+            onWeightChanged: (value) => setState(() {
+              _weight = value;
+              if (_goal == 'eat_healthier') {
+                _target = value;
+              }
+            }),
+            onNext: _next,
+          ),
+        _OnboardingStep.targetWeight => OnboardingSliderQuestion(
+            eyebrow: l10n.onboardingEyebrowTarget,
+            icon: Icons.flag_circle_outlined,
+            title: l10n.onboardingTargetWeightTitle,
+            subtitle: l10n.onboardingTargetWeightSubtitle,
+            value: _target,
+            min: 30,
+            max: 200,
+            divisions: 170,
+            unit: 'kg',
+            format: (value) => value.toStringAsFixed(1),
+            onChanged: (value) => setState(() => _target = value),
+            onNext: _next,
+          ),
+        _OnboardingStep.activity => OnboardingChoiceQuestion(
+            eyebrow: l10n.onboardingEyebrowActivity,
+            icon: Icons.directions_run_outlined,
+            title: l10n.onboardingActivityTitle,
+            subtitle: l10n.onboardingActivitySubtitle,
+            selected: _activity,
+            options: OnboardingConstants.activityOptions(l10n),
+            onSelect: (value) => setState(() => _activity = value),
+            onNext: _next,
+          ),
+        _OnboardingStep.name => OnboardingNameQuestion(
+            controller: _nameController,
+            onChanged: (value) => setState(() => _name = value),
+            onNext: _next,
+            onSkip: _skipName,
+          ),
+        _OnboardingStep.result => OnboardingPlanResult(
+            name: _name,
+            goal: _goal.isEmpty ? 'eat_healthier' : _goal,
+            rate: _rate,
+            calories: _calories,
+            hitSafetyFloor: _calorieTarget?.hitSafetyFloor ?? false,
+            clampedToMaintenance: _calorieTarget?.clampedToMaintenance ?? false,
+            floorCalories: _calorieTarget?.floorCalories ?? 1200,
+            protein: _protein,
+            carbs: _carbs,
+            fat: _fat,
+            meals: OnboardingConstants.defaultMealsPerDay,
+            onBack: _back,
+            onSignIn: _onSignIn,
+            onContinueAsGuest: _onContinueAsGuest,
+          ),
+      };
+
+  UserProfile _buildProfile({
+    required String uid,
+    required String fallbackName,
+    String? email,
+    String? photoUrl,
+  }) {
+    _computeCalories();
+    final trimmedName = _name.trim();
+    return UserProfile(
+      uid: uid,
+      name: trimmedName.isEmpty ? fallbackName : trimmedName,
+      goal: _goal.isEmpty ? 'eat_healthier' : _goal,
+      rate: _rate,
+      sex: _sex.isEmpty ? 'female' : _sex,
+      age: _age,
+      height: _height,
+      weight: _weight,
+      targetWeight: _goal == 'eat_healthier' ? _weight : _target,
+      activity: _activity.isEmpty ? 'light' : _activity,
+      diet: OnboardingConstants.defaultDiet,
+      mealsPerDay: OnboardingConstants.defaultMealsPerDay,
+      exercise: OnboardingConstants.defaultExercise,
+      sleep: OnboardingConstants.defaultSleep,
+      dailyCalories: _calories,
+      proteinGoal: _protein,
+      carbsGoal: _carbs,
+      fatGoal: _fat,
+      email: email ?? '',
+      photoUrl: photoUrl,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  Future<void> _onContinueAsGuest() async {
+    final auth = context.read<AuthService>();
+    final provider = context.read<AppProvider>();
+    final lifestyle = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
+    final l10n = context.l10n;
+    final navigator = Navigator.of(context);
+
+    final profile = _buildProfile(
+      uid: AuthService.guestUid,
+      fallbackName: l10n.guestDefaultName,
+    );
+    await GuestUpgradeHelper.enterGuestSession(
+      profile: profile,
+      auth: auth,
+      app: provider,
+      life: lifestyle,
+      syncQueue: syncQueue,
+    );
+    if (!mounted) {
+      return;
+    }
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const MainScreen()),
+      (_) => false,
+    );
+  }
 
   Future<void> _onSignIn() async {
     final auth = context.read<AuthService>();
@@ -308,35 +346,23 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
     try {
       final existing = await auth.loadProfile();
-      if (existing != null) {
-        await _applyProfile(existing, provider, lifestyle, syncQueue);
-      } else {
-        final profile = UserProfile(
-          uid: account.id,
-          name: _name,
-          goal: _goal,
-          rate: _rate,
-          sex: _sex,
-          age: _age,
-          height: _height,
-          weight: _weight,
-          targetWeight: _target,
-          activity: _activity,
-          diet: _diet,
-          mealsPerDay: _meals,
-          exercise: _exercise,
-          sleep: _sleep,
-          dailyCalories: _calories,
-          proteinGoal: _protein,
-          carbsGoal: _carbs,
-          fatGoal: _fat,
-          email: account.email,
-          photoUrl: account.photoUrl,
-          createdAt: DateTime.now(),
-        );
-        await auth.saveProfile(profile);
-        await _applyProfile(profile, provider, lifestyle, syncQueue);
+      final activeProfile = existing ??
+          _buildProfile(
+            uid: account.id,
+            fallbackName: account.displayName ?? l10n.guestDefaultName,
+            email: account.email,
+            photoUrl: account.photoUrl,
+          );
+      if (existing == null) {
+        await auth.saveProfile(activeProfile);
       }
+      await GuestUpgradeHelper.applySignedInProfile(
+        profile: activeProfile,
+        auth: auth,
+        app: provider,
+        life: lifestyle,
+        syncQueue: syncQueue,
+      );
       if (!mounted) {
         return;
       }
@@ -352,38 +378,5 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
       );
     }
-  }
-
-  Future<void> _applyProfile(
-    UserProfile profile,
-    AppProvider provider,
-    LifestyleProvider lifestyle,
-    SyncQueueService? syncQueue,
-  ) async {
-    await provider.setAccountUid(profile.uid);
-    await lifestyle.setAccountUid(profile.uid);
-    await syncQueue?.setActiveAccount(profile.uid);
-    await lifestyle.configureMeasurements(
-      weight: profile.weight,
-      targetWeight: profile.targetWeight,
-      height: profile.height,
-      age: profile.age,
-      sex: profile.sex,
-      activity: profile.activity,
-      goal: profile.goal,
-      rate: profile.rate,
-    );
-    await provider.updateCalorieGoal(
-      profile.dailyCalories,
-      syncToBackend: false,
-    );
-    await provider.updateMacroGoals(
-      protein: profile.proteinGoal,
-      carbs: profile.carbsGoal,
-      fat: profile.fatGoal,
-      syncToBackend: false,
-    );
-    await provider.loadAccountDataFromBackend();
-    await lifestyle.refreshWeightsFromBackend();
   }
 }

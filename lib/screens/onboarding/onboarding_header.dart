@@ -9,17 +9,19 @@ class OnboardingHeader extends StatelessWidget {
     required this.page,
     required this.total,
     required this.onBack,
+    this.onSkip,
   });
 
   final int page;
   final int total;
   final VoidCallback onBack;
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
-    final progress = ((page + 1) / total).clamp(0.0, 1.0);
+    final progress = total <= 0 ? 1.0 : ((page + 1) / total).clamp(0.0, 1.0);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 22, 0),
       child: Row(
@@ -65,6 +67,13 @@ class OnboardingHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (onSkip != null) ...[
+            const SizedBox(width: 6),
+            TextButton(
+              onPressed: onSkip,
+              child: Text(l10n.onboardingSkip),
+            ),
+          ],
         ],
       ),
     );

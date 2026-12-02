@@ -87,6 +87,7 @@ class _ChoiceOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Semantics(
@@ -97,7 +98,9 @@ class _ChoiceOptionTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 170),
+            duration: disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 170),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
               color: isSelected ? p.brandSoft : p.surface,
@@ -146,7 +149,9 @@ class _ChoiceOptionTile extends StatelessWidget {
                   ),
                 ),
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
+                  duration: disableAnimations
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
                   width: 21,
                   height: 21,
                   decoration: BoxDecoration(
@@ -172,20 +177,23 @@ class OnboardingNameQuestion extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.onNext,
+    this.onSkip,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onNext;
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final l10n = context.l10n;
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 32, 22, 18),
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
             children: [
               OnboardingQuestionIntro(
                 eyebrow: l10n.onboardingEyebrowPersonal,
@@ -193,7 +201,7 @@ class OnboardingNameQuestion extends StatelessWidget {
                 title: l10n.onboardingNameTitle,
                 subtitle: l10n.onboardingNameSubtitle,
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 22),
               TextField(
                 controller: controller,
                 onChanged: onChanged,
@@ -204,11 +212,17 @@ class OnboardingNameQuestion extends StatelessWidget {
                   hintText: l10n.onboardingNameHint,
                 ),
               ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.onboardingNameSkipHint,
+                style: TextStyle(color: p.textSecondary, fontSize: 12),
+              ),
             ],
           ),
         ),
         OnboardingBottomContinue(
-          onPressed: controller.text.trim().length < 2 ? null : onNext,
+          onPressed:
+              controller.text.trim().isEmpty ? (onSkip ?? onNext) : onNext,
         ),
       ],
     );

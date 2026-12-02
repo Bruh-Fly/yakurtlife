@@ -19,6 +19,8 @@ class OnboardingPlanResult extends StatefulWidget {
     required this.fat,
     required this.meals,
     required this.onSignIn,
+    this.onContinueAsGuest,
+    this.onBack,
   });
 
   final String name;
@@ -33,6 +35,8 @@ class OnboardingPlanResult extends StatefulWidget {
   final double fat;
   final int meals;
   final Future<void> Function() onSignIn;
+  final Future<void> Function()? onContinueAsGuest;
+  final VoidCallback? onBack;
 
   @override
   State<OnboardingPlanResult> createState() => _OnboardingPlanResultState();
@@ -43,11 +47,43 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  )..forward();
-  late final Animation<int> _count = IntTween(begin: 0, end: widget.calories)
-      .animate(
-          CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  );
+  late Animation<int> _count = IntTween(begin: 0, end: widget.calories).animate(
+    CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+  );
   bool _signingIn = false;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1.0;
+      } else {
+        _controller.forward();
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant OnboardingPlanResult oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.calories != widget.calories) {
+      _count =
+          IntTween(begin: oldWidget.calories, end: widget.calories).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1.0;
+      } else {
+        _controller
+          ..reset()
+          ..forward();
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -60,11 +96,25 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
     final p = context.palette;
     final l10n = context.l10n;
     final meals = _mealLabels(l10n, widget.meals);
+    final displayName =
+        widget.name.trim().isEmpty ? l10n.guestDefaultName : widget.name.trim();
     return Column(
       children: [
+        if (widget.onBack != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 0),
+              child: IconButton(
+                onPressed: widget.onBack,
+                tooltip: l10n.back,
+                icon: Icon(Icons.arrow_back_rounded, color: p.textPrimary),
+              ),
+            ),
+          ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 25, 22, 20),
+            padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
             children: [
               Text(
                 l10n.planEyebrow,
@@ -77,7 +127,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
               ),
               const SizedBox(height: 8),
               Text(
-                l10n.planReadyTitle(widget.name),
+                l10n.planReadyTitle(displayName),
                 style: Theme.of(context)
                     .textTheme
                     .headlineMedium
@@ -155,7 +205,12 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
             ],
           ),
         ),
-        OnboardingSignInFooter(signingIn: _signingIn, onTap: _signIn),
+        OnboardingSignInFooter(
+          signingIn: _signingIn,
+          onTap: _signIn,
+          onContinueAsGuest:
+              widget.onContinueAsGuest == null ? null : _continueAsGuest,
+        ),
       ],
     );
   }
@@ -164,6 +219,21 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
     setState(() => _signingIn = true);
     try {
       await widget.onSignIn();
+    } finally {
+      if (mounted) {
+        setState(() => _signingIn = false);
+      }
+    }
+  }
+
+  Future<void> _continueAsGuest() async {
+    final callback = widget.onContinueAsGuest;
+    if (callback == null) {
+      return;
+    }
+    setState(() => _signingIn = true);
+    try {
+      await callback();
     } finally {
       if (mounted) {
         setState(() => _signingIn = false);

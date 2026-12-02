@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/auth_service.dart';
+import '../services/guest_upgrade_helper.dart';
 import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
 import 'main_screen.dart';
@@ -159,6 +160,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               ),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: _loading ? null : _tryWithoutSignIn,
+                        child: Text(
+                          l10n.tryWithoutSignIn,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -173,6 +185,38 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const OnboardingFlow()),
     );
+  }
+
+  Future<void> _tryWithoutSignIn() async {
+    final authService = context.read<AuthService>();
+    final app = context.read<AppProvider>();
+    final life = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
+    final l10n = context.l10n;
+    final navigator = Navigator.of(context);
+    setState(() => _loading = true);
+    try {
+      final guestProfile = AuthService.buildDefaultGuestProfile(
+        defaultName: l10n.guestDefaultName,
+      );
+      await GuestUpgradeHelper.enterGuestSession(
+        profile: guestProfile,
+        auth: authService,
+        app: app,
+        life: life,
+        syncQueue: syncQueue,
+      );
+      if (!mounted) {
+        return;
+      }
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const MainScreen()),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _signInExisting() async {

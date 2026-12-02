@@ -179,10 +179,12 @@ class OnboardingSignInFooter extends StatelessWidget {
     super.key,
     required this.signingIn,
     required this.onTap,
+    this.onContinueAsGuest,
   });
 
   final bool signingIn;
   final VoidCallback onTap;
+  final VoidCallback? onContinueAsGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -191,12 +193,12 @@ class OnboardingSignInFooter extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 9, 20, 13),
+        padding: const EdgeInsets.fromLTRB(20, 9, 20, 12),
         child: Column(
           children: [
             SizedBox(
               width: double.infinity,
-              height: 54,
+              height: 52,
               child: ElevatedButton(
                 onPressed: signingIn ? null : onTap,
                 child: signingIn
@@ -215,7 +217,20 @@ class OnboardingSignInFooter extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(height: 7),
+            if (onContinueAsGuest != null) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: signingIn ? null : onContinueAsGuest,
+                  child: Text(
+                    l10n.tryWithoutSignIn,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 6),
             Text(
               l10n.signInSaveHint,
               textAlign: TextAlign.center,
