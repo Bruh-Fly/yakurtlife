@@ -3,10 +3,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/user_profile.dart';
-import '../../providers/language_provider.dart';
-import '../../services/api_exception.dart';
-import '../../services/app_text.dart';
 import '../../services/auth_service.dart';
 import '../../services/recipe_service.dart';
 import '../../theme/app_theme.dart';
@@ -141,13 +139,10 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: p.background,
-      appBar: AppBar(
-        title: Text(
-          context.tr(widget.section, settingsVietnamese(widget.section)),
-        ),
-      ),
+      appBar: AppBar(title: Text(settingsSectionTitle(l10n, widget.section))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -158,6 +153,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   }
 
   Widget _buildSection(BuildContext context) {
+    final l10n = context.l10n;
     switch (widget.section) {
       case 'Account':
         return const SettingsAccountSection();
@@ -227,16 +223,16 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
       case 'Language':
         return const SettingsLanguageSection();
       case 'Help & FAQ':
-        return const SettingsInfoCard(
+        return SettingsInfoCard(
           icon: Icons.help_outline,
-          title: 'Need help?',
-          subtitle: 'Contact support at support@yakurtlife.com.',
+          title: l10n.needHelp,
+          subtitle: l10n.contactSupport,
         );
       default:
-        return const SettingsInfoCard(
+        return SettingsInfoCard(
           icon: Icons.eco_outlined,
-          title: 'YakurtLife',
-          subtitle: 'Your friendly nutrition companion.',
+          title: l10n.appName,
+          subtitle: l10n.friendlyCompanion,
         );
     }
   }
@@ -308,23 +304,15 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
     BuildContext context, {
     bool showToast = true,
   }) async {
+    final l10n = context.l10n;
     final current = _profile;
     if (current == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.tr(
-              'Complete your profile first.',
-              'Hãy hoàn tất hồ sơ trước.',
-            ),
-          ),
-        ),
+        SnackBar(content: Text(l10n.completeProfileFirst)),
       );
       return;
     }
-    final lang = context.read<LanguageProvider>().code;
     final messenger = ScaffoldMessenger.of(context);
-    final savedText = context.tr('Profile saved.', 'Đã lưu hồ sơ.');
     setState(() => _saving = true);
     try {
       final profile = SettingsProfileHelper.buildUpdatedProfile(
@@ -355,15 +343,12 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
       );
       _profile = profile;
       if (mounted && showToast) {
-        messenger.showSnackBar(SnackBar(content: Text(savedText)));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.profileSaved)));
       }
     } catch (error) {
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(
-            content:
-                Text(ApiException.userMessageFor(error, languageCode: lang)),
-          ),
+          SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
         );
       }
     } finally {
@@ -375,7 +360,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
 
   Future<void> _pickAvatar(BuildContext context) async {
     final auth = context.read<AuthService>();
-    final lang = context.read<LanguageProvider>().code;
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
@@ -390,10 +375,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
     } catch (error) {
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(
-            content:
-                Text(ApiException.userMessageFor(error, languageCode: lang)),
-          ),
+          SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
         );
       }
     } finally {

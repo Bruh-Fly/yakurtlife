@@ -1,31 +1,33 @@
 import 'package:flutter/material.dart';
 
-import '../services/app_text.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'settings/settings_detail_screen.dart';
+import 'settings/settings_widgets.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  static const _sections = <(String, String, IconData)>[
-    ('Account', 'Tài khoản', Icons.lock_rounded),
-    ('Profile', 'Hồ sơ', Icons.account_circle_rounded),
-    ('My goals', 'Mục tiêu của tôi', Icons.flag_rounded),
-    ('Diary & Water Tracker', 'Nhật ký & nước', Icons.menu_book_rounded),
-    ('Reminders', 'Nhắc nhở', Icons.notifications_active_rounded),
-    ('Units', 'Đơn vị', Icons.straighten_rounded),
-    ('Food Database Country', 'Quốc gia công thức', Icons.public_rounded),
-    ('Language', 'Ngôn ngữ', Icons.language_rounded),
-    ('Help & FAQ', 'Trợ giúp & FAQ', Icons.help_rounded),
-    ('About YakurtLife', 'Về YakurtLife', Icons.info_rounded),
+  static const _sections = <(String, IconData)>[
+    ('Account', Icons.lock_rounded),
+    ('Profile', Icons.account_circle_rounded),
+    ('My goals', Icons.flag_rounded),
+    ('Diary & Water Tracker', Icons.menu_book_rounded),
+    ('Reminders', Icons.notifications_active_rounded),
+    ('Units', Icons.straighten_rounded),
+    ('Food Database Country', Icons.public_rounded),
+    ('Language', Icons.language_rounded),
+    ('Help & FAQ', Icons.help_rounded),
+    ('About YakurtLife', Icons.info_rounded),
   ];
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: p.background,
-      appBar: AppBar(title: Text(context.tr('Settings', 'Cài đặt'))),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
         itemCount: _sections.length,
@@ -39,9 +41,9 @@ class SettingsScreen extends StatelessWidget {
               child: ListTile(
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
-                leading: Icon(section.$3, color: p.textPrimary, size: 23),
+                leading: Icon(section.$2, color: p.textPrimary, size: 23),
                 title: Text(
-                  context.tr(section.$1, section.$2),
+                  settingsSectionTitle(l10n, section.$1),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
+import '../fasting_screen.dart';
 
 export 'today_mood_card.dart';
-import '../fasting_screen.dart';
 
 class MeasurementsCard extends StatelessWidget {
   const MeasurementsCard({
@@ -22,6 +22,7 @@ class MeasurementsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       child: Column(
@@ -31,14 +32,14 @@ class MeasurementsCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Measurements',
+                  l10n.measurements,
                   style: Theme.of(context)
                       .textTheme
                       .titleLarge
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
-              TextButton(onPressed: onGoal, child: const Text('More')),
+              TextButton(onPressed: onGoal, child: Text(l10n.more)),
             ],
           ),
           Container(
@@ -52,7 +53,7 @@ class MeasurementsCard extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  context.tr('Weight', 'Cân nặng'),
+                  l10n.weight,
                   style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w700,
@@ -60,7 +61,7 @@ class MeasurementsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${context.tr('Goal', 'Mục tiêu')}: ${life.goalWeightKg.toStringAsFixed(1)} kg',
+                  '${l10n.goal}: ${L10nHelpers.formatDecimal(context, life.goalWeightKg)} kg',
                   style: TextStyle(color: p.textSecondary),
                 ),
                 const SizedBox(height: 15),
@@ -68,27 +69,32 @@ class MeasurementsCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     IconButton(
+                      tooltip: l10n.decreaseWeightTooltip,
                       onPressed: () => onAdjust(-.1),
-                      icon: const Icon(Icons.remove_circle_outline, size: 39),
+                      icon: const Icon(Icons.remove_circle_outline, size: 36),
                     ),
-                    Text(
-                      '${life.currentWeightKg.toStringAsFixed(1)} kg',
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${L10nHelpers.formatDecimal(context, life.currentWeightKg)} kg',
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ),
                     IconButton(
+                      tooltip: l10n.increaseWeightTooltip,
                       onPressed: () => onAdjust(.1),
-                      icon: const Icon(Icons.add_circle_outline, size: 39),
+                      icon: const Icon(Icons.add_circle_outline, size: 36),
                     ),
                   ],
                 ),
                 Text(
-                  context.tr(
-                    'Daily target adjusts with weight',
-                    'Mục tiêu hằng ngày tự điều chỉnh theo cân nặng',
-                  ),
+                  l10n.dailyTargetAdjustsWeight,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: p.textSecondary, fontSize: 11),
                 ),
               ],
@@ -106,6 +112,7 @@ class FastingPromoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Container(
@@ -117,21 +124,22 @@ class FastingPromoCard extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              context.tr('Fasting', 'Nhịn ăn'),
+              l10n.fasting,
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              'Manage your fasting routine · plan and track your fasts.',
+              l10n.fastingPromoDesc,
+              textAlign: TextAlign.center,
               style: TextStyle(color: p.textSecondary),
             ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const FastingScreen()),
+                MaterialPageRoute<void>(builder: (_) => const FastingScreen()),
               ),
-              child: Text(context.tr('Go to Fasting', 'Mở nhịn ăn')),
+              child: Text(l10n.goToFasting),
             ),
           ],
         ),
@@ -142,11 +150,13 @@ class FastingPromoCard extends StatelessWidget {
 
 class WaterCard extends StatelessWidget {
   const WaterCard({super.key, required this.life});
+
   final LifestyleProvider life;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 23, 20, 0),
       child: Column(
@@ -155,12 +165,12 @@ class WaterCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.tr('Water', 'Nước'),
+                  l10n.water,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               Text(
-                '${(life.waterMl / 1000).toStringAsFixed(1)} / ${(life.waterGoalMl / 1000).toStringAsFixed(1)} L',
+                '${L10nHelpers.formatDecimal(context, life.waterMl / 1000)} / ${L10nHelpers.formatDecimal(context, life.waterGoalMl / 1000)} L',
                 style: TextStyle(color: p.textSecondary),
               ),
             ],
@@ -184,36 +194,49 @@ class WaterCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     for (var i = 0; i < life.waterCupsGoal; i++)
-                      InkWell(
-                        onTap: () => i < life.waterCups
-                            ? life.undoWater()
-                            : life.addWater(),
-                        child: Container(
-                          width: 34,
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: i < life.waterCups
-                                ? p.brandSoft
-                                : p.surfaceRaised,
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: Icon(
-                            Icons.water_drop_outlined,
-                            size: 18,
-                            color:
-                                i < life.waterCups ? p.brand : p.textSecondary,
+                      Semantics(
+                        button: true,
+                        selected: i < life.waterCups,
+                        label: l10n.waterCupSemantic(i + 1, life.waterCupsGoal),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => i < life.waterCups
+                              ? life.undoWater()
+                              : life.addWater(),
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Center(
+                              child: Container(
+                                width: 38,
+                                height: 38,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: i < life.waterCups
+                                      ? p.brandSoft
+                                      : p.surfaceRaised,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  Icons.water_drop_outlined,
+                                  size: 18,
+                                  color: i < life.waterCups
+                                      ? p.brand
+                                      : p.textSecondary,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                   ],
                 ),
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: TextButton.icon(
                     onPressed: () => life.addWater(),
                     icon: const Icon(Icons.add),
@@ -246,6 +269,7 @@ class ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
       child: Column(
@@ -254,11 +278,11 @@ class ActivityCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.tr('Activities', 'Hoạt động'),
+                  l10n.activities,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              TextButton(onPressed: onAddActivity, child: const Text('More')),
+              TextButton(onPressed: onAddActivity, child: Text(l10n.more)),
             ],
           ),
           const SizedBox(height: 10),
@@ -279,14 +303,14 @@ class ActivityCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${life.steps} ${context.tr('steps', 'bước')}',
+                            '${L10nHelpers.formatInt(context, life.steps)} ${l10n.stepsUnit}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
                             ),
                           ),
                           Text(
-                            '${context.tr('Goal', 'Mục tiêu')} ${life.stepGoal}',
+                            '${l10n.goal} ${L10nHelpers.formatInt(context, life.stepGoal)}',
                             style:
                                 TextStyle(color: p.textSecondary, fontSize: 12),
                           ),
@@ -311,23 +335,25 @@ class ActivityCard extends StatelessWidget {
                   color: p.brand,
                 ),
                 const SizedBox(height: 7),
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     Text(
-                      '${life.activityCaloriesToday} ${context.tr('kcal burned', 'kcal đã đốt')}',
+                      '${L10nHelpers.formatInt(context, life.activityCaloriesToday)} ${l10n.kcalBurned}',
                       style: TextStyle(color: p.textSecondary, fontSize: 12),
                     ),
-                    const Spacer(),
                     TextButton.icon(
                       onPressed: onConnectHealth,
                       icon: const Icon(Icons.link, size: 17),
-                      label: const Text('Connect'),
+                      label: Text(l10n.connect),
                     ),
                   ],
                 ),
                 TextButton(
                   onPressed: onEditSteps,
-                  child: const Text('Track steps manually'),
+                  child: Text(l10n.trackStepsManually),
                 ),
               ],
             ),

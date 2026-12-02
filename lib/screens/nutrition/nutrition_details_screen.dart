@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/nutrition_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/meal_entry.dart';
 import '../../providers/app_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 
 class NutritionDetailsScreen extends StatelessWidget {
   const NutritionDetailsScreen({super.key, required this.date});
+
   final DateTime date;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(title: Text(_dateTitle(context, date))),
       body: Consumer<AppProvider>(
         builder: (context, app, _) {
           final meals = app.mealsForDate(date);
-          final daily = _buildDailyRows(context, app, meals);
+          final daily = _buildDailyRows(l10n, app, meals);
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
@@ -28,7 +30,7 @@ class NutritionDetailsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Text(
-                    context.tr('Goal', 'Mục tiêu'),
+                    l10n.goal,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 10),
@@ -43,7 +45,7 @@ class NutritionDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    context.tr('Meals', 'Các bữa ăn'),
+                    l10n.meals,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 10),
@@ -60,7 +62,7 @@ class NutritionDetailsScreen extends StatelessWidget {
   }
 
   List<(String, double, double, String)> _buildDailyRows(
-    BuildContext context,
+    AppLocalizations l10n,
     AppProvider app,
     List<MealEntry> meals,
   ) {
@@ -70,14 +72,14 @@ class NutritionDetailsScreen extends StatelessWidget {
     final fat = meals.fold<double>(0, (sum, meal) => sum + meal.fat);
     return [
       (
-        context.tr('Calories', 'Calo'),
+        l10n.calories,
         calories.toDouble(),
         app.calorieGoal.toDouble(),
-        'kcal',
+        l10n.kcal,
       ),
-      (context.tr('Carbs', 'Tinh bột'), carbs, app.carbsGoal, 'g'),
-      (context.tr('Protein', 'Đạm'), protein, app.proteinGoal, 'g'),
-      (context.tr('Fat', 'Chất béo'), fat, app.fatGoal, 'g'),
+      (l10n.carbs, carbs, app.carbsGoal, 'g'),
+      (l10n.protein, protein, app.proteinGoal, 'g'),
+      (l10n.fat, fat, app.fatGoal, 'g'),
     ];
   }
 
@@ -89,6 +91,7 @@ class NutritionDetailsScreen extends StatelessWidget {
     double share,
   ) {
     final palette = context.palette;
+    final l10n = context.l10n;
     final meals = all
         .where(
           (meal) => type == 'snack'
@@ -105,37 +108,26 @@ class NutritionDetailsScreen extends StatelessWidget {
     final goalKcal = (app.calorieGoal * share).round();
     final eaten = meals.fold<int>(0, (sum, meal) => sum + meal.calories);
     final macros = [
+      (l10n.calories, eaten.toDouble(), goalKcal.toDouble(), l10n.kcal),
       (
-        context.tr('Calories', 'Calo'),
-        eaten.toDouble(),
-        goalKcal.toDouble(),
-        'kcal',
-      ),
-      (
-        context.tr('Carbs', 'Tinh bột'),
+        l10n.carbs,
         meals.fold<double>(0, (s, m) => s + m.carbs),
         app.carbsGoal * share,
         'g',
       ),
       (
-        context.tr('Protein', 'Đạm'),
+        l10n.protein,
         meals.fold<double>(0, (s, m) => s + m.protein),
         app.proteinGoal * share,
         'g',
       ),
       (
-        context.tr('Fat', 'Chất béo'),
+        l10n.fat,
         meals.fold<double>(0, (s, m) => s + m.fat),
         app.fatGoal * share,
         'g',
       ),
     ];
-    final title = switch (type) {
-      'breakfast' => context.tr('Breakfast', 'Bữa sáng'),
-      'lunch' => context.tr('Lunch', 'Bữa trưa'),
-      'dinner' => context.tr('Dinner', 'Bữa tối'),
-      _ => context.tr('Snacks', 'Bữa phụ'),
-    };
     final emoji = switch (type) {
       'breakfast' => '☕',
       'lunch' => '🍜',
@@ -158,7 +150,7 @@ class NutritionDetailsScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  title,
+                  L10nHelpers.mealType(l10n, type),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
@@ -166,7 +158,7 @@ class NutritionDetailsScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '$eaten / $goalKcal kcal',
+                '${L10nHelpers.formatInt(context, eaten)} / ${L10nHelpers.formatInt(context, goalKcal)} ${l10n.kcal}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
@@ -176,11 +168,11 @@ class NutritionDetailsScreen extends StatelessWidget {
             _progressRow(context, row.$1, row.$2, row.$3, row.$4),
           if (meals.isEmpty)
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  context.tr('No food logged yet.', 'Chưa ghi món ăn.'),
+                  l10n.noFoodLoggedYet,
                   style: TextStyle(color: palette.textSecondary, fontSize: 12),
                 ),
               ),
@@ -208,7 +200,9 @@ class NutritionDetailsScreen extends StatelessWidget {
     String unit,
   ) {
     final palette = context.palette;
-    String format(double v) => v.toStringAsFixed(v % 1 == 0 ? 0 : 1);
+    String format(double v) => v % 1 == 0
+        ? L10nHelpers.formatInt(context, v)
+        : L10nHelpers.formatDecimal(context, v);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -239,15 +233,16 @@ class NutritionDetailsScreen extends StatelessWidget {
 }
 
 String _dateTitle(BuildContext context, DateTime date) {
+  final l10n = context.l10n;
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final target = DateTime(date.year, date.month, date.day);
-  final formatted = '${date.day}/${date.month}/${date.year}';
+  final formatted = L10nHelpers.formatShortDate(context, date);
   if (target == today) {
-    return '${context.tr('Today', 'Hôm nay')} · $formatted';
+    return '${l10n.today} · $formatted';
   }
   if (target == today.subtract(const Duration(days: 1))) {
-    return '${context.tr('Yesterday', 'Hôm qua')} · $formatted';
+    return '${l10n.yesterday} · $formatted';
   }
   return formatted;
 }

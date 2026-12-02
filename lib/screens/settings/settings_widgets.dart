@@ -2,34 +2,24 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../services/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
-String settingsVietnamese(String text) =>
-    const {
-      'Account': 'Tài khoản',
-      'Profile': 'Hồ sơ',
-      'My goals': 'Mục tiêu của tôi',
-      'Diary & Water Tracker': 'Nhật ký & nước',
-      'Reminders': 'Nhắc nhở',
-      'Units': 'Đơn vị',
-      'Food Database Country': 'Quốc gia công thức',
-      'Language': 'Ngôn ngữ',
-      'Help & FAQ': 'Trợ giúp & FAQ',
-      'About YakurtLife': 'Về YakurtLife',
-      'Breakfast': 'Bữa sáng',
-      'Lunch': 'Bữa trưa',
-      'Dinner': 'Bữa tối',
-      'Metric': 'Hệ mét',
-      'Female': 'Nữ',
-      'Male': 'Nam',
-      'No preference': 'Không yêu cầu',
-      'Vegetarian': 'Ăn chay',
-      'Vegan': 'Thuần chay',
-      'Gluten free': 'Không gluten',
-      'Dairy free': 'Không sữa',
-    }[text] ??
-    text;
+String settingsSectionTitle(AppLocalizations l10n, String section) =>
+    switch (section) {
+      'Account' => l10n.settingsAccount,
+      'Profile' => l10n.navProfile,
+      'My goals' => l10n.settingsMyGoals,
+      'Diary & Water Tracker' => l10n.settingsDiaryWater,
+      'Reminders' => l10n.settingsReminders,
+      'Units' => l10n.settingsUnits,
+      'Food Database Country' => l10n.settingsFoodCountry,
+      'Language' => l10n.settingsLanguage,
+      'Appearance' => l10n.settingsAppearance,
+      'Help & FAQ' => l10n.settingsHelpFaq,
+      'About YakurtLife' => l10n.aboutYakurtLife,
+      _ => section,
+    };
 
 class SettingsValueCard extends StatelessWidget {
   const SettingsValueCard({
@@ -49,7 +39,7 @@ class SettingsValueCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         child: ListTile(
           leading: Icon(icon, color: context.palette.brand),
-          title: Text(context.tr(title, settingsVietnamese(title))),
+          title: Text(title),
           subtitle: selectable ? SelectableText(value) : Text(value),
         ),
       );
@@ -78,10 +68,10 @@ class SettingsActionCard extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: destructive ? p.error : p.brand),
         title: Text(
-          context.tr(title, settingsVietnamese(title)),
+          title,
           style: destructive ? TextStyle(color: p.error) : null,
         ),
-        subtitle: Text(context.tr(subtitle, settingsVietnamese(subtitle))),
+        subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
       ),
@@ -105,8 +95,8 @@ class SettingsInfoCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         child: ListTile(
           leading: Icon(icon, color: context.palette.brand),
-          title: Text(context.tr(title, settingsVietnamese(title))),
-          subtitle: Text(context.tr(subtitle, settingsVietnamese(subtitle))),
+          title: Text(title),
+          subtitle: Text(subtitle),
         ),
       );
 }
@@ -116,7 +106,6 @@ class SettingsTextField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.vi,
     required this.icon,
     this.suffix,
     this.numeric = false,
@@ -125,7 +114,6 @@ class SettingsTextField extends StatelessWidget {
 
   final TextEditingController controller;
   final String label;
-  final String vi;
   final IconData icon;
   final String? suffix;
   final bool numeric;
@@ -140,7 +128,7 @@ class SettingsTextField extends StatelessWidget {
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
           decoration: InputDecoration(
-            labelText: context.tr(label, vi),
+            labelText: label,
             prefixIcon: Icon(icon, size: 19),
             suffixText: suffix,
             filled: true,
@@ -159,14 +147,12 @@ class SettingsDropdownField extends StatelessWidget {
   const SettingsDropdownField({
     super.key,
     required this.label,
-    required this.vi,
     required this.value,
     required this.choices,
     required this.onChanged,
   });
 
   final String label;
-  final String vi;
   final String value;
   final Map<String, String> choices;
   final ValueChanged<String> onChanged;
@@ -177,7 +163,7 @@ class SettingsDropdownField extends StatelessWidget {
         child: DropdownButtonFormField<String>(
           initialValue: choices.containsKey(value) ? value : choices.keys.first,
           decoration: InputDecoration(
-            labelText: context.tr(label, vi),
+            labelText: label,
             filled: true,
             fillColor: context.palette.surface,
             border: OutlineInputBorder(
@@ -187,11 +173,7 @@ class SettingsDropdownField extends StatelessWidget {
           ),
           items: [
             for (final entry in choices.entries)
-              DropdownMenuItem(
-                value: entry.key,
-                child: Text(
-                    context.tr(entry.value, settingsVietnamese(entry.value))),
-              ),
+              DropdownMenuItem(value: entry.key, child: Text(entry.value)),
           ],
           onChanged: (next) {
             if (next != null) {
@@ -238,27 +220,29 @@ Future<bool> showSettingsConfirmDialog(
   String title,
   String message, {
   bool danger = false,
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(context.tr(title, settingsVietnamese(title))),
-        content: Text(context.tr(message, message)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.tr('Cancel', 'Hủy')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(
-              context.tr('Confirm', 'Xác nhận'),
-              style: TextStyle(
-                color: danger ? context.palette.error : context.palette.brand,
+}) async {
+  final l10n = context.l10n;
+  return await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(
+                l10n.confirm,
+                style: TextStyle(
+                  color: danger ? context.palette.error : context.palette.brand,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    ) ??
-    false;
+          ],
+        ),
+      ) ??
+      false;
+}

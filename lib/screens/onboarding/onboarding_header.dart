@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 class OnboardingHeader extends StatelessWidget {
@@ -17,15 +18,16 @@ class OnboardingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final progress = ((page + 1) / total).clamp(0.0, 1.0);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 22, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 22, 0),
       child: Row(
         children: [
           IconButton(
             onPressed: onBack,
             icon: Icon(Icons.arrow_back_rounded, color: p.textPrimary),
-            tooltip: 'Quay lại',
+            tooltip: l10n.back,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -36,7 +38,7 @@ class OnboardingHeader extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Bước ${page + 1} trên $total',
+                        l10n.onboardingStepOf(page + 1, total),
                         style: TextStyle(color: p.textSecondary, fontSize: 11),
                       ),
                     ),
@@ -131,11 +133,11 @@ class OnboardingBottomContinue extends StatelessWidget {
   const OnboardingBottomContinue({
     super.key,
     required this.onPressed,
-    this.label = 'Tiếp tục',
+    this.label,
   });
 
   final VoidCallback? onPressed;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -145,7 +147,10 @@ class OnboardingBottomContinue extends StatelessWidget {
           child: SizedBox(
             width: double.infinity,
             height: 54,
-            child: ElevatedButton(onPressed: onPressed, child: Text(label)),
+            child: ElevatedButton(
+              onPressed: onPressed,
+              child: Text(label ?? context.l10n.continueBtn),
+            ),
           ),
         ),
       );

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/app_provider.dart';
-import '../../providers/language_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/api_client.dart';
-import '../../services/api_exception.dart';
 import '../../services/auth_service.dart';
 import '../subscription_screen.dart';
 import '../welcome_screen.dart';
@@ -30,6 +29,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         FutureBuilder<GoogleSignInAccount?>(
@@ -39,15 +39,15 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
             return Column(
               children: [
                 SettingsValueCard(
-                  title: 'User ID',
-                  value: account?.id ?? 'Loading…',
+                  title: l10n.userId,
+                  value: account?.id ?? l10n.loadingEllipsis,
                   icon: Icons.badge_outlined,
                   selectable: true,
                 ),
                 const SizedBox(height: 10),
                 SettingsValueCard(
-                  title: 'Email address',
-                  value: account?.email ?? 'Not signed in',
+                  title: l10n.emailAddress,
+                  value: account?.email ?? l10n.notSignedIn,
                   icon: Icons.email_outlined,
                 ),
               ],
@@ -56,8 +56,8 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
         ),
         const SizedBox(height: 10),
         SettingsActionCard(
-          title: 'Subscription',
-          subtitle: 'Manage your YakurtLife Pro plan',
+          title: l10n.subscription,
+          subtitle: l10n.manageProPlan,
           icon: Icons.workspace_premium_rounded,
           onTap: () => Navigator.push(
             context,
@@ -66,23 +66,23 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
         ),
         const SizedBox(height: 10),
         SettingsActionCard(
-          title: 'Reset',
-          subtitle: 'Remove tracked data and start again',
+          title: l10n.reset,
+          subtitle: l10n.resetSubtitle,
           icon: Icons.restart_alt_rounded,
           onTap: () => _confirmReset(context),
           destructive: true,
         ),
         const SizedBox(height: 10),
         SettingsActionCard(
-          title: 'Log out',
-          subtitle: 'Sign out of this account on this device',
+          title: l10n.logOut,
+          subtitle: l10n.logOutSubtitle,
           icon: Icons.logout_rounded,
           onTap: () => _signOut(context),
         ),
         const SizedBox(height: 10),
         SettingsActionCard(
-          title: 'Delete account',
-          subtitle: 'Permanently remove your account and data',
+          title: l10n.deleteAccount,
+          subtitle: l10n.deleteAccountSubtitle,
           icon: Icons.delete_forever_rounded,
           onTap: () => _confirmDelete(context),
           destructive: true,
@@ -92,10 +92,11 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
   }
 
   Future<void> _confirmReset(BuildContext context) async {
+    final l10n = context.l10n;
     final confirmed = await showSettingsConfirmDialog(
       context,
-      'Reset account data?',
-      'This removes your profile, meal diary, weight history, rewards, and scan usage. Your account and subscription stay active.',
+      l10n.resetAccountTitle,
+      l10n.resetAccountMessage,
       danger: true,
     );
     if (!confirmed || !context.mounted) {
@@ -105,7 +106,6 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
-    final lang = context.read<LanguageProvider>().code;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
@@ -123,20 +123,18 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     } catch (error) {
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(
-            content:
-                Text(ApiException.userMessageFor(error, languageCode: lang)),
-          ),
+          SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
         );
       }
     }
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = context.l10n;
     final confirmed = await showSettingsConfirmDialog(
       context,
-      'Delete your account?',
-      'This permanently removes the account and all its data.',
+      l10n.deleteAccountTitle,
+      l10n.deleteAccountMessage,
       danger: true,
     );
     if (!confirmed || !context.mounted) {
@@ -145,7 +143,6 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
-    final lang = context.read<LanguageProvider>().code;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
@@ -162,10 +159,7 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     } catch (error) {
       if (mounted) {
         messenger.showSnackBar(
-          SnackBar(
-            content:
-                Text(ApiException.userMessageFor(error, languageCode: lang)),
-          ),
+          SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
         );
       }
     }

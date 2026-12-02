@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/user_profile.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
-import '../services/app_text.dart';
 import '../theme/app_theme.dart';
 import '../widgets/meal_card.dart';
 import 'day_summary_screen.dart';
@@ -126,47 +126,43 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Widget _buildDiaryHeader(BuildContext context, AppPalette p, int count) =>
-      Padding(
-        padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.tr('Food diary', 'Nhật ký món ăn'),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontSize: 17),
-              ),
+  Widget _buildDiaryHeader(BuildContext context, AppPalette p, int count) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.foodDiary,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontSize: 17),
             ),
-            Text(
-              '$count ${context.tr('foods', 'món')}',
-              style: TextStyle(color: p.textSecondary, fontSize: 12),
-            ),
-          ],
-        ),
-      );
+          ),
+          Text(
+            l10n.foodsCount(count),
+            style: TextStyle(color: p.textSecondary, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<bool> _deleteMeal(
     BuildContext context,
     AppProvider provider,
     String id,
   ) async {
+    final l10n = context.l10n;
     try {
       await provider.deleteMeal(id);
       return true;
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.tr(
-                'Could not delete meal. Check your connection and try again.',
-                'Không thể xóa món ăn. Vui lòng kiểm tra kết nối và thử lại.',
-              ),
-            ),
-          ),
+          SnackBar(content: Text(l10n.couldNotDeleteMeal)),
         );
       }
       return false;
@@ -180,7 +176,7 @@ class _TodayScreenState extends State<TodayScreen> {
       initialDate: _selectedDate.isAfter(today) ? today : _selectedDate,
       firstDate: DateTime(2010),
       lastDate: today,
-      helpText: context.tr('Choose diary date', 'Chọn ngày nhật ký'),
+      helpText: context.l10n.chooseDiaryDate,
     );
     if (chosen != null && mounted) {
       setState(() => _selectedDate = _day(chosen));
@@ -189,7 +185,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
   void _openDaySummary(BuildContext context) => Navigator.push(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => DaySummaryScreen(date: _selectedDate),
         ),
       );
@@ -213,10 +209,12 @@ class _TodayScreenState extends State<TodayScreen> {
 
   String _dateLabel(BuildContext context, DateTime date) {
     final today = _day(DateTime.now());
-    if (date == today) return context.tr('Today', 'Hôm nay');
-    if (date == today.subtract(const Duration(days: 1))) {
-      return context.tr('Yesterday', 'Hôm qua');
+    if (date == today) {
+      return context.l10n.today;
     }
-    return '${date.month}/${date.day}';
+    if (date == today.subtract(const Duration(days: 1))) {
+      return context.l10n.yesterday;
+    }
+    return L10nHelpers.formatDayMonth(context, date);
   }
 }

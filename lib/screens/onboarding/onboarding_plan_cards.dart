@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 class OnboardingCalorieHeroCard extends StatelessWidget {
@@ -10,6 +11,7 @@ class OnboardingCalorieHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 21, 20, 19),
       decoration: BoxDecoration(
@@ -20,7 +22,7 @@ class OnboardingCalorieHeroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'MỤC TIÊU NĂNG LƯỢNG',
+            l10n.planEnergyTarget,
             style: TextStyle(
               color: p.onBrand.withValues(alpha: .75),
               fontSize: 10,
@@ -31,11 +33,12 @@ class OnboardingCalorieHeroCard extends StatelessWidget {
           const SizedBox(height: 9),
           AnimatedBuilder(
             animation: count,
-            builder: (_, __) => Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            builder: (_, __) => Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 8,
               children: [
                 Text(
-                  '${count.value}',
+                  L10nHelpers.formatInt(context, count.value),
                   style: TextStyle(
                     color: p.onBrand,
                     fontSize: 48,
@@ -44,11 +47,10 @@ class OnboardingCalorieHeroCard extends StatelessWidget {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(width: 8),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 5),
                   child: Text(
-                    'kcal / ngày',
+                    l10n.kcalPerDay,
                     style: TextStyle(
                       color: p.onBrand.withValues(alpha: .75),
                       fontSize: 12,
@@ -77,6 +79,7 @@ class OnboardingMealSplitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -87,7 +90,7 @@ class OnboardingMealSplitCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Gợi ý chia bữa',
+            l10n.planMealSplitTitle,
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 14,
@@ -116,7 +119,7 @@ class OnboardingMealSplitCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '~${(totalCalories / meals.length).round()} kcal',
+                    '~${L10nHelpers.formatInt(context, (totalCalories / meals.length).round())} ${l10n.kcal}',
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 12,
@@ -145,6 +148,7 @@ class OnboardingSafetyNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -159,8 +163,8 @@ class OnboardingSafetyNotice extends StatelessWidget {
           Expanded(
             child: Text(
               clampedToMaintenance
-                  ? 'Mức calo mục tiêu được giữ ở mức duy trì để đảm bảo an toàn sức khỏe.'
-                  : 'Mục tiêu đã được giữ ở sàn an toàn tối thiểu ($floorCalories kcal/ngày) để tránh thiếu hụt năng lượng quá mức.',
+                  ? l10n.planSafetyMaintenance
+                  : l10n.planSafetyFloor(floorCalories),
               style: TextStyle(color: p.textPrimary, fontSize: 12, height: 1.4),
             ),
           ),
@@ -183,6 +187,7 @@ class OnboardingSignInFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return SafeArea(
       top: false,
       child: Padding(
@@ -200,19 +205,20 @@ class OnboardingSignInFooter extends StatelessWidget {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.g_mobiledata_rounded, size: 24),
-                          SizedBox(width: 8),
-                          Text('Tiếp tục với Google'),
+                          const Icon(Icons.g_mobiledata_rounded, size: 24),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(l10n.continueWithGoogle)),
                         ],
                       ),
               ),
             ),
             const SizedBox(height: 7),
             Text(
-              'Đăng nhập để lưu hồ sơ và đồng bộ nhật ký.',
+              l10n.signInSaveHint,
+              textAlign: TextAlign.center,
               style: TextStyle(color: p.textSecondary, fontSize: 10),
             ),
           ],

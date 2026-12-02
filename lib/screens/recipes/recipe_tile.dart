@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/recipe_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 
 class RecipeTile extends StatelessWidget {
@@ -24,12 +23,13 @@ class RecipeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
         final imageWidth =
             (constraints.maxWidth * .32).clamp(104.0, 128.0).toDouble();
-        final areaLabel = RecipeConstants.countryLabel(
-          context,
+        final areaLabel = L10nHelpers.countryName(
+          l10n,
           recipe.area.isEmpty ? fallbackArea : recipe.area,
         );
         return Padding(
@@ -93,21 +93,16 @@ class RecipeTile extends StatelessWidget {
                                 ),
                               ),
                               IconButton(
-                                tooltip: context.tr(
-                                  isFavorite
-                                      ? 'Remove favorite'
-                                      : 'Add favorite',
-                                  isFavorite ? 'Bỏ yêu thích' : 'Yêu thích',
-                                ),
+                                tooltip: isFavorite
+                                    ? l10n.removeFavoriteTooltip
+                                    : l10n.addFavoriteTooltip,
                                 onPressed: onToggleFavorite,
                                 icon: Icon(
                                   isFavorite
                                       ? Icons.favorite_rounded
                                       : Icons.favorite_border_rounded,
                                   size: 22,
-                                  color: isFavorite
-                                      ? const Color(0xFFE66B78)
-                                      : p.textSecondary,
+                                  color: isFavorite ? p.error : p.textSecondary,
                                 ),
                               ),
                             ],
@@ -134,10 +129,7 @@ class RecipeTile extends StatelessWidget {
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  context.tr(
-                                    'Recipe details',
-                                    'Chi tiết món ăn',
-                                  ),
+                                  l10n.recipeDetailsAction,
                                   style: const TextStyle(fontSize: 12),
                                 ),
                               ),

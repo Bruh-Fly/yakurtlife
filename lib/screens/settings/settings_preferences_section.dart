@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 import 'settings_widgets.dart';
 
@@ -19,41 +19,45 @@ class SettingsDiarySection extends StatelessWidget {
   final VoidCallback onEditWaterGoal;
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Consumer<AppProvider>(
-            builder: (context, app, _) => SettingsValueCard(
-              title: 'Daily calorie goal',
-              value: '${app.calorieGoal} kcal',
-              icon: Icons.local_fire_department_outlined,
-            ),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        Consumer<AppProvider>(
+          builder: (context, app, _) => SettingsValueCard(
+            title: l10n.dailyCalorieGoal,
+            value:
+                '${L10nHelpers.formatInt(context, app.calorieGoal)} ${l10n.kcal}',
+            icon: Icons.local_fire_department_outlined,
           ),
-          const SizedBox(height: 10),
-          Consumer<LifestyleProvider>(
-            builder: (context, life, _) => SettingsValueCard(
-              title: 'Water goal',
-              value: units == 'metric'
-                  ? '${life.waterGoalMl} ml · ${life.waterCupsGoal} cups'
-                  : '${(life.waterGoalMl / 29.5735).round()} fl oz',
-              icon: Icons.water_drop_outlined,
-            ),
+        ),
+        const SizedBox(height: 10),
+        Consumer<LifestyleProvider>(
+          builder: (context, life, _) => SettingsValueCard(
+            title: l10n.waterGoal,
+            value: units == 'metric'
+                ? '${L10nHelpers.formatInt(context, life.waterGoalMl)} ml · ${life.waterCupsGoal} ${l10n.cupsUnit}'
+                : '${(life.waterGoalMl / 29.5735).round()} fl oz',
+            icon: Icons.water_drop_outlined,
           ),
-          const SizedBox(height: 18),
-          SettingsActionCard(
-            title: 'Water goal',
-            subtitle: 'Change your daily hydration target',
-            icon: Icons.water_drop_rounded,
-            onTap: onEditWaterGoal,
-          ),
-          const SizedBox(height: 10),
-          SettingsActionCard(
-            title: 'Diary',
-            subtitle: 'Meal history and daily nutrition totals',
-            icon: Icons.menu_book_rounded,
-            onTap: () => Navigator.pop(context),
-          ),
-        ],
-      );
+        ),
+        const SizedBox(height: 18),
+        SettingsActionCard(
+          title: l10n.waterGoal,
+          subtitle: l10n.waterGoalSub,
+          icon: Icons.water_drop_rounded,
+          onTap: onEditWaterGoal,
+        ),
+        const SizedBox(height: 10),
+        SettingsActionCard(
+          title: l10n.navDiary,
+          subtitle: l10n.diarySub,
+          icon: Icons.menu_book_rounded,
+          onTap: () => Navigator.pop(context),
+        ),
+      ],
+    );
+  }
 }
 
 class SettingsRemindersSection extends StatelessWidget {
@@ -75,39 +79,41 @@ class SettingsRemindersSection extends StatelessWidget {
   final void Function(String mealKey, String prefKey, bool value) onToggleMeal;
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          SwitchListTile(
-            title: Text(context.tr('Reminders enabled', 'Bật nhắc nhở')),
-            subtitle: Text(
-              context.tr(
-                'Choose the meals you want to remember',
-                'Chọn bữa ăn bạn muốn được nhắc',
-              ),
-            ),
-            value: reminders,
-            onChanged: onToggleAll,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.remindersEnabled),
+          subtitle: Text(l10n.remindersMealsHint),
+          value: reminders,
+          onChanged: onToggleAll,
+        ),
+        for (final entry in [
+          (
+            'Breakfast',
+            l10n.breakfast,
+            breakfast,
+            'yakurtlife_reminder_breakfast'
           ),
-          for (final entry in [
-            ('Breakfast', breakfast, 'yakurtlife_reminder_breakfast'),
-            ('Lunch', lunch, 'yakurtlife_reminder_lunch'),
-            ('Dinner', dinner, 'yakurtlife_reminder_dinner'),
-          ])
-            CheckboxListTile(
-              title: Text(context.tr(entry.$1, settingsVietnamese(entry.$1))),
-              value: entry.$2,
-              onChanged: !reminders
-                  ? null
-                  : (value) => onToggleMeal(entry.$1, entry.$3, value ?? true),
-            ),
-          const SettingsInfoCard(
-            icon: Icons.notifications_none,
-            title: 'Reminder schedule',
-            subtitle:
-                'Notification scheduling is not enabled in this app build yet.',
+          ('Lunch', l10n.lunch, lunch, 'yakurtlife_reminder_lunch'),
+          ('Dinner', l10n.dinner, dinner, 'yakurtlife_reminder_dinner'),
+        ])
+          CheckboxListTile(
+            title: Text(entry.$2),
+            value: entry.$3,
+            onChanged: !reminders
+                ? null
+                : (value) => onToggleMeal(entry.$1, entry.$4, value ?? true),
           ),
-        ],
-      );
+        SettingsInfoCard(
+          icon: Icons.notifications_none,
+          title: l10n.reminderSchedule,
+          subtitle: l10n.reminderNotEnabled,
+        ),
+      ],
+    );
+  }
 }
 
 class SettingsUnitsSection extends StatelessWidget {
@@ -121,26 +127,29 @@ class SettingsUnitsSection extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => RadioGroup<String>(
-        groupValue: units,
-        onChanged: (value) {
-          if (value != null && value != units) {
-            onChanged(value);
-          }
-        },
-        child: const Column(
-          children: [
-            RadioListTile<String>(
-              title: Text('Metric · kg, cm, ml'),
-              value: 'metric',
-            ),
-            RadioListTile<String>(
-              title: Text('Imperial · lb, in, fl oz'),
-              value: 'imperial',
-            ),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return RadioGroup<String>(
+      groupValue: units,
+      onChanged: (value) {
+        if (value != null && value != units) {
+          onChanged(value);
+        }
+      },
+      child: Column(
+        children: [
+          RadioListTile<String>(
+            title: Text(l10n.unitsMetric),
+            value: 'metric',
+          ),
+          RadioListTile<String>(
+            title: Text(l10n.unitsImperial),
+            value: 'imperial',
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class SettingsCountrySection extends StatelessWidget {
@@ -156,40 +165,36 @@ class SettingsCountrySection extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.tr(
-              'Choose the recipe database country used in Discover.',
-              'Chọn quốc gia dùng làm nguồn công thức trong mục Khám phá.',
-            ),
-            style: TextStyle(color: context.palette.textSecondary),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.chooseRecipeCountry,
+          style: TextStyle(color: context.palette.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        RadioGroup<String>(
+          groupValue: country,
+          onChanged: (value) {
+            if (value != null) {
+              onChanged(value);
+            }
+          },
+          child: Column(
+            children: [
+              for (final item in countries)
+                RadioListTile<String>(
+                  title: Text(L10nHelpers.countryName(l10n, item)),
+                  value: item,
+                ),
+            ],
           ),
-          const SizedBox(height: 10),
-          RadioGroup<String>(
-            groupValue: country,
-            onChanged: (value) {
-              if (value != null) {
-                onChanged(value);
-              }
-            },
-            child: Column(
-              children: [
-                for (final item in countries)
-                  RadioListTile<String>(
-                    title: Text(
-                      item == 'Vietnamese'
-                          ? context.tr(item, 'Việt Nam')
-                          : item,
-                    ),
-                    value: item,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
 
 class SettingsLanguageSection extends StatelessWidget {
@@ -223,6 +228,7 @@ Future<void> showSettingsWaterGoalDialog(
   required String units,
 }) async {
   final life = context.read<LifestyleProvider>();
+  final l10n = context.l10n;
   final isMetric = units == 'metric';
   final controller = TextEditingController(
     text:
@@ -232,12 +238,7 @@ Future<void> showSettingsWaterGoalDialog(
     final value = await showDialog<int>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(
-          context.tr(
-            isMetric ? 'Water goal (ml)' : 'Water goal (fl oz)',
-            isMetric ? 'Mục tiêu nước (ml)' : 'Mục tiêu nước (fl oz)',
-          ),
-        ),
+        title: Text(isMetric ? l10n.waterGoalMl : l10n.waterGoalOz),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
@@ -245,12 +246,12 @@ Future<void> showSettingsWaterGoalDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
-            child: Text(context.tr('Cancel', 'Hủy')),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialog, int.tryParse(controller.text)),
-            child: Text(context.tr('Save', 'Lưu')),
+            child: Text(l10n.save),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'settings_widgets.dart';
 
@@ -43,6 +43,7 @@ class SettingsProfileForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -52,7 +53,7 @@ class SettingsProfileForm extends StatelessWidget {
               GestureDetector(
                 onTap: onPickAvatar,
                 child: Stack(
-                  alignment: Alignment.bottomRight,
+                  alignment: AlignmentDirectional.bottomEnd,
                   children: [
                     SettingsAvatar(photoUrl: photoUrl),
                     CircleAvatar(
@@ -69,7 +70,7 @@ class SettingsProfileForm extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                context.tr('Upload profile photo', 'Tải ảnh đại diện lên'),
+                l10n.uploadProfilePhoto,
                 style: TextStyle(color: p.brand, fontWeight: FontWeight.w700),
               ),
             ],
@@ -78,62 +79,56 @@ class SettingsProfileForm extends StatelessWidget {
         const SizedBox(height: 20),
         SettingsTextField(
           controller: firstName,
-          label: 'First Name',
-          vi: 'Tên',
+          label: l10n.firstName,
           icon: Icons.person_outline,
         ),
         SettingsTextField(
           controller: lastName,
-          label: 'Last Name',
-          vi: 'Họ',
+          label: l10n.lastName,
           icon: Icons.person_outline,
         ),
         SettingsTextField(
           controller: city,
-          label: 'City',
-          vi: 'Thành phố',
+          label: l10n.city,
           icon: Icons.location_city_outlined,
         ),
         SettingsDropdownField(
-          label: 'Sex',
-          vi: 'Giới tính',
+          label: l10n.sex,
           value: sex,
-          choices: const {
-            'female': 'Female',
-            'male': 'Male',
-            'unspecified': 'Prefer not to say',
+          choices: {
+            'female': l10n.female,
+            'male': l10n.male,
+            'unspecified': l10n.preferNotToSay,
           },
           onChanged: onSexChanged,
         ),
         SettingsDropdownField(
-          label: 'Dietary Preference',
-          vi: 'Chế độ ăn',
+          label: l10n.dietaryPreference,
           value: diet,
-          choices: const {
-            'none': 'No preference',
-            'vegetarian': 'Vegetarian',
-            'vegan': 'Vegan',
-            'gluten_free': 'Gluten free',
-            'dairy_free': 'Dairy free',
+          choices: {
+            'none': l10n.noPreference,
+            'vegetarian': l10n.vegetarian,
+            'vegan': l10n.vegan,
+            'gluten_free': l10n.glutenFree,
+            'dairy_free': l10n.dairyFree,
           },
           onChanged: onDietChanged,
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.cake_outlined),
-          title: Text(context.tr('Date of birth', 'Ngày sinh')),
+          title: Text(l10n.dateOfBirth),
           subtitle: Text(
             birthDate == null
-                ? context.tr('Not set', 'Chưa chọn')
-                : '${birthDate!.day}/${birthDate!.month}/${birthDate!.year}',
+                ? l10n.notSet
+                : L10nHelpers.formatShortDate(context, birthDate!),
           ),
           trailing: const Icon(Icons.calendar_month_outlined),
           onTap: onPickBirthDate,
         ),
         SettingsTextField(
           controller: height,
-          label: 'Height',
-          vi: 'Chiều cao',
+          label: l10n.height,
           icon: Icons.height,
           suffix: units == 'metric' ? 'cm' : 'in',
           numeric: true,
@@ -185,103 +180,94 @@ class SettingsGoalsForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final weightUnit = units == 'metric' ? 'kg' : 'lb';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsDropdownField(
-          label: 'Goal',
-          vi: 'Mục tiêu',
+          label: l10n.goal,
           value: goal,
-          choices: const {
-            'lose_weight': 'Lose weight',
-            'eat_healthier': 'Eat healthier',
-            'gain_weight': 'Gain weight',
-            'build_muscle': 'Build muscle',
+          choices: {
+            'lose_weight': l10n.loseWeight,
+            'eat_healthier': l10n.eatHealthier,
+            'gain_weight': l10n.gainWeight,
+            'build_muscle': l10n.buildMuscle,
           },
           onChanged: onGoalChanged,
         ),
         SettingsTextField(
           controller: weight,
-          label: 'Starting weight',
-          vi: 'Cân nặng ban đầu',
+          label: l10n.startingWeight,
           icon: Icons.monitor_weight_outlined,
           suffix: weightUnit,
           numeric: true,
         ),
         SettingsTextField(
           controller: targetWeight,
-          label: 'Goal weight',
-          vi: 'Cân nặng mục tiêu',
+          label: l10n.goalWeight,
           icon: Icons.flag_outlined,
           suffix: weightUnit,
           numeric: true,
         ),
         SettingsDropdownField(
-          label: 'Activity level',
-          vi: 'Mức độ hoạt động',
+          label: l10n.activityLevel,
           value: activity,
-          choices: const {
-            'sedentary': 'Sedentary',
-            'light': 'Light',
-            'moderate': 'Moderate',
-            'active': 'Active',
-            'very_active': 'Very active',
+          choices: {
+            'sedentary': l10n.sedentary,
+            'light': l10n.light,
+            'moderate': l10n.moderate,
+            'active': l10n.active,
+            'very_active': l10n.veryActive,
           },
           onChanged: onActivityChanged,
         ),
         SettingsDropdownField(
-          label: 'Weekly goal',
-          vi: 'Mục tiêu mỗi tuần',
+          label: l10n.weeklyGoal,
           value: weeklyGoal,
-          choices: const {
-            'slow': 'Slow and steady',
-            'moderate': 'Balanced',
-            'fast': 'Ambitious',
+          choices: {
+            'slow': l10n.slowAndSteady,
+            'moderate': l10n.balanced,
+            'fast': l10n.ambitious,
           },
           onChanged: onWeeklyGoalChanged,
         ),
         SettingsTextField(
           controller: calories,
-          label: 'Calorie Goal',
-          vi: 'Mục tiêu calo',
+          label: l10n.calorieGoal,
           icon: Icons.local_fire_department_outlined,
-          suffix: 'kcal',
+          suffix: l10n.kcal,
           numeric: true,
         ),
         SettingsTextField(
           controller: steps,
-          label: 'Steps',
-          vi: 'Số bước',
+          label: l10n.stepsLabel,
           icon: Icons.directions_walk,
-          suffix: 'steps',
+          suffix: l10n.stepsUnit,
           numeric: true,
         ),
         Text(
-          context.tr('Nutrition Goals', 'Mục tiêu dinh dưỡng'),
+          l10n.nutritionGoals,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
         SettingsTextField(
           controller: protein,
-          label: 'Protein',
-          vi: 'Chất đạm',
+          label: l10n.protein,
           icon: Icons.circle,
           suffix: 'g',
           numeric: true,
         ),
         SettingsTextField(
           controller: carbs,
-          label: 'Carbs',
-          vi: 'Tinh bột',
+          label: l10n.carbs,
           icon: Icons.circle,
           suffix: 'g',
           numeric: true,
         ),
         SettingsTextField(
           controller: fat,
-          label: 'Fat',
-          vi: 'Chất béo',
+          label: l10n.fat,
           icon: Icons.circle,
           suffix: 'g',
           numeric: true,
@@ -309,7 +295,7 @@ class SettingsSaveButton extends StatelessWidget {
         child: ElevatedButton.icon(
           onPressed: saving ? null : onPressed,
           icon: const Icon(Icons.check_rounded),
-          label: Text(context.tr('Save changes', 'Lưu thay đổi')),
+          label: Text(context.l10n.saveChanges),
         ),
       );
 }

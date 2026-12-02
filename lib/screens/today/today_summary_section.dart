@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../services/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../history_screen.dart';
 import '../nutrition_screens.dart';
@@ -25,6 +25,7 @@ class TodayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
       child: Row(
@@ -36,21 +37,23 @@ class TodayHeader extends StatelessWidget {
               children: [
                 Text(
                   dateLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context)
                       .textTheme
                       .headlineMedium
-                      ?.copyWith(fontSize: 29),
+                      ?.copyWith(fontSize: 28),
                 ),
                 InkWell(
                   onTap: onPickDate,
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                          L10nHelpers.formatShortDate(context, selectedDate),
                           style:
                               TextStyle(color: p.textSecondary, fontSize: 12),
                         ),
@@ -71,27 +74,29 @@ class TodayHeader extends StatelessWidget {
             icon: Icons.local_fire_department_rounded,
             color: const Color(0xFFFF8D2C),
             value: '$currentStreak',
+            semanticLabel: '${l10n.dayStreak}: $currentStreak',
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const RewardsScreen()),
+              MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
             ),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: 4),
           _HeaderBadge(
             icon: Icons.diamond_rounded,
             color: const Color(0xFF278CE8),
             value: '$diamonds',
             valueColor: const Color(0xFF278CE8),
+            semanticLabel: '${l10n.streakAndDiamonds}: $diamonds',
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const RewardsScreen()),
+              MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
             ),
           ),
           IconButton(
-            tooltip: context.tr('History', 'Lịch sử'),
+            tooltip: l10n.history,
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
+              MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
             ),
             icon: Icon(Icons.calendar_month_outlined, color: p.textPrimary),
           ),
@@ -106,6 +111,7 @@ class _HeaderBadge extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.value,
+    required this.semanticLabel,
     required this.onTap,
     this.valueColor,
   });
@@ -113,29 +119,38 @@ class _HeaderBadge extends StatelessWidget {
   final IconData icon;
   final Color color;
   final String value;
+  final String semanticLabel;
   final Color? valueColor;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 2),
-              Text(
-                value,
-                style: TextStyle(
-                  color: valueColor,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                ),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: semanticLabel,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: color, size: 20),
+                  const SizedBox(width: 2),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: valueColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );
@@ -174,6 +189,7 @@ class TodaySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
       child: Column(
@@ -184,7 +200,7 @@ class TodaySummaryCard extends StatelessWidget {
                 child: InkWell(
                   onTap: onOpenSummary,
                   child: Text(
-                    context.tr('Summary', 'Tổng quan'),
+                    l10n.summary,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -192,11 +208,11 @@ class TodaySummaryCard extends StatelessWidget {
               TextButton(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (_) => NutritionDetailsScreen(date: selectedDate),
                   ),
                 ),
-                child: Text(context.tr('Details', 'Chi tiết')),
+                child: Text(l10n.details),
               ),
             ],
           ),
@@ -218,7 +234,7 @@ class TodaySummaryCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _SummaryMacro(
-                          label: 'Carbs',
+                          label: l10n.carbs,
                           value: carbs,
                           goal: carbsGoal,
                           color: p.carbs,
@@ -226,7 +242,7 @@ class TodaySummaryCard extends StatelessWidget {
                       ),
                       Expanded(
                         child: _SummaryMacro(
-                          label: 'Protein',
+                          label: l10n.protein,
                           value: protein,
                           goal: proteinGoal,
                           color: p.protein,
@@ -234,7 +250,7 @@ class TodaySummaryCard extends StatelessWidget {
                       ),
                       Expanded(
                         child: _SummaryMacro(
-                          label: 'Fat',
+                          label: l10n.fat,
                           value: fat,
                           goal: fatGoal,
                           color: p.fat,
@@ -251,16 +267,23 @@ class TodaySummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCalorieRow(BuildContext context, AppPalette p) => Row(
-        children: [
-          Expanded(
-            child: _CalorieStat(
-              label: context.tr('Eaten', 'Đã nạp'),
-              value: calories,
-              color: p.textPrimary,
-            ),
+  Widget _buildCalorieRow(BuildContext context, AppPalette p) {
+    final l10n = context.l10n;
+    final progress =
+        calorieGoal <= 0 ? 0.0 : (calories / calorieGoal).clamp(0.0, 1.0);
+    return Row(
+      children: [
+        Expanded(
+          child: _CalorieStat(
+            label: l10n.eaten,
+            value: L10nHelpers.formatInt(context, calories),
+            color: p.textPrimary,
           ),
-          SizedBox(
+        ),
+        Semantics(
+          label:
+              '${l10n.remaining}: $remaining ${l10n.kcal}, ${l10n.eaten}: $calories / $calorieGoal ${l10n.kcal}',
+          child: SizedBox(
             width: 125,
             height: 125,
             child: Stack(
@@ -270,43 +293,56 @@ class TodaySummaryCard extends StatelessWidget {
                   width: 112,
                   height: 112,
                   child: CircularProgressIndicator(
-                    value: calorieGoal <= 0
-                        ? 0
-                        : (calories / calorieGoal).clamp(0.0, 1.0),
+                    value: progress,
                     strokeWidth: 9,
                     backgroundColor: p.surfaceRaised,
                     color: p.brand,
                   ),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$remaining',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: p.textPrimary,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          L10nHelpers.formatInt(context, remaining),
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: p.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      context.tr('Remaining', 'Còn lại'),
-                      style: TextStyle(color: p.textSecondary, fontSize: 11),
-                    ),
-                  ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          l10n.remaining,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: p.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: _CalorieStat(
-              label: context.tr('Burned', 'Đã đốt'),
-              value: burned,
-              color: p.textPrimary,
-            ),
+        ),
+        Expanded(
+          child: _CalorieStat(
+            label: l10n.burned,
+            value: L10nHelpers.formatInt(context, burned),
+            color: p.textPrimary,
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
 
 class _CalorieStat extends StatelessWidget {
@@ -317,24 +353,30 @@ class _CalorieStat extends StatelessWidget {
   });
 
   final String label;
-  final int value;
+  final String value;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text(
-            '$value',
-            style: TextStyle(
-              color: color,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const SizedBox(height: 3),
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: context.palette.textSecondary,
               fontSize: 10,
@@ -361,28 +403,43 @@ class _SummaryMacro extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11)),
-          const SizedBox(height: 7),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 7,
-              color: color,
-              backgroundColor: p.surfaceRaised,
+    return Semantics(
+      label: '$label: ${value.round()} / ${goal.round()} g',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            '${value.round()} / ${goal.round()} g',
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-          ),
-        ],
+            const SizedBox(height: 7),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 7,
+                color: color,
+                backgroundColor: p.surfaceRaised,
+              ),
+            ),
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                '${value.round()} / ${goal.round()} g',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

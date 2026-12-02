@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/meal_entry.dart';
 import '../../providers/app_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 import 'serving_info.dart';
 
 class MealServingEditorScreen extends StatefulWidget {
   const MealServingEditorScreen({super.key, required this.meal});
+
   final MealEntry meal;
 
   @override
@@ -33,6 +34,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
     final quantity = _readQuantity();
     final currentGrams = _original.baseGrams;
     final nextGrams = ServingInfo.isMassUnit(_unit) ? quantity : null;
@@ -41,7 +43,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(title: Text(context.tr('Edit serving', 'Sửa định lượng'))),
+      appBar: AppBar(title: Text(l10n.editServing)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -54,10 +56,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                context.tr(
-                  'Adjust the amount. Calories and macros scale with it.',
-                  'Chỉnh lượng ăn; calo và dinh dưỡng sẽ được tính lại tương ứng.',
-                ),
+                l10n.editServingHint,
                 style: TextStyle(color: palette.textSecondary),
               ),
               const SizedBox(height: 24),
@@ -66,7 +65,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
-                    '${context.tr('Approximate weight', 'Khối lượng ước tính')}: '
+                    '${l10n.approximateWeight}: '
                     '${(nextGrams ?? quantity * _factor(_unit)).round()} ${ServingInfo.isVolumeUnit(_unit) ? 'mL' : 'g'}',
                     style: TextStyle(color: palette.textSecondary),
                   ),
@@ -82,7 +81,7 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(context.tr('Save changes', 'Lưu thay đổi')),
+                    : Text(l10n.saveChanges),
               ),
             ],
           ),
@@ -91,75 +90,81 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     );
   }
 
-  Widget _buildAmountRow(BuildContext context, List<String> units) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: TextField(
-              controller: _quantity,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: context.tr('Amount', 'Số lượng'),
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
+  Widget _buildAmountRow(BuildContext context, List<String> units) {
+    final l10n = context.l10n;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: TextField(
+            controller: _quantity,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: l10n.amount,
+              border: const OutlineInputBorder(),
             ),
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: DropdownButtonFormField<String>(
-              initialValue: _unit,
-              decoration: InputDecoration(
-                labelText: context.tr('Unit', 'Đơn vị'),
-                border: const OutlineInputBorder(),
-              ),
-              items: units
-                  .map(
-                    (unit) => DropdownMenuItem(
-                      value: unit,
-                      child: Text(_translatedUnit(context, unit)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                if (value == null) return;
-                final amount = _readQuantity();
-                final base = amount * _factor(_unit);
-                setState(() {
-                  _unit = value;
-                  _quantity.text =
-                      ServingInfo.formatQuantity(base / _factor(value));
-                });
-              },
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: DropdownButtonFormField<String>(
+            initialValue: _unit,
+            decoration: InputDecoration(
+              labelText: l10n.unit,
+              border: const OutlineInputBorder(),
             ),
+            items: units
+                .map(
+                  (unit) => DropdownMenuItem(
+                    value: unit,
+                    child: Text(L10nHelpers.servingUnit(l10n, unit)),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              if (value == null) {
+                return;
+              }
+              final amount = _readQuantity();
+              final base = amount * _factor(_unit);
+              setState(() {
+                _unit = value;
+                _quantity.text =
+                    ServingInfo.formatQuantity(base / _factor(value));
+              });
+            },
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 
-  Widget _buildNutrientsPreview(BuildContext context, double previewRatio) =>
-      Column(
-        children: [
-          _nutrientLine(
-            context.tr('Calories', 'Calo'),
-            '${(widget.meal.calories * previewRatio).round()} kcal',
-          ),
-          _nutrientLine(
-            context.tr('Protein', 'Đạm'),
-            '${(widget.meal.protein * previewRatio).toStringAsFixed(1)} g',
-          ),
-          _nutrientLine(
-            context.tr('Carbs', 'Tinh bột'),
-            '${(widget.meal.carbs * previewRatio).toStringAsFixed(1)} g',
-          ),
-          _nutrientLine(
-            context.tr('Fat', 'Chất béo'),
-            '${(widget.meal.fat * previewRatio).toStringAsFixed(1)} g',
-          ),
-        ],
-      );
+  Widget _buildNutrientsPreview(BuildContext context, double previewRatio) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        _nutrientLine(
+          l10n.calories,
+          '${L10nHelpers.formatInt(context, (widget.meal.calories * previewRatio).round())} ${l10n.kcal}',
+        ),
+        _nutrientLine(
+          l10n.protein,
+          '${L10nHelpers.formatDecimal(context, widget.meal.protein * previewRatio)} g',
+        ),
+        _nutrientLine(
+          l10n.carbs,
+          '${L10nHelpers.formatDecimal(context, widget.meal.carbs * previewRatio)} g',
+        ),
+        _nutrientLine(
+          l10n.fat,
+          '${L10nHelpers.formatDecimal(context, widget.meal.fat * previewRatio)} g',
+        ),
+      ],
+    );
+  }
 
   Widget _nutrientLine(String label, String value) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -185,7 +190,10 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
 
   Future<void> _save() async {
     final quantity = _readQuantity();
-    if (quantity <= 0) return;
+    if (quantity <= 0) {
+      return;
+    }
+    final l10n = context.l10n;
     final ratio = _ratio(quantity);
     final base = quantity * _factor(_unit);
     final volume = ServingInfo.isVolumeUnit(_unit);
@@ -215,30 +223,17 @@ class _MealServingEditorScreenState extends State<MealServingEditorScreen> {
     setState(() => _saving = true);
     try {
       await context.read<AppProvider>().updateMealEntry(updated);
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        Navigator.pop(context);
+      }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.tr(
-              'Could not save the serving change.',
-              'Không thể lưu thay đổi định lượng. Hãy kiểm tra kết nối rồi thử lại.',
-            ),
-          ),
-        ),
+        SnackBar(content: Text(l10n.servingSaveFailed)),
       );
     }
   }
 }
-
-String _translatedUnit(BuildContext context, String unit) => switch (unit) {
-      'egg' => context.tr('Eggs', 'Quả trứng'),
-      'piece' => context.tr('Pieces', 'Quả/miếng'),
-      'serving' => context.tr('Serving', 'Khẩu phần'),
-      'cup' => context.tr('Cup', 'Cốc'),
-      'tbsp' => context.tr('Tablespoons', 'Muỗng canh'),
-      'tsp' => context.tr('Teaspoons', 'Muỗng cà phê'),
-      _ => unit,
-    };

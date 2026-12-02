@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/meal_entry.dart';
 import '../../providers/app_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 import 'meal_serving_editor_screen.dart';
 
 class NutritionItemsScreen extends StatelessWidget {
   const NutritionItemsScreen({super.key, required this.date});
+
   final DateTime date;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(title: Text(context.tr('Nutrition', 'Dinh dưỡng'))),
+      appBar: AppBar(title: Text(l10n.nutrition)),
       body: Consumer<AppProvider>(
         builder: (context, app, _) {
           final entries = app.mealsForDate(date);
-          const groups = <(String, String, String)>[
-            ('breakfast', '☕', 'Breakfast'),
-            ('lunch', '🍜', 'Lunch'),
-            ('dinner', '🥗', 'Dinner'),
-            ('snack', '🍎', 'Snacks'),
+          const groups = <(String, String)>[
+            ('breakfast', '☕'),
+            ('lunch', '🍜'),
+            ('dinner', '🥗'),
+            ('snack', '🍎'),
           ];
           return Center(
             child: ConstrainedBox(
@@ -37,7 +39,7 @@ class NutritionItemsScreen extends StatelessWidget {
                       date: date,
                       type: group.$1,
                       emoji: group.$2,
-                      label: context.tr(group.$3, _mealVietnamese(group.$1)),
+                      label: L10nHelpers.mealType(l10n, group.$1),
                       meals: entries
                           .where(
                             (meal) => group.$1 == 'snack'
@@ -56,10 +58,7 @@ class NutritionItemsScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 64),
                       child: Text(
-                        context.tr(
-                          'No meals recorded for this day.',
-                          'Chưa có món ăn nào trong ngày này.',
-                        ),
+                        l10n.noMealsRecordedDay,
                         textAlign: TextAlign.center,
                         style: TextStyle(color: palette.textSecondary),
                       ),
@@ -91,8 +90,11 @@ class _NutritionMealGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (meals.isEmpty) return const SizedBox.shrink();
+    if (meals.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final palette = context.palette;
+    final l10n = context.l10n;
     final calories = meals.fold<int>(0, (sum, meal) => sum + meal.calories);
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 18),
@@ -106,13 +108,14 @@ class _NutritionMealGroup extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
-                '$calories kcal',
+                '${L10nHelpers.formatInt(context, calories)} ${l10n.kcal}',
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ],
@@ -151,7 +154,7 @@ class _NutritionMealGroup extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${meal.calories} kcal',
+                      '${L10nHelpers.formatInt(context, meal.calories)} ${l10n.kcal}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(width: 5),
@@ -166,10 +169,3 @@ class _NutritionMealGroup extends StatelessWidget {
     );
   }
 }
-
-String _mealVietnamese(String meal) => switch (meal) {
-      'breakfast' => 'Bữa sáng',
-      'lunch' => 'Bữa trưa',
-      'dinner' => 'Bữa tối',
-      _ => 'Bữa phụ',
-    };

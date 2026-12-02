@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/api_client.dart';
-import '../../services/api_exception.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 
 Future<void> pickAndGenerateRecipesFromPhoto(
@@ -23,12 +22,12 @@ Future<void> pickAndGenerateRecipesFromPhoto(
         children: [
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined),
-            title: Text(sheet.tr('Take a photo', 'Chụp ảnh')),
+            title: Text(sheet.l10n.takePhoto),
             onTap: () => Navigator.pop(sheet, ImageSource.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: Text(sheet.tr('Choose from gallery', 'Chọn từ thư viện')),
+            title: Text(sheet.l10n.chooseFromGallery),
             onTap: () => Navigator.pop(sheet, ImageSource.gallery),
           ),
         ],
@@ -39,6 +38,7 @@ Future<void> pickAndGenerateRecipesFromPhoto(
     return;
   }
   final api = context.read<ApiClient>();
+  final l10n = context.l10n;
   final language = Localizations.localeOf(context).languageCode;
   final messenger = ScaffoldMessenger.of(context);
   final image = await ImagePicker().pickImage(
@@ -74,11 +74,7 @@ Future<void> pickAndGenerateRecipesFromPhoto(
     );
   } catch (error) {
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          ApiException.userMessageFor(error, languageCode: language),
-        ),
-      ),
+      SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
     );
   } finally {
     onBusyChanged(false);
@@ -95,41 +91,38 @@ Future<void> showGeneratedRecipesSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (sheet) => FractionallySizedBox(
-      heightFactor: .9,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-        children: [
-          Text(
-            sheet.tr(
-              'Recipes from your ingredients',
-              'Món ăn từ nguyên liệu của bạn',
+    builder: (sheet) {
+      final l10n = sheet.l10n;
+      return FractionallySizedBox(
+        heightFactor: .9,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          children: [
+            Text(
+              l10n.recipesFromIngredients,
+              style: Theme.of(sheet).textTheme.titleLarge,
             ),
-            style: Theme.of(sheet).textTheme.titleLarge,
-          ),
-          if (identified.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                '${sheet.tr('I can see', 'Nhận diện được')}: ${identified.join(', ')}',
-                style: TextStyle(color: sheet.palette.textSecondary),
+            if (identified.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  '${l10n.iCanSee}: ${identified.join(', ')}',
+                  style: TextStyle(color: sheet.palette.textSecondary),
+                ),
+              ),
+            for (final recipe in recipes)
+              _GeneratedRecipeCard(recipe: recipe, life: life),
+            Text(
+              l10n.aiRecipeDisclaimer,
+              style: TextStyle(
+                color: sheet.palette.textSecondary,
+                fontSize: 11,
               ),
             ),
-          for (final recipe in recipes)
-            _GeneratedRecipeCard(recipe: recipe, life: life),
-          Text(
-            sheet.tr(
-              'Nutrition is an AI estimate. Double-check ingredients and cooking instructions before preparing.',
-              'Dinh dưỡng do AI ước tính. Hãy kiểm tra nguyên liệu và cách nấu trước khi thực hiện.',
-            ),
-            style: TextStyle(
-              color: sheet.palette.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -141,6 +134,7 @@ class _GeneratedRecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ingredients = (recipe['ingredients'] as List<dynamic>? ?? [])
         .map((value) => value.toString())
         .toList();
@@ -165,7 +159,7 @@ class _GeneratedRecipeCard extends StatelessWidget {
             Text(recipe['description']?.toString() ?? ''),
             const SizedBox(height: 8),
             Text(
-              '${recipe['prep_minutes']} min · ~${recipe['calories_per_serving']} kcal · P ${recipe['protein_g']}g · C ${recipe['carbs_g']}g · F ${recipe['fat_g']}g',
+              '${recipe['prep_minutes']} ${l10n.minUnit} · ~${recipe['calories_per_serving']} ${l10n.kcal} · P ${recipe['protein_g']}g · C ${recipe['carbs_g']}g · F ${recipe['fat_g']}g',
               style: TextStyle(
                 color: context.palette.textSecondary,
                 fontSize: 12,
@@ -184,23 +178,11 @@ class _GeneratedRecipeCard extends StatelessWidget {
               onPressed: () {
                 life.addShoppingItems(ingredients);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      context.tr(
-                        'Ingredients added to your grocery list.',
-                        'Đã thêm nguyên liệu vào danh sách mua sắm.',
-                      ),
-                    ),
-                  ),
+                  SnackBar(content: Text(l10n.ingredientsAddedToast)),
                 );
               },
               icon: const Icon(Icons.add_shopping_cart),
-              label: Text(
-                context.tr(
-                  'Add ingredients to grocery list',
-                  'Thêm nguyên liệu vào danh sách mua sắm',
-                ),
-              ),
+              label: Text(l10n.addIngredientsToGrocery),
             ),
           ],
         ),

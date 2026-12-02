@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../providers/app_provider.dart';
 import '../providers/language_provider.dart';
-import '../services/api_exception.dart';
-import '../services/app_text.dart';
 import '../services/open_food_facts_service.dart';
 import '../theme/app_theme.dart';
 import 'camera_screen.dart';
 
 class TrackFoodScreen extends StatefulWidget {
   const TrackFoodScreen({super.key, required this.mealType});
+
   final String mealType;
 
   @override
@@ -59,9 +59,12 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 450), () async {
-      if (!mounted || generation != _searchGeneration) return;
+      if (!mounted || generation != _searchGeneration) {
+        return;
+      }
       final languageCode = context.read<LanguageProvider>().code;
       final offService = context.read<OpenFoodFactsService>();
+      final l10n = context.l10n;
       setState(() {
         _loading = true;
         _error = null;
@@ -71,13 +74,14 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           query,
           languageCode: languageCode,
         );
-        if (!mounted || generation != _searchGeneration) return;
+        if (!mounted || generation != _searchGeneration) {
+          return;
+        }
         setState(() {
           _foods = results;
           _loading = false;
           if (results.isEmpty) {
-            _error =
-                'Không tìm thấy món. Thử tên tiếng Anh hoặc thêm thủ công bằng Voice/Text.';
+            _error = l10n.noFoodFound;
           }
         });
       } catch (error) {
@@ -85,10 +89,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           setState(() {
             _loading = false;
             _foods = [];
-            _error = ApiException.userMessageFor(
-              error,
-              languageCode: languageCode,
-            );
+            _error = L10nHelpers.apiError(l10n, error);
           });
         }
       }
@@ -99,27 +100,26 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
     final controller = TextEditingController();
     final offService = context.read<OpenFoodFactsService>();
     final languageCode = context.read<LanguageProvider>().code;
+    final l10n = context.l10n;
     String? code;
     try {
       code = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Tra cứu mã vạch'),
+          title: Text(l10n.barcodeLookupTitle),
           content: TextField(
             controller: controller,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Nhập hoặc quét mã vạch',
-            ),
+            decoration: InputDecoration(labelText: l10n.barcodeInputLabel),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Hủy'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text('Tra cứu'),
+              child: Text(l10n.lookupAction),
             ),
           ],
         ),
@@ -127,7 +127,9 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
     } finally {
       controller.dispose();
     }
-    if (code == null || code.isEmpty || !mounted) return;
+    if (code == null || code.isEmpty || !mounted) {
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -137,11 +139,13 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         code,
         languageCode: languageCode,
       );
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       if (food == null) {
         setState(() {
           _loading = false;
-          _error = 'Không tìm thấy sản phẩm có mã vạch này.';
+          _error = l10n.barcodeNotFound;
         });
         return;
       }
@@ -153,16 +157,14 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = ApiException.userMessageFor(
-            error,
-            languageCode: languageCode,
-          );
+          _error = L10nHelpers.apiError(l10n, error);
         });
       }
     }
   }
 
   Future<void> _details(OpenFoodProduct food) async {
+    final l10n = context.l10n;
     final amount = TextEditingController(text: '100');
     String? amountError;
     double? grams;
@@ -194,12 +196,12 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Dinh dưỡng ước tính trên 100 g',
+                    l10n.nutritionPer100g,
                     style: TextStyle(color: p.textSecondary),
                   ),
                   const SizedBox(height: 15),
                   Text(
-                    '${food.kcal} kcal  ·  P ${food.protein.toStringAsFixed(1)} g  ·  C ${food.carbs.toStringAsFixed(1)} g  ·  F ${food.fat.toStringAsFixed(1)} g',
+                    '${L10nHelpers.formatInt(ctx, food.kcal)} ${l10n.kcal}  ·  P ${L10nHelpers.formatDecimal(ctx, food.protein)} g  ·  C ${L10nHelpers.formatDecimal(ctx, food.carbs)} g  ·  F ${L10nHelpers.formatDecimal(ctx, food.fat)} g',
                   ),
                   const SizedBox(height: 14),
                   TextField(
@@ -212,7 +214,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
                       }
                     },
                     decoration: InputDecoration(
-                      labelText: 'Khẩu phần',
+                      labelText: l10n.servingLabel,
                       suffixText: 'g',
                       errorText: amountError,
                     ),
@@ -229,11 +231,11 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
                           Navigator.pop(ctx, v);
                         } else {
                           setSheetState(() {
-                            amountError = 'Nhập khẩu phần từ 1 đến 3000 g.';
+                            amountError = l10n.servingRangeError;
                           });
                         }
                       },
-                      child: const Text('Thêm vào nhật ký'),
+                      child: Text(l10n.addToDiary),
                     ),
                   ),
                 ],
@@ -245,7 +247,9 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
     } finally {
       amount.dispose();
     }
-    if (grams == null || !mounted) return;
+    if (grams == null || !mounted) {
+      return;
+    }
     final result = food.toFoodResult(grams);
     await context.read<AppProvider>().logManualMeal(
           name: result.name,
@@ -256,11 +260,18 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           serving: result.serving,
           mealType: _mealType,
         );
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     setState(() => _added++);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Đã thêm ${result.name} vào ${mealLabel(_mealType)}'),
+        content: Text(
+          l10n.addedToMealToast(
+            result.name,
+            L10nHelpers.mealType(l10n, _mealType),
+          ),
+        ),
       ),
     );
   }
@@ -268,25 +279,29 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: p.background,
       appBar: AppBar(
         title: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: _mealType,
-            items: const [
-              DropdownMenuItem(value: 'breakfast', child: Text('Breakfast')),
-              DropdownMenuItem(value: 'lunch', child: Text('Lunch')),
-              DropdownMenuItem(value: 'dinner', child: Text('Dinner')),
-              DropdownMenuItem(value: 'snack', child: Text('Snacks')),
+            items: [
+              DropdownMenuItem(value: 'breakfast', child: Text(l10n.breakfast)),
+              DropdownMenuItem(value: 'lunch', child: Text(l10n.lunch)),
+              DropdownMenuItem(value: 'dinner', child: Text(l10n.dinner)),
+              DropdownMenuItem(value: 'snack', child: Text(l10n.snacks)),
             ],
             onChanged: (v) {
-              if (v != null) setState(() => _mealType = v);
+              if (v != null) {
+                setState(() => _mealType = v);
+              }
             },
           ),
         ),
         actions: [
           IconButton(
+            tooltip: l10n.reset,
             onPressed: () => setState(() => _mealType = widget.mealType),
             icon: const Icon(Icons.restaurant_menu),
           ),
@@ -303,11 +318,13 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    _search.text.isEmpty ? 'Foods' : 'Online results',
+                    _search.text.isEmpty
+                        ? l10n.foodsHeading
+                        : l10n.onlineResults,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                TextButton(onPressed: _barcode, child: const Text('Barcode')),
+                TextButton(onPressed: _barcode, child: Text(l10n.barcode)),
               ],
             ),
           ),
@@ -328,7 +345,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
             height: 54,
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(_added == 0 ? 'Done' : 'Done · $_added added'),
+              child: Text(_added == 0 ? l10n.done : l10n.doneCount(_added)),
             ),
           ),
         ),
@@ -336,45 +353,39 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
     );
   }
 
-  Widget _buildToolsRow(BuildContext context) => SizedBox(
-        height: 112,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          children: [
-            _tool(
-              '🔎',
-              context.tr('Search', 'Tìm kiếm'),
-              true,
-              () => FocusScope.of(context).requestFocus(_searchFocus),
-            ),
-            _tool('📷', context.tr('Camera', 'Camera'), false, () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => CameraScreen(mealType: _mealType),
-                ),
-              );
-            }),
-            _tool('▥', context.tr('Barcode', 'Mã vạch'), false, _barcode),
-            _tool(
-              '🎙️',
-              context.tr('Voice/Text', 'Giọng nói/Văn bản'),
-              false,
-              () {
-                FocusScope.of(context).requestFocus(_searchFocus);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Nhấn ô tìm kiếm rồi dùng micro trên bàn phím để nhập bằng giọng nói.',
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      );
+  Widget _buildToolsRow(BuildContext context) {
+    final l10n = context.l10n;
+    return SizedBox(
+      height: 112,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        children: [
+          _tool(
+            '🔎',
+            l10n.search,
+            true,
+            () => FocusScope.of(context).requestFocus(_searchFocus),
+          ),
+          _tool('📷', l10n.camera, false, () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => CameraScreen(mealType: _mealType),
+              ),
+            );
+          }),
+          _tool('▥', l10n.barcode, false, _barcode),
+          _tool('🎙️', l10n.voiceText, false, () {
+            FocusScope.of(context).requestFocus(_searchFocus);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.voiceInputTip)),
+            );
+          }),
+        ],
+      ),
+    );
+  }
 
   Widget _buildSearchBar(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -384,8 +395,9 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
           onChanged: _searchOnline,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            hintText: context.tr('Search food online', 'Tìm món ăn trực tuyến'),
+            hintText: context.l10n.searchFoodOnline,
             suffixIcon: IconButton(
+              tooltip: context.l10n.clearAll,
               onPressed: () {
                 _search.clear();
                 _searchOnline('');
@@ -403,6 +415,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         separatorBuilder: (_, __) => Divider(color: p.outline),
         itemBuilder: (ctx, i) {
           final f = _foods[i];
+          final l10n = ctx.l10n;
           return ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Text(
@@ -411,27 +424,16 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
             ),
             title: Text(f.name, maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text(
-              '100 g · P ${f.protein.round()} g · C ${f.carbs.round()} g · F ${f.fat.round()} g',
+              '100 g · ${L10nHelpers.formatInt(ctx, f.kcal)} ${l10n.kcal} · P ${f.protein.round()} g · C ${f.carbs.round()} g · F ${f.fat.round()} g',
               style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
-            trailing: SizedBox(
-              width: 104,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    '${f.kcal} kcal',
-                    style: TextStyle(color: p.textSecondary, fontSize: 12),
-                  ),
-                  IconButton(
-                    onPressed: () => _details(f),
-                    icon: Icon(
-                      Icons.add_circle_outline,
-                      color: p.brand,
-                      size: 27,
-                    ),
-                  ),
-                ],
+            trailing: IconButton(
+              tooltip: l10n.addToDiary,
+              onPressed: () => _details(f),
+              icon: Icon(
+                Icons.add_circle_outline,
+                color: p.brand,
+                size: 27,
               ),
             ),
             onTap: () => _details(f),
@@ -441,45 +443,47 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
 
   Widget _tool(String emoji, String title, bool selected, VoidCallback onTap) {
     final p = context.palette;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: 88,
-        margin: const EdgeInsets.only(right: 10),
-        decoration: BoxDecoration(
-          color: selected ? p.brandSoft : p.surface,
-          border: Border.all(
-            color: selected ? p.brand : p.outline,
-            width: selected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 28)),
-            const SizedBox(height: 5),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 11,
-                color: selected ? p.brand : p.textSecondary,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: title,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 88),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          margin: const EdgeInsetsDirectional.only(end: 10),
+          decoration: BoxDecoration(
+            color: selected ? p.brandSoft : p.surface,
+            border: Border.all(
+              color: selected ? p.brand : p.outline,
+              width: selected ? 2 : 1,
             ),
-          ],
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 26)),
+              const SizedBox(height: 5),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: selected ? p.brand : p.textSecondary,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-String mealLabel(String type) => switch (type) {
-      'breakfast' => 'Breakfast',
-      'lunch' => 'Lunch',
-      'dinner' => 'Dinner',
-      _ => 'Snacks',
-    };
 
 String foodEmoji(String name) {
   final n = name.toLowerCase();

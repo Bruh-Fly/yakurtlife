@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/activity_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/health_connect_service.dart';
 
@@ -10,26 +11,27 @@ abstract final class TodayDialogs {
     BuildContext context,
     LifestyleProvider life,
   ) async {
+    final l10n = context.l10n;
     final controller = TextEditingController(text: '${life.steps}');
     try {
       final result = await showDialog<int>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Track steps manually'),
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.trackStepsManually),
           content: TextField(
             controller: controller,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(suffixText: 'steps'),
+            decoration: InputDecoration(suffixText: l10n.stepsUnit),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () =>
-                  Navigator.pop(context, int.tryParse(controller.text)),
-              child: const Text('Lưu'),
+                  Navigator.pop(dialogContext, int.tryParse(controller.text)),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -48,31 +50,28 @@ abstract final class TodayDialogs {
   ) async {
     final healthService = context.read<HealthConnectService>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final steps = await healthService.connectAndReadTodaySteps();
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       if (steps == null) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Health Connect permission was not granted.'),
-          ),
+          SnackBar(content: Text(l10n.healthConnectDenied)),
         );
         return;
       }
       await life.setSteps(steps);
       if (context.mounted) {
         messenger.showSnackBar(
-          SnackBar(content: Text('Synced $steps steps from Health Connect.')),
+          SnackBar(content: Text(l10n.healthConnectSynced(steps))),
         );
       }
     } catch (_) {
       if (context.mounted) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Install and set up Health Connect, then connect apps such as Samsung Health inside it.',
-            ),
-          ),
+          SnackBar(content: Text(l10n.healthConnectSetupHint)),
         );
       }
     }
@@ -82,13 +81,14 @@ abstract final class TodayDialogs {
     BuildContext context,
     LifestyleProvider life,
   ) async {
+    final l10n = context.l10n;
     final controller =
         TextEditingController(text: life.goalWeightKg.toStringAsFixed(1));
     try {
       final result = await showDialog<double>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Weight goal'),
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.weightGoal),
           content: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -96,15 +96,15 @@ abstract final class TodayDialogs {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(
-                context,
+                dialogContext,
                 double.tryParse(controller.text.replaceAll(',', '.')),
               ),
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -131,61 +131,66 @@ abstract final class TodayDialogs {
       context: context,
       isScrollControlled: true,
       builder: (sheet) => StatefulBuilder(
-        builder: (context, setSheet) => SafeArea(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .78,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Add activity',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => _addCustomActivity(context, life),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Custom'),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Search activities',
-                    ),
-                    onChanged: (v) => setSheet(() => query = v),
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final a in activities.where(
-                        (e) => e.$1.toLowerCase().contains(query.toLowerCase()),
-                      ))
-                        ListTile(
-                          leading: Text(
-                            ActivityConstants.activityCharacter(a.$1),
-                            style: const TextStyle(fontSize: 23),
+        builder: (sheetContext, setSheet) {
+          final l10n = sheetContext.l10n;
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.sizeOf(sheetContext).height * .78,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.addActivity,
+                            style: Theme.of(sheetContext).textTheme.titleLarge,
                           ),
-                          title: Text(a.$1),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.pop(sheet, a),
                         ),
-                    ],
+                        TextButton.icon(
+                          onPressed: () =>
+                              _addCustomActivity(sheetContext, life),
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.custom),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: l10n.searchActivities,
+                      ),
+                      onChanged: (v) => setSheet(() => query = v),
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        for (final a in activities.where(
+                          (e) =>
+                              e.$1.toLowerCase().contains(query.toLowerCase()),
+                        ))
+                          ListTile(
+                            leading: Text(
+                              ActivityConstants.activityCharacter(a.$1),
+                              style: const TextStyle(fontSize: 23),
+                            ),
+                            title: Text(a.$1),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.pop(sheet, a),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     if (chosen != null && context.mounted) {
@@ -197,24 +202,26 @@ abstract final class TodayDialogs {
     BuildContext context,
     LifestyleProvider life,
   ) async {
+    final l10n = context.l10n;
     final controller = TextEditingController();
     try {
       final name = await showDialog<String>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Add personal activity'),
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.addPersonalActivity),
           content: TextField(
             controller: controller,
-            decoration: const InputDecoration(labelText: 'Activity name'),
+            decoration: InputDecoration(labelText: l10n.activityName),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
             ),
             TextButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text('Add'),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, controller.text.trim()),
+              child: Text(l10n.add),
             ),
           ],
         ),
@@ -236,6 +243,7 @@ abstract final class TodayDialogs {
     String name,
     double met,
   ) async {
+    final l10n = context.l10n;
     final minutes = TextEditingController(text: '30');
     final distance = TextEditingController();
     final note = TextEditingController();
@@ -244,7 +252,7 @@ abstract final class TodayDialogs {
           .any((v) => name.toLowerCase().contains(v));
       final result = await showDialog<(int, double?, String)>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: Text(name),
           content: SingleChildScrollView(
             child: Column(
@@ -253,9 +261,9 @@ abstract final class TodayDialogs {
                 TextField(
                   controller: minutes,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Duration',
-                    suffixText: 'min',
+                  decoration: InputDecoration(
+                    labelText: l10n.duration,
+                    suffixText: l10n.minUnit,
                   ),
                 ),
                 if (usesDistance)
@@ -263,39 +271,41 @@ abstract final class TodayDialogs {
                     controller: distance,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Distance',
+                    decoration: InputDecoration(
+                      labelText: l10n.distance,
                       suffixText: 'km',
                     ),
                   ),
                 TextField(
                   controller: note,
                   maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Note'),
+                  decoration: InputDecoration(labelText: l10n.note),
                 ),
               ],
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(
-                context,
+                dialogContext,
                 (
                   int.tryParse(minutes.text) ?? 0,
                   double.tryParse(distance.text.replaceAll(',', '.')),
                   note.text,
                 ),
               ),
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ],
         ),
       );
-      if (result == null || result.$1 <= 0) return;
+      if (result == null || result.$1 <= 0) {
+        return;
+      }
       final burned =
           (met * 3.5 * life.currentWeightKg / 200 * result.$1).round();
       await life.addActivity(
@@ -322,50 +332,53 @@ abstract final class TodayDialogs {
       final result = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
-        builder: (context) => StatefulBuilder(
-          builder: (context, setSheet) => Padding(
-            padding: EdgeInsets.fromLTRB(
-              22,
-              20,
-              22,
-              MediaQuery.viewInsetsOf(context).bottom + 22,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'How was your day?',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 7,
-                  children: [
-                    for (var i = 1; i <= 5; i++)
-                      ChoiceChip(
-                        label: Text(ActivityConstants.moodEmojis[i]),
-                        selected: mood == i,
-                        onSelected: (_) => setSheet(() => mood = i),
-                      ),
-                  ],
-                ),
-                TextField(
-                  controller: note,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Add a note'),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Save note'),
+        builder: (sheetContext) => StatefulBuilder(
+          builder: (sheetContext, setSheet) {
+            final l10n = sheetContext.l10n;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                22,
+                20,
+                22,
+                MediaQuery.viewInsetsOf(sheetContext).bottom + 22,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.howWasYourDay,
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
                   ),
-                ),
-              ],
-            ),
-          ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 7,
+                    children: [
+                      for (var i = 1; i <= 5; i++)
+                        ChoiceChip(
+                          label: Text(ActivityConstants.moodEmojis[i]),
+                          selected: mood == i,
+                          onSelected: (_) => setSheet(() => mood = i),
+                        ),
+                    ],
+                  ),
+                  TextField(
+                    controller: note,
+                    maxLines: 3,
+                    decoration: InputDecoration(labelText: l10n.addANote),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(sheetContext, true),
+                      child: Text(l10n.saveNote),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       );
       if (result == true) {

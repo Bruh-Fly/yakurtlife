@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'onboarding_plan_cards.dart';
 
@@ -57,7 +58,8 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final meals = _mealLabels(widget.meals);
+    final l10n = context.l10n;
+    final meals = _mealLabels(l10n, widget.meals);
     return Column(
       children: [
         Expanded(
@@ -65,7 +67,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
             padding: const EdgeInsets.fromLTRB(22, 25, 22, 20),
             children: [
               Text(
-                'KẾ HOẠCH CỦA BẠN',
+                l10n.planEyebrow,
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -75,7 +77,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
               ),
               const SizedBox(height: 8),
               Text(
-                '${widget.name}, kế hoạch đã sẵn sàng',
+                l10n.planReadyTitle(widget.name),
                 style: Theme.of(context)
                     .textTheme
                     .headlineMedium
@@ -83,14 +85,17 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
               ),
               const SizedBox(height: 6),
               Text(
-                '${_goalName(widget.goal)} · Nhịp độ ${_rateName(widget.rate).toLowerCase()}',
+                l10n.planGoalPaceSubtitle(
+                  L10nHelpers.goalName(l10n, widget.goal),
+                  L10nHelpers.rateName(l10n, widget.rate).toLowerCase(),
+                ),
                 style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 23),
               OnboardingCalorieHeroCard(count: _count),
               const SizedBox(height: 18),
               Text(
-                'MỤC TIÊU DINH DƯỠNG',
+                l10n.planNutritionTarget,
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -103,7 +108,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
                 children: [
                   Expanded(
                     child: OnboardingMacroTarget(
-                      name: 'Protein',
+                      name: l10n.protein,
                       value: widget.protein,
                       color: p.protein,
                     ),
@@ -111,7 +116,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
                   const SizedBox(width: 8),
                   Expanded(
                     child: OnboardingMacroTarget(
-                      name: 'Carbs',
+                      name: l10n.carbs,
                       value: widget.carbs,
                       color: p.carbs,
                     ),
@@ -119,7 +124,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
                   const SizedBox(width: 8),
                   Expanded(
                     child: OnboardingMacroTarget(
-                      name: 'Fat',
+                      name: l10n.fat,
                       value: widget.fat,
                       color: p.fat,
                     ),
@@ -140,7 +145,7 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
                 const SizedBox(height: 12),
               ],
               Text(
-                'Đây là mức ước tính ban đầu. Hãy điều chỉnh theo cảm nhận và hướng dẫn chuyên môn khi cần.',
+                l10n.planDisclaimer,
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -166,29 +171,16 @@ class _OnboardingPlanResultState extends State<OnboardingPlanResult>
     }
   }
 
-  List<String> _mealLabels(int count) => switch (count) {
-        2 => ['Bữa sáng', 'Bữa tối'],
-        4 => ['Bữa sáng', 'Bữa trưa', 'Bữa phụ', 'Bữa tối'],
+  List<String> _mealLabels(AppLocalizations l10n, int count) => switch (count) {
+        2 => [l10n.breakfast, l10n.dinner],
+        4 => [l10n.breakfast, l10n.lunch, l10n.snacks, l10n.dinner],
         5 => [
-            'Bữa sáng',
-            'Bữa phụ sáng',
-            'Bữa trưa',
-            'Bữa phụ chiều',
-            'Bữa tối'
+            l10n.breakfast,
+            l10n.morningSnack,
+            l10n.lunch,
+            l10n.afternoonSnack,
+            l10n.dinner,
           ],
-        _ => ['Bữa sáng', 'Bữa trưa', 'Bữa tối'],
-      };
-
-  String _goalName(String goal) => switch (goal) {
-        'lose_weight' => 'Giảm cân',
-        'gain_weight' => 'Tăng cân',
-        'build_muscle' => 'Tăng cơ',
-        _ => 'Duy trì cân nặng',
-      };
-
-  String _rateName(String rate) => switch (rate) {
-        'slow' => 'từ từ',
-        'fast' => 'nhanh hơn',
-        _ => 'ổn định',
+        _ => [l10n.breakfast, l10n.lunch, l10n.dinner],
       };
 }

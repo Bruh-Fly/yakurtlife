@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/recipe_constants.dart';
-import '../../services/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 class RecipeOnboardingWizard extends StatelessWidget {
@@ -25,6 +24,7 @@ class RecipeOnboardingWizard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(26, 18, 26, 18),
@@ -74,10 +74,10 @@ class RecipeOnboardingWizard extends StatelessWidget {
                 onPressed: onContinue,
                 child: Text(
                   step == 0
-                      ? context.tr('Get Started', 'Bắt đầu')
+                      ? l10n.getStarted
                       : step == 3
-                          ? context.tr('Show me recipes', 'Xem công thức')
-                          : context.tr('Continue', 'Tiếp tục'),
+                          ? l10n.showMeRecipes
+                          : l10n.continueBtn,
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -106,6 +106,7 @@ class _WelcomePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -126,7 +127,7 @@ class _WelcomePanel extends StatelessWidget {
         ),
         const SizedBox(height: 32),
         Text(
-          context.tr('Welcome to recipes!', 'Chào mừng đến với công thức!'),
+          l10n.welcomeToRecipes,
           textAlign: TextAlign.center,
           style: Theme.of(context)
               .textTheme
@@ -135,19 +136,13 @@ class _WelcomePanel extends StatelessWidget {
         ),
         const SizedBox(height: 15),
         Text(
-          context.tr(
-            'Transform your cooking experience into a delightful and rewarding adventure.',
-            'Biến việc nấu ăn thành một hành trình thú vị và bổ ích.',
-          ),
+          l10n.recipesIntro1,
           textAlign: TextAlign.center,
           style: TextStyle(color: p.textSecondary, fontSize: 17, height: 1.35),
         ),
         const SizedBox(height: 25),
         Text(
-          context.tr(
-            'Let’s start by answering a few quick questions about your cooking habits and preferences.',
-            'Hãy trả lời vài câu hỏi ngắn về thói quen và sở thích nấu ăn của bạn.',
-          ),
+          l10n.recipesIntro2,
           textAlign: TextAlign.center,
           style: TextStyle(color: p.textSecondary, fontSize: 15, height: 1.4),
         ),
@@ -170,6 +165,7 @@ class _QuestionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final options = switch (step) {
       1 => const [
           ('🥄', 'Beginner', 'I am learning the basics'),
@@ -193,18 +189,9 @@ class _QuestionPanel extends StatelessWidget {
       children: [
         Text(
           switch (step) {
-            1 => context.tr(
-                'What is your cooking level?',
-                'Trình độ nấu ăn của bạn?',
-              ),
-            2 => context.tr(
-                'How much time do you have?',
-                'Bạn có bao nhiêu thời gian?',
-              ),
-            _ => context.tr(
-                'What kind of food do you prefer?',
-                'Bạn thích loại món ăn nào?',
-              ),
+            1 => l10n.cookingLevelQuestion,
+            2 => l10n.cookingTimeQuestion,
+            _ => l10n.foodPrefQuestion,
           },
           style: Theme.of(context)
               .textTheme
@@ -212,25 +199,14 @@ class _QuestionPanel extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
-        Text(
-          context.tr(
-            'You can change these preferences any time.',
-            'Bạn có thể thay đổi lựa chọn này bất cứ lúc nào.',
-          ),
-          style: TextStyle(color: p.textSecondary),
-        ),
+        Text(l10n.canChangePrefsAnytime,
+            style: TextStyle(color: p.textSecondary)),
         const SizedBox(height: 22),
         for (final option in options)
           _WizardOptionTile(
             emoji: option.$1,
-            title: context.tr(
-              option.$2,
-              RecipeConstants.recipeVietnamese(option.$2),
-            ),
-            subtitle: context.tr(
-              option.$3,
-              RecipeConstants.recipeVietnamese(option.$3),
-            ),
+            title: L10nHelpers.recipeTerm(l10n, option.$2),
+            subtitle: L10nHelpers.recipeTerm(l10n, option.$3),
             selected: selectedValue == option.$2,
             onTap: () => onSelect(option.$2),
           ),

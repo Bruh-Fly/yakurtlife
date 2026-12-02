@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 class OnboardingChoiceOption {
   const OnboardingChoiceOption(this.value, this.title, this.detail, this.icon);
 
@@ -14,207 +16,209 @@ class OnboardingConstants {
 
   static const int totalPages = 15;
 
-  static const List<OnboardingChoiceOption> goalOptions = [
-    OnboardingChoiceOption(
-      'lose_weight',
-      'Giảm cân',
-      'Giảm mỡ theo nhịp độ phù hợp',
-      Icons.trending_down_rounded,
-    ),
-    OnboardingChoiceOption(
-      'eat_healthier',
-      'Duy trì cân nặng',
-      'Ăn uống cân bằng mỗi ngày',
-      Icons.balance_rounded,
-    ),
-    OnboardingChoiceOption(
-      'gain_weight',
-      'Tăng cân',
-      'Tăng cân và khối lượng lành mạnh',
-      Icons.trending_up_rounded,
-    ),
-  ];
+  static List<OnboardingChoiceOption> goalOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          'lose_weight',
+          l10n.loseWeight,
+          l10n.optGoalLoseDetail,
+          Icons.trending_down_rounded,
+        ),
+        OnboardingChoiceOption(
+          'eat_healthier',
+          l10n.optGoalMaintain,
+          l10n.optGoalMaintainDetail,
+          Icons.balance_rounded,
+        ),
+        OnboardingChoiceOption(
+          'gain_weight',
+          l10n.gainWeight,
+          l10n.optGoalGainDetail,
+          Icons.trending_up_rounded,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> rateOptions = [
-    OnboardingChoiceOption(
-      'slow',
-      'Từ từ',
-      'Mức điều chỉnh nhỏ, dễ duy trì',
-      Icons.spa_outlined,
-    ),
-    OnboardingChoiceOption(
-      'moderate',
-      'Ổn định',
-      'Cân bằng giữa tiến độ và thói quen',
-      Icons.directions_walk_outlined,
-    ),
-    OnboardingChoiceOption(
-      'fast',
-      'Nhanh hơn',
-      'Mức điều chỉnh lớn hơn',
-      Icons.bolt_outlined,
-    ),
-  ];
+  static List<OnboardingChoiceOption> rateOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          'slow',
+          l10n.optRateSlow,
+          l10n.optRateSlowDetail,
+          Icons.spa_outlined,
+        ),
+        OnboardingChoiceOption(
+          'moderate',
+          l10n.optRateModerate,
+          l10n.optRateModerateDetail,
+          Icons.directions_walk_outlined,
+        ),
+        OnboardingChoiceOption(
+          'fast',
+          l10n.optRateFast,
+          l10n.optRateFastDetail,
+          Icons.bolt_outlined,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> sexOptions = [
-    OnboardingChoiceOption(
-      'female',
-      'Nữ',
-      'Dùng công thức sinh lý nữ',
-      Icons.female_rounded,
-    ),
-    OnboardingChoiceOption(
-      'male',
-      'Nam',
-      'Dùng công thức sinh lý nam',
-      Icons.male_rounded,
-    ),
-  ];
+  static List<OnboardingChoiceOption> sexOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          'female',
+          l10n.female,
+          l10n.optSexFemaleDetail,
+          Icons.female_rounded,
+        ),
+        OnboardingChoiceOption(
+          'male',
+          l10n.male,
+          l10n.optSexMaleDetail,
+          Icons.male_rounded,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> activityOptions = [
-    OnboardingChoiceOption(
-      'sedentary',
-      'Ít vận động',
-      'Ngồi nhiều, ít tập thể dục',
-      Icons.weekend_outlined,
-    ),
-    OnboardingChoiceOption(
-      'light',
-      'Vận động nhẹ',
-      'Tập khoảng 1–3 ngày mỗi tuần',
-      Icons.directions_walk_outlined,
-    ),
-    OnboardingChoiceOption(
-      'moderate',
-      'Vừa phải',
-      'Tập khoảng 3–5 ngày mỗi tuần',
-      Icons.directions_bike_outlined,
-    ),
-    OnboardingChoiceOption(
-      'active',
-      'Năng động',
-      'Tập cường độ cao 6–7 ngày mỗi tuần',
-      Icons.fitness_center_outlined,
-    ),
-    OnboardingChoiceOption(
-      'very_active',
-      'Rất năng động',
-      'Công việc thể lực và thường xuyên tập',
-      Icons.bolt_outlined,
-    ),
-  ];
+  static List<OnboardingChoiceOption> activityOptions(AppLocalizations l10n) =>
+      [
+        OnboardingChoiceOption(
+          'sedentary',
+          l10n.sedentary,
+          l10n.optActSedentaryDetail,
+          Icons.weekend_outlined,
+        ),
+        OnboardingChoiceOption(
+          'light',
+          l10n.light,
+          l10n.optActLightDetail,
+          Icons.directions_walk_outlined,
+        ),
+        OnboardingChoiceOption(
+          'moderate',
+          l10n.moderate,
+          l10n.optActModerateDetail,
+          Icons.directions_bike_outlined,
+        ),
+        OnboardingChoiceOption(
+          'active',
+          l10n.active,
+          l10n.optActActiveDetail,
+          Icons.fitness_center_outlined,
+        ),
+        OnboardingChoiceOption(
+          'very_active',
+          l10n.veryActive,
+          l10n.optActVeryActiveDetail,
+          Icons.bolt_outlined,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> dietOptions = [
-    OnboardingChoiceOption(
-      'none',
-      'Không hạn chế',
-      'Tôi ăn đa dạng thực phẩm',
-      Icons.restaurant_menu_outlined,
-    ),
-    OnboardingChoiceOption(
-      'vegetarian',
-      'Ăn chay',
-      'Không ăn thịt',
-      Icons.eco_outlined,
-    ),
-    OnboardingChoiceOption(
-      'vegan',
-      'Thuần chay',
-      'Không dùng sản phẩm động vật',
-      Icons.spa_outlined,
-    ),
-    OnboardingChoiceOption(
-      'gluten_free',
-      'Không gluten',
-      'Hạn chế lúa mì và gluten',
-      Icons.grain_outlined,
-    ),
-    OnboardingChoiceOption(
-      'dairy_free',
-      'Không sữa',
-      'Tránh sữa và sản phẩm từ sữa',
-      Icons.water_drop_outlined,
-    ),
-  ];
+  static List<OnboardingChoiceOption> dietOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          'none',
+          l10n.noPreference,
+          l10n.optDietNoneDetail,
+          Icons.restaurant_menu_outlined,
+        ),
+        OnboardingChoiceOption(
+          'vegetarian',
+          l10n.vegetarian,
+          l10n.optDietVegetarianDetail,
+          Icons.eco_outlined,
+        ),
+        OnboardingChoiceOption(
+          'vegan',
+          l10n.vegan,
+          l10n.optDietVeganDetail,
+          Icons.spa_outlined,
+        ),
+        OnboardingChoiceOption(
+          'gluten_free',
+          l10n.glutenFree,
+          l10n.optDietGlutenFreeDetail,
+          Icons.grain_outlined,
+        ),
+        OnboardingChoiceOption(
+          'dairy_free',
+          l10n.dairyFree,
+          l10n.optDietDairyFreeDetail,
+          Icons.water_drop_outlined,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> mealsOptions = [
-    OnboardingChoiceOption(
-      '2',
-      '2 bữa',
-      'Các bữa lớn hơn',
-      Icons.looks_two_outlined,
-    ),
-    OnboardingChoiceOption(
-      '3',
-      '3 bữa',
-      'Sáng, trưa và tối',
-      Icons.looks_3_outlined,
-    ),
-    OnboardingChoiceOption(
-      '4',
-      '4 bữa',
-      'Chia đều trong ngày',
-      Icons.looks_4_outlined,
-    ),
-    OnboardingChoiceOption(
-      '5',
-      '5 bữa trở lên',
-      'Nhiều bữa nhỏ',
-      Icons.more_horiz_rounded,
-    ),
-  ];
+  static List<OnboardingChoiceOption> mealsOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          '2',
+          l10n.optMeals2,
+          l10n.optMeals2Detail,
+          Icons.looks_two_outlined,
+        ),
+        OnboardingChoiceOption(
+          '3',
+          l10n.optMeals3,
+          l10n.optMeals3Detail,
+          Icons.looks_3_outlined,
+        ),
+        OnboardingChoiceOption(
+          '4',
+          l10n.optMeals4,
+          l10n.optMeals4Detail,
+          Icons.looks_4_outlined,
+        ),
+        OnboardingChoiceOption(
+          '5',
+          l10n.optMeals5,
+          l10n.optMeals5Detail,
+          Icons.more_horiz_rounded,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> exerciseOptions = [
-    OnboardingChoiceOption(
-      'never',
-      'Hiếm khi',
-      'Chưa có lịch tập cố định',
-      Icons.self_improvement_outlined,
-    ),
-    OnboardingChoiceOption(
-      '1_2',
-      '1–2 buổi',
-      'Thỉnh thoảng vận động',
-      Icons.looks_two_outlined,
-    ),
-    OnboardingChoiceOption(
-      '3_4',
-      '3–4 buổi',
-      'Có lịch tập đều đặn',
-      Icons.calendar_today_outlined,
-    ),
-    OnboardingChoiceOption(
-      '5_plus',
-      '5 buổi trở lên',
-      'Tập luyện thường xuyên',
-      Icons.bolt_outlined,
-    ),
-  ];
+  static List<OnboardingChoiceOption> exerciseOptions(AppLocalizations l10n) =>
+      [
+        OnboardingChoiceOption(
+          'never',
+          l10n.optExNever,
+          l10n.optExNeverDetail,
+          Icons.self_improvement_outlined,
+        ),
+        OnboardingChoiceOption(
+          '1_2',
+          l10n.optEx12,
+          l10n.optEx12Detail,
+          Icons.looks_two_outlined,
+        ),
+        OnboardingChoiceOption(
+          '3_4',
+          l10n.optEx34,
+          l10n.optEx34Detail,
+          Icons.calendar_today_outlined,
+        ),
+        OnboardingChoiceOption(
+          '5_plus',
+          l10n.optEx5Plus,
+          l10n.optEx5PlusDetail,
+          Icons.bolt_outlined,
+        ),
+      ];
 
-  static const List<OnboardingChoiceOption> sleepOptions = [
-    OnboardingChoiceOption(
-      'less_6',
-      'Dưới 6 giờ',
-      'Thường ngủ muộn hoặc ít ngủ',
-      Icons.nights_stay_outlined,
-    ),
-    OnboardingChoiceOption(
-      '6_7',
-      '6–7 giờ',
-      'Thời lượng ngủ vừa phải',
-      Icons.bed_outlined,
-    ),
-    OnboardingChoiceOption(
-      '7_8',
-      '7–8 giờ',
-      'Khoảng thời gian phổ biến',
-      Icons.bedtime_outlined,
-    ),
-    OnboardingChoiceOption(
-      '8_plus',
-      'Trên 8 giờ',
-      'Thời gian nghỉ ngơi dài hơn',
-      Icons.hotel_outlined,
-    ),
-  ];
+  static List<OnboardingChoiceOption> sleepOptions(AppLocalizations l10n) => [
+        OnboardingChoiceOption(
+          'less_6',
+          l10n.optSleepLess6,
+          l10n.optSleepLess6Detail,
+          Icons.nights_stay_outlined,
+        ),
+        OnboardingChoiceOption(
+          '6_7',
+          l10n.optSleep67,
+          l10n.optSleep67Detail,
+          Icons.bed_outlined,
+        ),
+        OnboardingChoiceOption(
+          '7_8',
+          l10n.optSleep78,
+          l10n.optSleep78Detail,
+          Icons.bedtime_outlined,
+        ),
+        OnboardingChoiceOption(
+          '8_plus',
+          l10n.optSleep8Plus,
+          l10n.optSleep8PlusDetail,
+          Icons.hotel_outlined,
+        ),
+      ];
 }

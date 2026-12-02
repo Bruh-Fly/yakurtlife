@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../models/recipe.dart';
 import '../providers/lifestyle_provider.dart';
-import '../services/app_text.dart';
 import '../services/recipe_filter.dart';
 import '../services/recipe_service.dart';
 import 'recipes/ingredient_recipes_sheet.dart';
@@ -30,7 +30,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
   List<Recipe> _recipes = [];
   final Map<String, Recipe> _seen = {};
   String _area = 'Vietnamese';
-  String _error = '';
+  String _errorKey = '';
   bool _loading = true;
   bool _favorites = false;
   bool _wizard = false;
@@ -144,10 +144,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = context.tr(
-            'Could not reach the recipe catalog. Check your internet connection.',
-            'Không kết nối được danh sách món ăn. Hãy kiểm tra Internet.',
-          );
+          _errorKey = 'catalog';
         });
       }
     }
@@ -159,7 +156,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
     setState(() {
       _favorites = false;
       _filters.clear();
-      _error = '';
+      _errorKey = '';
       _loading = true;
     });
     await _loadAreas(forceRefresh: true);
@@ -167,8 +164,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
 
   Future<void> _loadCatalog(
     Future<List<Recipe>> Function() fetcher,
-    String errorEn,
-    String errorVi,
+    String errorKey,
   ) async {
     final generation = ++_catalogGeneration;
     setState(() => _loading = true);
@@ -181,7 +177,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
             _seen[r.id] = r;
           }
           _loading = false;
-          _error = '';
+          _errorKey = '';
         });
         _localizeCatalogTitles(list, generation);
       }
@@ -189,7 +185,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
       if (mounted && generation == _catalogGeneration) {
         setState(() {
           _loading = false;
-          _error = context.tr(errorEn, errorVi);
+          _errorKey = errorKey;
         });
       }
     }
@@ -198,15 +194,13 @@ class _RecipesScreenState extends State<RecipesScreen> {
   Future<void> _loadArea(String area, {bool forceRefresh = false}) =>
       _loadCatalog(
         () => _service.byArea(area, forceRefresh: forceRefresh),
-        'Could not load these recipes. Try again.',
-        'Không tải được công thức. Hãy thử lại.',
+        'area',
       );
 
   Future<void> _loadCategory(String category, {bool forceRefresh = false}) =>
       _loadCatalog(
         () => _service.byCategory(category, forceRefresh: forceRefresh),
-        'Could not load this category. Try again.',
-        'Không tải được danh mục này. Hãy thử lại.',
+        'category',
       );
 
   Future<void> _searchRecipes(String value) async {
@@ -216,8 +210,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
     }
     await _loadCatalog(
       () => _service.search(value.trim()),
-      'Online search is temporarily unavailable.',
-      'Tìm kiếm trực tuyến hiện không khả dụng.',
+      'search',
     );
   }
 
@@ -281,6 +274,14 @@ class _RecipesScreenState extends State<RecipesScreen> {
         category: recipe.sourceCategory ?? recipe.category,
       );
 
+  String _errorMessage(AppLocalizations l10n) => switch (_errorKey) {
+        'catalog' => l10n.recipeCatalogError,
+        'area' => l10n.recipeLoadError,
+        'category' => l10n.recipeCategoryError,
+        'search' => l10n.recipeSearchError,
+        _ => '',
+      };
+
   @override
   Widget build(BuildContext context) {
     final life = context.watch<LifestyleProvider>();
@@ -313,7 +314,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
     return RecipeCatalogView(
       searchController: _search,
       area: _area,
-      error: _error,
+      error: _errorMessage(context.l10n),
       loading: _loading,
       favorites: _favorites,
       hasActiveFilters: _filters.values.any((v) => v.isNotEmpty),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../theme/app_theme.dart';
 
@@ -16,14 +17,7 @@ class MoodNoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    const moodLabels = [
-      '',
-      'Not great',
-      'Okay',
-      'Good',
-      'Very good',
-      'Excellent',
-    ];
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Container(
@@ -37,22 +31,20 @@ class MoodNoteCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'How was your day?',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    l10n.howWasYourDay,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 TextButton(
                   onPressed: onEditNote,
-                  child: Text(life.note.isEmpty ? 'Add Note' : 'Edit'),
+                  child: Text(life.note.isEmpty ? l10n.addNote : l10n.edit),
                 ),
               ],
             ),
             Text(
-              life.mood == 0
-                  ? 'Track your health & feelings'
-                  : moodLabels[life.mood.clamp(0, 5)],
+              L10nHelpers.moodLabel(l10n, life.mood),
               style: TextStyle(color: p.textSecondary),
             ),
             if (life.note.isNotEmpty)

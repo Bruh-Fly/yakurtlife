@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../constants/onboarding_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'onboarding_header.dart';
 
@@ -56,7 +57,7 @@ class OnboardingChoiceQuestion extends StatelessWidget {
                 ),
               const SizedBox(height: 8),
               Text(
-                'Thông tin này chỉ dùng để cá nhân hóa mục tiêu của bạn.',
+                context.l10n.onboardingPrivacyHint,
                 style: TextStyle(
                   color: p.textSecondary,
                   fontSize: 10,
@@ -88,71 +89,76 @@ class _ChoiceOptionTile extends StatelessWidget {
     final p = context.palette;
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 170),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            color: isSelected ? p.brandSoft : p.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: isSelected ? p.brand.withValues(alpha: .65) : p.outline,
-              width: isSelected ? 1.4 : 1,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '${option.title}. ${option.detail}',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 170),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              color: isSelected ? p.brandSoft : p.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: isSelected ? p.brand.withValues(alpha: .65) : p.outline,
+                width: isSelected ? 1.4 : 1,
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? p.brand.withValues(alpha: .12)
-                      : p.surfaceRaised,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  option.icon,
-                  color: isSelected ? p.brand : p.textSecondary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      option.title,
-                      style: TextStyle(
-                        color: p.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      option.detail,
-                      style: TextStyle(color: p.textSecondary, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                width: 21,
-                height: 21,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? p.brand : p.outline,
-                    width: isSelected ? 6 : 1.5,
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? p.brand.withValues(alpha: .12)
+                        : p.surfaceRaised,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    option.icon,
+                    color: isSelected ? p.brand : p.textSecondary,
+                    size: 20,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        option.title,
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        option.detail,
+                        style: TextStyle(color: p.textSecondary, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 21,
+                  height: 21,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected ? p.brand : p.outline,
+                      width: isSelected ? 6 : 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -174,18 +180,18 @@ class OnboardingNameQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(22, 32, 22, 18),
             children: [
-              const OnboardingQuestionIntro(
-                eyebrow: 'CÁ NHÂN HÓA',
+              OnboardingQuestionIntro(
+                eyebrow: l10n.onboardingEyebrowPersonal,
                 icon: Icons.waving_hand_outlined,
-                title: 'Bạn muốn được gọi là gì?',
-                subtitle:
-                    'Tên của bạn sẽ xuất hiện trong lời chào và kế hoạch.',
+                title: l10n.onboardingNameTitle,
+                subtitle: l10n.onboardingNameSubtitle,
               ),
               const SizedBox(height: 25),
               TextField(
@@ -193,9 +199,9 @@ class OnboardingNameQuestion extends StatelessWidget {
                 onChanged: onChanged,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 40,
-                decoration: const InputDecoration(
-                  labelText: 'Tên của bạn',
-                  hintText: 'Nhập tên',
+                decoration: InputDecoration(
+                  labelText: l10n.onboardingNameLabel,
+                  hintText: l10n.onboardingNameHint,
                 ),
               ),
             ],
@@ -222,11 +228,12 @@ class OnboardingWelcomeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Column(
       children: [
         Expanded(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -244,13 +251,16 @@ class OnboardingWelcomeStep extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    'Chào mừng${name.isEmpty ? '' : ','}',
+                    name.isEmpty
+                        ? l10n.onboardingWelcomePlain
+                        : l10n.onboardingWelcomeGreeting,
                     style: TextStyle(color: p.textSecondary, fontSize: 16),
                   ),
                   if (name.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       name,
+                      textAlign: TextAlign.center,
                       style: Theme.of(context)
                           .textTheme
                           .headlineLarge
@@ -259,7 +269,7 @@ class OnboardingWelcomeStep extends StatelessWidget {
                   ],
                   const SizedBox(height: 12),
                   Text(
-                    'Hãy hoàn thiện vài thông tin để tạo kế hoạch phù hợp với bạn.',
+                    l10n.onboardingWelcomeMessage,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: p.textSecondary,

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/app_text.dart';
 import '../../services/recipe_service.dart';
 import '../../theme/app_theme.dart';
 
@@ -14,20 +14,14 @@ Future<void> showRecipeDetailSheet(
   required RecipeService recipeService,
   required LifestyleProvider life,
 }) async {
+  final l10n = context.l10n;
   final source = await recipeService.details(summary.id);
   if (!context.mounted) {
     return;
   }
   if (source == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.tr(
-            'Recipe details are unavailable.',
-            'Chi tiết công thức hiện không khả dụng.',
-          ),
-        ),
-      ),
+      SnackBar(content: Text(l10n.recipeDetailsUnavailable)),
     );
     return;
   }
@@ -78,14 +72,7 @@ Future<void> showRecipeDetailSheet(
                   .map((e) => e.$2.isEmpty ? e.$1 : '${e.$1} · ${e.$2}'),
             );
             ScaffoldMessenger.of(sheet).showSnackBar(
-              SnackBar(
-                content: Text(
-                  sheet.tr(
-                    'Ingredients added to your grocery list.',
-                    'Đã thêm nguyên liệu vào danh sách mua sắm.',
-                  ),
-                ),
-              ),
+              SnackBar(content: Text(sheet.l10n.ingredientsAddedToast)),
             );
           },
         );
@@ -110,6 +97,7 @@ class _RecipeDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final steps = recipe.instructions
         .split(RegExp(r'\r?\n|(?<=[.!?])\s+(?=[A-Z0-9])'))
         .where((s) => s.trim().isNotEmpty)
@@ -146,27 +134,21 @@ class _RecipeDetailBody extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
               Text(
-                '${recipe.area} · ${recipe.category}',
+                '${L10nHelpers.countryName(l10n, recipe.area)} · ${recipe.category}',
                 style: TextStyle(color: p.textSecondary),
               ),
               if (translating || translationFailed) ...[
                 const SizedBox(height: 10),
                 Text(
                   translating
-                      ? context.tr(
-                          'Translating recipe…',
-                          'Đang dịch công thức…',
-                        )
-                      : context.tr(
-                          'Translation unavailable; showing the original.',
-                          'Chưa dịch được; đang hiển thị nội dung gốc.',
-                        ),
+                      ? l10n.translatingRecipe
+                      : l10n.translationUnavailable,
                   style: TextStyle(color: p.textSecondary),
                 ),
               ],
               const SizedBox(height: 19),
               Text(
-                context.tr('Ingredients', 'Nguyên liệu'),
+                l10n.ingredients,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               for (final item in recipe.ingredients)
@@ -182,7 +164,7 @@ class _RecipeDetailBody extends StatelessWidget {
                 ),
               const SizedBox(height: 10),
               Text(
-                context.tr('Cooking steps', 'Các bước nấu'),
+                l10n.cookingSteps,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -196,7 +178,7 @@ class _RecipeDetailBody extends StatelessWidget {
                 ),
               if (recipe.source != null && recipe.source!.isNotEmpty)
                 SelectableText(
-                  '${context.tr('Source', 'Nguồn')}: ${recipe.source}',
+                  '${l10n.sourceLabel}: ${recipe.source}',
                   style: TextStyle(fontSize: 11, color: p.textSecondary),
                 ),
               const SizedBox(height: 14),
@@ -205,20 +187,12 @@ class _RecipeDetailBody extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onAddIngredients,
                   icon: const Icon(Icons.add_shopping_cart),
-                  label: Text(
-                    context.tr(
-                      'Add ingredients to basket',
-                      'Thêm nguyên liệu vào giỏ',
-                    ),
-                  ),
+                  label: Text(l10n.addIngredientsToBasket),
                 ),
               ),
               const SizedBox(height: 9),
               Text(
-                context.tr(
-                  'Recipe instructions provided by TheMealDB. Nutrition information may not be available.',
-                  'Hướng dẫn từ TheMealDB. Thông tin dinh dưỡng có thể chưa có.',
-                ),
+                l10n.themealdbDetailNote,
                 style: TextStyle(color: p.textSecondary, fontSize: 11),
               ),
             ],

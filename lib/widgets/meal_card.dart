@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../l10n/l10n.dart';
 import '../models/meal_entry.dart';
 import '../theme/app_theme.dart';
 
@@ -13,6 +15,7 @@ class MealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Dismissible(
       key: ValueKey(meal.id),
       direction: DismissDirection.endToStart,
@@ -21,16 +24,26 @@ class MealCard extends StatelessWidget {
           context: context,
           builder: (dialogContext) => AlertDialog(
             backgroundColor: p.surface,
-            title: Text('Xóa món ăn?', style: TextStyle(color: p.textPrimary)),
-            content: Text('Xóa “${meal.name}” khỏi nhật ký?',
-                style: TextStyle(color: p.textSecondary)),
+            title: Text(
+              l10n.deleteMealTitle,
+              style: TextStyle(color: p.textPrimary),
+            ),
+            content: Text(
+              l10n.deleteMealConfirm(meal.name),
+              style: TextStyle(color: p.textSecondary),
+            ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text('Hủy', style: TextStyle(color: p.textSecondary))),
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(
+                  l10n.cancel,
+                  style: TextStyle(color: p.textSecondary),
+                ),
+              ),
               TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: Text('Xóa', style: TextStyle(color: p.error))),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l10n.delete, style: TextStyle(color: p.error)),
+              ),
             ],
           ),
         );
@@ -41,20 +54,22 @@ class MealCard extends StatelessWidget {
       },
       onDismissed: (_) {},
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 24),
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         decoration: BoxDecoration(
-            color: p.error.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(AppRadius.md)),
+          color: p.error.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
         child: Icon(Icons.delete_outline, color: p.error),
       ),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-            color: p.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md)),
+          color: p.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
         child: Row(
           children: [
             ClipRRect(
@@ -67,27 +82,42 @@ class MealCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(meal.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: p.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600)),
+                  Text(
+                    meal.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 3),
                   Text(
-                      '${meal.serving} · ${DateFormat('HH:mm').format(meal.timestamp)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.textSecondary, fontSize: 11)),
+                    '${meal.serving} · ${L10nHelpers.formatTime(context, meal.timestamp)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
                       _MacroTag(
-                          label: 'P', value: meal.protein, color: p.protein),
-                      _MacroTag(label: 'C', value: meal.carbs, color: p.carbs),
-                      _MacroTag(label: 'F', value: meal.fat, color: p.fat),
+                        label: 'P',
+                        value: meal.protein,
+                        color: p.protein,
+                      ),
+                      _MacroTag(
+                        label: 'C',
+                        value: meal.carbs,
+                        color: p.carbs,
+                      ),
+                      _MacroTag(
+                        label: 'F',
+                        value: meal.fat,
+                        color: p.fat,
+                      ),
                     ],
                   ),
                 ],
@@ -97,14 +127,19 @@ class MealCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${meal.calories}',
-                    style: TextStyle(
-                        color: p.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()])),
-                Text('kcal',
-                    style: TextStyle(color: p.textSecondary, fontSize: 10)),
+                Text(
+                  L10nHelpers.formatInt(context, meal.calories),
+                  style: TextStyle(
+                    color: p.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Text(
+                  l10n.kcal,
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
+                ),
               ],
             ),
           ],
@@ -155,8 +190,12 @@ String _foodCharacter(String name) {
 }
 
 class _MacroTag extends StatelessWidget {
-  const _MacroTag(
-      {required this.label, required this.value, required this.color});
+  const _MacroTag({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
   final String label;
   final double value;
   final Color color;

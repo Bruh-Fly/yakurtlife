@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/app_text.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'pro_screen.dart';
 import 'profile_screen.dart';
@@ -58,22 +58,22 @@ class _MainScreenState extends State<MainScreen> {
             NavigationDestination(
               icon: const Icon(Icons.bookmark_border),
               selectedIcon: const Icon(Icons.bookmark),
-              label: context.tr('Diary', 'Nhật ký'),
+              label: context.l10n.navDiary,
             ),
             NavigationDestination(
               icon: const Icon(Icons.restaurant_menu_outlined),
               selectedIcon: const Icon(Icons.restaurant_menu),
-              label: context.tr('Recipes', 'Công thức'),
+              label: context.l10n.navRecipes,
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline),
               selectedIcon: const Icon(Icons.person),
-              label: context.tr('Profile', 'Hồ sơ'),
+              label: context.l10n.navProfile,
             ),
             NavigationDestination(
               icon: const Icon(Icons.workspace_premium_outlined),
               selectedIcon: const Icon(Icons.workspace_premium),
-              label: context.tr('Pro', 'Pro'),
+              label: context.l10n.navPro,
             ),
           ],
         ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/recipe_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 import 'recipe_tile.dart';
 
@@ -54,6 +54,7 @@ class RecipeCatalogView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return SafeArea(
       bottom: false,
       child: RefreshIndicator(
@@ -78,10 +79,7 @@ class RecipeCatalogView extends StatelessWidget {
                   TextField(
                     controller: searchController,
                     decoration: InputDecoration(
-                      hintText: context.tr(
-                        'Search recipes around the world',
-                        'Tìm công thức trên khắp thế giới',
-                      ),
+                      hintText: l10n.searchRecipesHint,
                       prefixIcon: const Icon(Icons.search),
                       filled: true,
                       fillColor: p.surface,
@@ -102,12 +100,7 @@ class RecipeCatalogView extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.document_scanner_outlined),
-                    label: Text(
-                      context.tr(
-                        'Find recipes from an ingredient photo',
-                        'Tìm món từ ảnh nguyên liệu',
-                      ),
-                    ),
+                    label: Text(l10n.findRecipesFromPhoto),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(46),
                       shape: RoundedRectangleBorder(
@@ -129,10 +122,12 @@ class RecipeCatalogView extends StatelessWidget {
                   const SizedBox(height: 20),
                   Text(
                     favorites
-                        ? context.tr('My Favorites', 'Món yêu thích')
+                        ? l10n.myFavorites
                         : searchController.text.isEmpty
-                            ? '${context.tr('Recipes from', 'Công thức từ')} ${RecipeConstants.countryLabel(context, area)}'
-                            : context.tr('Search results', 'Kết quả tìm kiếm'),
+                            ? l10n.recipesFromCountry(
+                                L10nHelpers.countryName(l10n, area),
+                              )
+                            : l10n.searchResults,
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
@@ -142,10 +137,7 @@ class RecipeCatalogView extends StatelessWidget {
                   ..._buildBody(context),
                   const SizedBox(height: 15),
                   Text(
-                    context.tr(
-                      'Recipe data by TheMealDB · nutrition values are not supplied for every recipe.',
-                      'Dữ liệu công thức từ TheMealDB · không phải món nào cũng có thông tin dinh dưỡng.',
-                    ),
+                    l10n.themealdbFooter,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: p.textSecondary, fontSize: 10),
                   ),
@@ -160,16 +152,14 @@ class RecipeCatalogView extends StatelessWidget {
 
   List<Widget> _buildBody(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     if (error.isNotEmpty) {
       return [
         Center(
           child: Column(
             children: [
               Text(error, style: TextStyle(color: p.textSecondary)),
-              TextButton(
-                onPressed: onRetry,
-                child: Text(context.tr('Retry', 'Thử lại')),
-              ),
+              TextButton(onPressed: onRetry, child: Text(l10n.retry)),
             ],
           ),
         ),
@@ -189,13 +179,7 @@ class RecipeCatalogView extends StatelessWidget {
           padding: const EdgeInsets.all(25),
           child: Center(
             child: Text(
-              favorites
-                  ? context.tr(
-                      'No favorite recipes yet.',
-                      'Bạn chưa lưu món yêu thích nào.',
-                    )
-                  : context.tr(
-                      'No recipes found.', 'Không tìm thấy công thức.'),
+              favorites ? l10n.noFavoriteRecipes : l10n.noRecipesFound,
               style: TextStyle(color: p.textSecondary),
             ),
           ),
@@ -231,11 +215,12 @@ class _CatalogHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Row(
       children: [
         Expanded(
           child: Text(
-            context.tr('Recipes', 'Công thức'),
+            l10n.navRecipes,
             style: Theme.of(context)
                 .textTheme
                 .headlineMedium
@@ -243,7 +228,7 @@ class _CatalogHeader extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: context.tr('Filter recipes', 'Lọc công thức'),
+          tooltip: l10n.filterRecipes,
           onPressed: onOpenFilters,
           icon: Icon(
             Icons.tune,
@@ -251,7 +236,7 @@ class _CatalogHeader extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: context.tr('Grocery list', 'Danh sách mua sắm'),
+          tooltip: l10n.groceryList,
           onPressed: onOpenShopping,
           icon: Badge(
             isLabelVisible: shoppingCount > 0,
@@ -276,25 +261,28 @@ class _DiscoverFavoritesTabs extends StatelessWidget {
   final VoidCallback onFavorites;
 
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            child: _TabPill(
-              name: context.tr('Discover', 'Khám phá'),
-              selected: !favorites,
-              onTap: onDiscover,
-            ),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: _TabPill(
+            name: l10n.discover,
+            selected: !favorites,
+            onTap: onDiscover,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _TabPill(
-              name: context.tr('My Favorites', 'Món yêu thích'),
-              selected: favorites,
-              onTap: onFavorites,
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _TabPill(
+            name: l10n.myFavorites,
+            selected: favorites,
+            onTap: onFavorites,
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
 
 class _TabPill extends StatelessWidget {
@@ -342,12 +330,13 @@ class _DiscoverySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 22),
         Text(
-          context.tr('Popular Categories', 'Danh mục phổ biến'),
+          l10n.popularCategories,
           style: Theme.of(context)
               .textTheme
               .titleLarge
@@ -361,16 +350,14 @@ class _DiscoverySection extends StatelessWidget {
             for (final cat in RecipeConstants.popularCategories)
               ActionChip(
                 avatar: Text(cat.$2),
-                label: Text(
-                  context.tr(cat.$1, RecipeConstants.recipeVietnamese(cat.$1)),
-                ),
+                label: Text(L10nHelpers.recipeTerm(l10n, cat.$1)),
                 onPressed: () => onSelectCategory(cat.$1),
               ),
           ],
         ),
         const SizedBox(height: 22),
         Text(
-          context.tr('Explore by country', 'Khám phá theo quốc gia'),
+          l10n.exploreByCountry,
           style: Theme.of(context)
               .textTheme
               .titleLarge
@@ -378,10 +365,7 @@ class _DiscoverySection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          context.tr(
-            'Recipe database: ${RecipeConstants.countryLabel(context, area)}',
-            'Nguồn công thức: ${RecipeConstants.countryLabel(context, area)}',
-          ),
+          l10n.recipeDatabaseLabel(L10nHelpers.countryName(l10n, area)),
           style: TextStyle(color: p.textSecondary, fontSize: 12),
         ),
       ],

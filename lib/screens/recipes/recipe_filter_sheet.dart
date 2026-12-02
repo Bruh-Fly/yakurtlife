@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/recipe_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
-import '../../services/app_text.dart';
 import '../../services/recipe_filter.dart';
 import '../../theme/app_theme.dart';
 
@@ -20,6 +20,7 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
     showDragHandle: true,
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, setSheet) {
+        final l10n = sheet.l10n;
         final matchCount = recipes
             .where((r) => RecipeFilter.matchesSelectedFilters(r, draft))
             .length;
@@ -33,13 +34,13 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                   children: [
                     Expanded(
                       child: Text(
-                        sheet.tr('Filter recipes', 'Lọc công thức'),
+                        l10n.filterRecipes,
                         style: Theme.of(sheet).textTheme.titleLarge,
                       ),
                     ),
                     TextButton(
                       onPressed: () => setSheet(draft.clear),
-                      child: Text(sheet.tr('Reset', 'Đặt lại')),
+                      child: Text(l10n.reset),
                     ),
                   ],
                 ),
@@ -49,10 +50,7 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                   children: [
                     Text(
-                      sheet.tr(
-                        'Filters match available recipe titles, categories, and ingredients.',
-                        'Bộ lọc dựa trên tên món, danh mục và nguyên liệu sẵn có.',
-                      ),
+                      l10n.filterMetadataNote,
                       style: TextStyle(
                         color: sheet.palette.textSecondary,
                         fontSize: 12,
@@ -62,10 +60,7 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                         in RecipeConstants.filterOptions.entries) ...[
                       const Divider(height: 24),
                       Text(
-                        sheet.tr(
-                          group.key,
-                          RecipeConstants.filterGroupVietnamese(group.key),
-                        ),
+                        L10nHelpers.recipeFilterGroup(l10n, group.key),
                         style: Theme.of(sheet)
                             .textTheme
                             .titleMedium
@@ -87,10 +82,7 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                                     : RecipeConstants.filterIconColor(option),
                               ),
                               label: Text(
-                                sheet.tr(
-                                  option,
-                                  RecipeConstants.recipeVietnamese(option),
-                                ),
+                                L10nHelpers.recipeTerm(l10n, option),
                               ),
                               selected:
                                   draft[group.key]?.contains(option) ?? false,
@@ -121,12 +113,7 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                     height: 52,
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(sheet, draft),
-                      child: Text(
-                        sheet.tr(
-                          'See $matchCount recipes',
-                          'Xem $matchCount công thức',
-                        ),
-                      ),
+                      child: Text(l10n.seeRecipesCount(matchCount)),
                     ),
                   ),
                 ),

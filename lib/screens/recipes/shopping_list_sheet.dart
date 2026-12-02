@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 
 void showShoppingListSheet(BuildContext context) {
@@ -32,6 +32,7 @@ class _ShoppingListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final checkedCount = state.checkedShoppingItems.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,14 +41,14 @@ class _ShoppingListBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                context.tr('Grocery list', 'Danh sách mua sắm'),
+                l10n.groceryList,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             TextButton(
               onPressed:
                   state.shoppingList.isEmpty ? null : state.clearShoppingList,
-              child: Text(context.tr('Clear all', 'Xóa tất cả')),
+              child: Text(l10n.clearAll),
             ),
           ],
         ),
@@ -63,23 +64,14 @@ class _ShoppingListBody extends StatelessWidget {
                     color: p.textSecondary,
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    context.tr(
-                      'Add ingredients from a recipe to see them here.',
-                      'Thêm nguyên liệu từ công thức để xem chúng ở đây.',
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(l10n.emptyGroceryHint, textAlign: TextAlign.center),
                 ],
               ),
             ),
           )
         else ...[
           Text(
-            context.tr(
-              '$checkedCount of ${state.shoppingList.length} items checked',
-              'Đã chọn $checkedCount/${state.shoppingList.length} món',
-            ),
+            l10n.itemsCheckedCount(checkedCount, state.shoppingList.length),
             style: TextStyle(color: p.textSecondary),
           ),
           const SizedBox(height: 8),
@@ -120,7 +112,7 @@ class _ShoppingListBody extends StatelessWidget {
                     ),
                     secondary: IconButton(
                       icon: const Icon(Icons.close_rounded),
-                      tooltip: context.tr('Remove item', 'Xóa món'),
+                      tooltip: l10n.removeItem,
                       onPressed: () => state.removeShoppingItem(item),
                     ),
                     controlAffinity: ListTileControlAffinity.leading,
@@ -136,12 +128,7 @@ class _ShoppingListBody extends StatelessWidget {
               onPressed:
                   checkedCount == 0 ? null : state.removeCheckedShoppingItems,
               icon: const Icon(Icons.done_all_rounded),
-              label: Text(
-                context.tr(
-                  'Finish shopping · remove checked',
-                  'Hoàn tất mua sắm · xóa món đã chọn',
-                ),
-              ),
+              label: Text(l10n.finishShopping),
             ),
           ),
         ],

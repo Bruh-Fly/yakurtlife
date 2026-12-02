@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/onboarding_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
-import '../../services/api_exception.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../main_screen.dart';
@@ -94,7 +94,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final pages = _buildPages();
+    final pages = _buildPages(context.l10n);
     return Scaffold(
       backgroundColor: p.background,
       body: SafeArea(
@@ -120,35 +120,34 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     );
   }
 
-  List<Widget> _buildPages() => [
+  List<Widget> _buildPages(AppLocalizations l10n) => [
         OnboardingChoiceQuestion(
-          eyebrow: 'MỤC TIÊU',
+          eyebrow: l10n.onboardingEyebrowGoal,
           icon: Icons.flag_outlined,
-          title: 'Bạn muốn hướng tới điều gì?',
-          subtitle: 'Chúng tôi sẽ cá nhân hóa kế hoạch theo mục tiêu của bạn.',
+          title: l10n.onboardingGoalTitle,
+          subtitle: l10n.onboardingGoalSubtitle,
           selected: _goal,
-          options: OnboardingConstants.goalOptions,
+          options: OnboardingConstants.goalOptions(l10n),
           onSelect: (value) => setState(() => _goal = value),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'NHỊP ĐỘ',
+          eyebrow: l10n.onboardingEyebrowRate,
           icon: Icons.speed_outlined,
-          title: 'Bạn muốn thay đổi với tốc độ nào?',
-          subtitle: 'Ước tính chỉ là điểm khởi đầu, bạn có thể điều chỉnh sau.',
+          title: l10n.onboardingRateTitle,
+          subtitle: l10n.onboardingRateSubtitle,
           selected: _rate,
-          options: OnboardingConstants.rateOptions,
+          options: OnboardingConstants.rateOptions(l10n),
           onSelect: (value) => setState(() => _rate = value),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'THÔNG TIN CƠ THỂ',
+          eyebrow: l10n.onboardingEyebrowBody,
           icon: Icons.person_outline_rounded,
-          title: 'Giới tính của bạn là gì?',
-          subtitle:
-              'Thông tin này giúp ước tính nhu cầu năng lượng phù hợp hơn.',
+          title: l10n.onboardingSexTitle,
+          subtitle: l10n.onboardingSexSubtitle,
           selected: _sex,
-          options: OnboardingConstants.sexOptions,
+          options: OnboardingConstants.sexOptions(l10n),
           onSelect: (value) => setState(() => _sex = value),
           onNext: _next,
         ),
@@ -159,24 +158,24 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         ),
         OnboardingWelcomeStep(name: _name, onNext: _next),
         OnboardingSliderQuestion(
-          eyebrow: 'THÔNG TIN CƠ THỂ',
+          eyebrow: l10n.onboardingEyebrowBody,
           icon: Icons.cake_outlined,
-          title: 'Bạn bao nhiêu tuổi?',
-          subtitle: 'Tuổi ảnh hưởng đến mức năng lượng cơ thể sử dụng.',
+          title: l10n.onboardingAgeTitle,
+          subtitle: l10n.onboardingAgeSubtitle,
           value: _age.toDouble(),
           min: 10,
           max: 80,
           divisions: 70,
-          unit: 'tuổi',
+          unit: l10n.onboardingAgeUnit,
           format: (value) => value.toInt().toString(),
           onChanged: (value) => setState(() => _age = value.toInt()),
           onNext: _next,
         ),
         OnboardingSliderQuestion(
-          eyebrow: 'THÔNG TIN CƠ THỂ',
+          eyebrow: l10n.onboardingEyebrowBody,
           icon: Icons.height_rounded,
-          title: 'Chiều cao của bạn?',
-          subtitle: 'Điều chỉnh để chọn số đo gần nhất.',
+          title: l10n.onboardingHeightTitle,
+          subtitle: l10n.onboardingHeightSubtitle,
           value: _height,
           min: 140,
           max: 220,
@@ -187,10 +186,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           onNext: _next,
         ),
         OnboardingSliderQuestion(
-          eyebrow: 'THÔNG TIN CƠ THỂ',
+          eyebrow: l10n.onboardingEyebrowBody,
           icon: Icons.monitor_weight_outlined,
-          title: 'Cân nặng hiện tại?',
-          subtitle: 'Dùng làm mốc ban đầu để theo dõi tiến trình.',
+          title: l10n.onboardingWeightTitle,
+          subtitle: l10n.onboardingWeightSubtitle,
           value: _weight,
           min: 30,
           max: 200,
@@ -201,10 +200,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           onNext: _next,
         ),
         OnboardingSliderQuestion(
-          eyebrow: 'MỤC TIÊU CỦA BẠN',
+          eyebrow: l10n.onboardingEyebrowTarget,
           icon: Icons.flag_circle_outlined,
-          title: 'Cân nặng mục tiêu?',
-          subtitle: 'Bạn có thể thay đổi mục tiêu bất cứ lúc nào.',
+          title: l10n.onboardingTargetWeightTitle,
+          subtitle: l10n.onboardingTargetWeightSubtitle,
           value: _target,
           min: 30,
           max: 200,
@@ -215,52 +214,52 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'VẬN ĐỘNG',
+          eyebrow: l10n.onboardingEyebrowActivity,
           icon: Icons.directions_run_outlined,
-          title: 'Mức độ vận động thường ngày?',
-          subtitle: 'Hãy chọn mức gần nhất với lịch sinh hoạt của bạn.',
+          title: l10n.onboardingActivityTitle,
+          subtitle: l10n.onboardingActivitySubtitle,
           selected: _activity,
-          options: OnboardingConstants.activityOptions,
+          options: OnboardingConstants.activityOptions(l10n),
           onSelect: (value) => setState(() => _activity = value),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'THÓI QUEN ĂN UỐNG',
+          eyebrow: l10n.onboardingEyebrowDiet,
           icon: Icons.restaurant_outlined,
-          title: 'Bạn có chế độ ăn đặc biệt?',
-          subtitle: 'Chọn lựa chọn phù hợp nhất với bạn.',
+          title: l10n.onboardingDietTitle,
+          subtitle: l10n.onboardingDietSubtitle,
           selected: _diet,
-          options: OnboardingConstants.dietOptions,
+          options: OnboardingConstants.dietOptions(l10n),
           onSelect: (value) => setState(() => _diet = value),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'LỊCH ĂN',
+          eyebrow: l10n.onboardingEyebrowMeals,
           icon: Icons.restaurant_menu_outlined,
-          title: 'Bạn thường ăn mấy bữa một ngày?',
-          subtitle: 'Kế hoạch sẽ chia mục tiêu calo theo số bữa này.',
+          title: l10n.onboardingMealsTitle,
+          subtitle: l10n.onboardingMealsSubtitle,
           selected: '$_meals',
-          options: OnboardingConstants.mealsOptions,
+          options: OnboardingConstants.mealsOptions(l10n),
           onSelect: (value) => setState(() => _meals = int.parse(value)),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'VẬN ĐỘNG',
+          eyebrow: l10n.onboardingEyebrowActivity,
           icon: Icons.fitness_center_outlined,
-          title: 'Bạn tập thể dục thường xuyên thế nào?',
-          subtitle: 'Tính trung bình trong một tuần.',
+          title: l10n.onboardingExerciseTitle,
+          subtitle: l10n.onboardingExerciseSubtitle,
           selected: _exercise,
-          options: OnboardingConstants.exerciseOptions,
+          options: OnboardingConstants.exerciseOptions(l10n),
           onSelect: (value) => setState(() => _exercise = value),
           onNext: _next,
         ),
         OnboardingChoiceQuestion(
-          eyebrow: 'PHỤC HỒI',
+          eyebrow: l10n.onboardingEyebrowRecovery,
           icon: Icons.bedtime_outlined,
-          title: 'Bạn thường ngủ bao lâu?',
-          subtitle: 'Giấc ngủ góp phần vào quá trình phục hồi.',
+          title: l10n.onboardingSleepTitle,
+          subtitle: l10n.onboardingSleepSubtitle,
           selected: _sleep,
-          options: OnboardingConstants.sleepOptions,
+          options: OnboardingConstants.sleepOptions(l10n),
           onSelect: (value) {
             setState(() => _sleep = value);
             _computeCalories();
@@ -287,6 +286,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final auth = context.read<AuthService>();
     final provider = context.read<AppProvider>();
     final lifestyle = context.read<LifestyleProvider>();
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
@@ -297,8 +297,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (account == null) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text(auth.lastSignInError ?? 'Đăng nhập thất bại. Thử lại.'),
-          duration: const Duration(seconds: 8),
+          content: Text(l10n.signInFailed),
+          duration: const Duration(seconds: 6),
         ),
       );
       return;
@@ -347,7 +347,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         return;
       }
       messenger.showSnackBar(
-        SnackBar(content: Text(ApiException.userMessageFor(error))),
+        SnackBar(content: Text(L10nHelpers.apiError(l10n, error))),
       );
     }
   }

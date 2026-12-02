@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/nutrition_constants.dart';
+import '../../l10n/l10n.dart';
 import '../../models/meal_entry.dart';
-import '../../services/app_text.dart';
 import '../../theme/app_theme.dart';
 import '../day_summary_screen.dart';
 import '../nutrition_screens.dart';
@@ -23,11 +23,12 @@ class TodayNutritionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final mealGroups = [
-      ('breakfast', context.tr('Breakfast', 'Bữa sáng'), '☕'),
-      ('lunch', context.tr('Lunch', 'Bữa trưa'), '🍜'),
-      ('dinner', context.tr('Dinner', 'Bữa tối'), '🥗'),
-      ('snack', context.tr('Snacks', 'Bữa phụ'), '🍎'),
+      ('breakfast', l10n.breakfast, '☕'),
+      ('lunch', l10n.lunch, '🍜'),
+      ('dinner', l10n.dinner, '🥗'),
+      ('snack', l10n.snacks, '🍎'),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -37,7 +38,7 @@ class TodayNutritionSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  context.tr('Nutrition', 'Dinh dưỡng'),
+                  l10n.nutrition,
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -47,11 +48,11 @@ class TodayNutritionSection extends StatelessWidget {
               TextButton(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (_) => NutritionItemsScreen(date: selectedDate),
                   ),
                 ),
-                child: Text(context.tr('More', 'Thêm')),
+                child: Text(l10n.more),
               ),
             ],
           ),
@@ -102,6 +103,7 @@ class _MealSlotRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     final slotMeals = meals.where((m) => m.mealType == mealType);
     final total = slotMeals.fold<int>(0, (s, m) => s + m.calories);
     final foods = slotMeals.map((m) => m.name).take(3).join(', ');
@@ -109,7 +111,7 @@ class _MealSlotRow extends StatelessWidget {
 
     void openDaySummary() => Navigator.push(
           context,
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => DaySummaryScreen(
               date: selectedDate,
               initialMealType: mealType,
@@ -122,7 +124,7 @@ class _MealSlotRow extends StatelessWidget {
       leading: Text(emoji, style: const TextStyle(fontSize: 25)),
       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(
-        '$total / $mealGoal kcal${foods.isEmpty ? '' : '\n$foods'}',
+        '${L10nHelpers.formatInt(context, total)} / ${L10nHelpers.formatInt(context, mealGoal)} ${l10n.kcal}${foods.isEmpty ? '' : '\n$foods'}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: p.textSecondary, fontSize: 11),
@@ -132,18 +134,19 @@ class _MealSlotRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: 'Open $label',
+            tooltip: l10n.openMealTooltip(label),
             onPressed: openDaySummary,
             icon: const Icon(Icons.arrow_forward_ios, size: 16),
           ),
           IconButton(
+            tooltip: l10n.addMealTooltip(label),
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (_) => TrackFoodScreen(mealType: mealType),
               ),
             ),
-            icon: const Icon(Icons.add_circle, color: Colors.black, size: 34),
+            icon: Icon(Icons.add_circle, color: p.brand, size: 32),
           ),
         ],
       ),
@@ -153,11 +156,13 @@ class _MealSlotRow extends StatelessWidget {
 
 class TodayEmptyMeals extends StatelessWidget {
   const TodayEmptyMeals({super.key, required this.isToday});
+
   final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 15, 22, 25),
       child: Container(
@@ -172,15 +177,8 @@ class TodayEmptyMeals extends StatelessWidget {
             Icon(Icons.restaurant_outlined, color: p.textSecondary, size: 26),
             const SizedBox(height: 10),
             Text(
-              isToday
-                  ? context.tr(
-                      'No food logged today yet',
-                      'Hôm nay chưa có món ăn nào',
-                    )
-                  : context.tr(
-                      'No food logged on this day',
-                      'Ngày này chưa có món ăn nào',
-                    ),
+              isToday ? l10n.noFoodToday : l10n.noFoodThisDay,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: p.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -188,10 +186,7 @@ class TodayEmptyMeals extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              context.tr(
-                'Tap + in Nutrition to log your first meal.',
-                'Chạm dấu + trong Dinh dưỡng để ghi lại bữa ăn đầu tiên.',
-              ),
+              l10n.tapPlusFirstMeal,
               textAlign: TextAlign.center,
               style: TextStyle(color: p.textSecondary, fontSize: 12),
             ),
