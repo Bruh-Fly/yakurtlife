@@ -1,0 +1,905 @@
+{
+  "@@locale": "en",
+  "appName": "YakurtLife",
+  "navDiary": "Diary",
+  "navRecipes": "Recipes",
+  "navProfile": "Profile",
+  "navPro": "Pro",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "summary": "Summary",
+  "details": "Details",
+  "eaten": "Eaten",
+  "remaining": "Remaining",
+  "burned": "Burned",
+  "nutrition": "Nutrition",
+  "more": "More",
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "dinner": "Dinner",
+  "snacks": "Snacks",
+  "calories": "Calories",
+  "protein": "Protein",
+  "carbs": "Carbs",
+  "carbohydrates": "Carbohydrates",
+  "fat": "Fat",
+  "totalFat": "Total fat",
+  "kcal": "kcal",
+  "kcalPerDay": "kcal / day",
+  "goal": "Goal",
+  "meals": "Meals",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "confirm": "Confirm",
+  "close": "Close",
+  "retry": "Retry",
+  "edit": "Edit",
+  "delete": "Delete",
+  "add": "Add",
+  "apply": "Apply",
+  "done": "Done",
+  "doneCount": "Done · {count} added",
+  "@doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "continueBtn": "Continue",
+  "getStarted": "Get Started",
+  "reset": "Reset",
+  "update": "Update",
+  "search": "Search",
+  "camera": "Camera",
+  "barcode": "Barcode",
+  "voiceText": "Voice/Text",
+  "share": "Share",
+  "preparingShare": "Preparing share…",
+  "errorTitle": "Error",
+  "loadingEllipsis": "Loading…",
+  "notSignedIn": "Not signed in",
+  "yes": "Yes",
+  "other": "Other",
+  "stepsUnit": "steps",
+  "daysUnit": "days",
+  "minUnit": "min",
+  "cupsUnit": "cups",
+  "activeStatus": "Active",
+  "disabledStatus": "Disabled",
+  "errorDefault": "Something went wrong while connecting. Please try again.",
+  "errorTimeout": "The server is taking too long to respond. Please try again shortly.",
+  "errorNetwork": "Unable to reach the server. Check your internet connection and try again.",
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "errorRateLimited": "You have used today’s food analysis allowance. New scans are available at midnight.",
+  "errorImageTooLarge": "Image must be smaller than 150 KB.",
+  "errorProfileUnavailable": "Profile is not available.",
+  "signInFailed": "Sign in failed. Please try again.",
+  "noSavedProfileFound": "No saved profile was found for this account. Check your Google account or internet connection and try again.",
+  "welcomeHeadline": "Balanced eating,\naligned with your goal.",
+  "welcomeSubtitle": "Log meals and track nutrition every day.",
+  "welcomeBenefitPhoto": "Analyze meals from photos",
+  "welcomeBenefitMacros": "Track calories and macros",
+  "welcomeBenefitGoals": "Goals tailored to you",
+  "welcomeHaveAccount": "I already have an account",
+  "onboardingStepOf": "Step {step} of {total}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPrivacyHint": "This information is only used to personalize your goals.",
+  "onboardingEyebrowGoal": "GOAL",
+  "onboardingEyebrowRate": "PACE",
+  "onboardingEyebrowBody": "BODY INFO",
+  "onboardingEyebrowTarget": "YOUR GOAL",
+  "onboardingEyebrowActivity": "ACTIVITY",
+  "onboardingEyebrowDiet": "EATING HABITS",
+  "onboardingEyebrowMeals": "MEAL SCHEDULE",
+  "onboardingEyebrowRecovery": "RECOVERY",
+  "onboardingEyebrowPersonal": "PERSONALIZE",
+  "onboardingGoalTitle": "What would you like to achieve?",
+  "onboardingGoalSubtitle": "We’ll personalize your plan based on your goal.",
+  "onboardingRateTitle": "How fast would you like to progress?",
+  "onboardingRateSubtitle": "This estimate is just a starting point—you can adjust it anytime.",
+  "onboardingSexTitle": "What is your biological sex?",
+  "onboardingSexSubtitle": "This helps estimate your daily energy needs more accurately.",
+  "onboardingNameTitle": "What should we call you?",
+  "onboardingNameSubtitle": "Your name will appear in greetings and your plan.",
+  "onboardingNameLabel": "Your name",
+  "onboardingNameHint": "Enter your name",
+  "onboardingWelcomeGreeting": "Welcome,",
+  "onboardingWelcomePlain": "Welcome",
+  "onboardingWelcomeMessage": "Let’s finish a few quick details to create your personalized plan.",
+  "onboardingAgeTitle": "How old are you?",
+  "onboardingAgeSubtitle": "Age affects how much energy your body uses.",
+  "onboardingAgeUnit": "years",
+  "onboardingHeightTitle": "What is your height?",
+  "onboardingHeightSubtitle": "Adjust the slider to the closest measurement.",
+  "onboardingWeightTitle": "What is your current weight?",
+  "onboardingWeightSubtitle": "Used as a starting point to track your progress.",
+  "onboardingTargetWeightTitle": "What is your target weight?",
+  "onboardingTargetWeightSubtitle": "You can update your goal anytime.",
+  "onboardingActivityTitle": "What is your daily activity level?",
+  "onboardingActivitySubtitle": "Choose the option closest to your typical week.",
+  "onboardingDietTitle": "Do you follow a specific diet?",
+  "onboardingDietSubtitle": "Choose what fits you best.",
+  "onboardingMealsTitle": "How many meals do you usually eat per day?",
+  "onboardingMealsSubtitle": "Your plan will split daily calories across these meals.",
+  "onboardingExerciseTitle": "How often do you exercise?",
+  "onboardingExerciseSubtitle": "Average sessions per week.",
+  "onboardingSleepTitle": "How long do you usually sleep?",
+  "onboardingSleepSubtitle": "Sleep supports energy and recovery.",
+  "optGoalLoseDetail": "Reduce body fat at a sustainable pace",
+  "optGoalMaintain": "Maintain weight",
+  "optGoalMaintainDetail": "Eat balanced meals every day",
+  "optGoalGainDetail": "Gain weight and healthy mass",
+  "optRateSlow": "Slow",
+  "optRateSlowDetail": "Small adjustments, easy to maintain",
+  "optRateModerate": "Steady",
+  "optRateModerateDetail": "Balanced progress and habits",
+  "optRateFast": "Faster",
+  "optRateFastDetail": "Larger daily adjustment",
+  "optSexFemaleDetail": "Uses female physiological formula",
+  "optSexMaleDetail": "Uses male physiological formula",
+  "optActSedentaryDetail": "Mostly sitting, little exercise",
+  "optActLightDetail": "Exercise 1–3 days per week",
+  "optActModerateDetail": "Exercise 3–5 days per week",
+  "optActActiveDetail": "Hard exercise 6–7 days per week",
+  "optActVeryActiveDetail": "Physical job and frequent training",
+  "optDietNoneDetail": "I eat a variety of foods",
+  "optDietVegetarianDetail": "No meat",
+  "optDietVeganDetail": "No animal products",
+  "optDietGlutenFreeDetail": "Limit wheat and gluten",
+  "optDietDairyFreeDetail": "Avoid milk and dairy products",
+  "optMeals2": "2 meals",
+  "optMeals2Detail": "Larger meals",
+  "optMeals3": "3 meals",
+  "optMeals3Detail": "Breakfast, lunch and dinner",
+  "optMeals4": "4 meals",
+  "optMeals4Detail": "Spread evenly across the day",
+  "optMeals5": "5+ meals",
+  "optMeals5Detail": "Smaller frequent meals",
+  "optExNever": "Rarely",
+  "optExNeverDetail": "No fixed routine yet",
+  "optEx12": "1–2 sessions",
+  "optEx12Detail": "Occasional workouts",
+  "optEx34": "3–4 sessions",
+  "optEx34Detail": "Consistent workout routine",
+  "optEx5Plus": "5+ sessions",
+  "optEx5PlusDetail": "Frequent training",
+  "optSleepLess6": "Under 6 hours",
+  "optSleepLess6Detail": "Often up late or short sleep",
+  "optSleep67": "6–7 hours",
+  "optSleep67Detail": "Moderate sleep duration",
+  "optSleep78": "7–8 hours",
+  "optSleep78Detail": "Most common range",
+  "optSleep8Plus": "Over 8 hours",
+  "optSleep8PlusDetail": "Longer rest duration",
+  "planEyebrow": "YOUR PLAN",
+  "planReadyTitle": "{name}, your plan is ready",
+  "@planReadyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planGoalPaceSubtitle": "{goal} · {rate} pace",
+  "@planGoalPaceSubtitle": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "planEnergyTarget": "ENERGY TARGET",
+  "planNutritionTarget": "NUTRITION TARGET",
+  "planMealSplitTitle": "Suggested meal split",
+  "morningSnack": "Morning snack",
+  "afternoonSnack": "Afternoon snack",
+  "planSafetyMaintenance": "Your daily target was kept at maintenance calories to protect your health.",
+  "planSafetyFloor": "Your target was kept at the safe minimum ({calories} kcal/day) to avoid excessive deficit.",
+  "@planSafetyFloor": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "planDisclaimer": "This is an initial estimate. Adjust based on how you feel and professional advice when needed.",
+  "continueWithGoogle": "Continue with Google",
+  "signInSaveHint": "Sign in to save your profile and sync your diary.",
+  "history": "History",
+  "foodDiary": "Food diary",
+  "foodsCount": "{count} foods",
+  "@foodsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noFoodToday": "No food logged today yet",
+  "noFoodThisDay": "No food logged on this day",
+  "tapPlusFirstMeal": "Tap + in Nutrition to log your first meal.",
+  "couldNotDeleteMeal": "Could not delete meal. Check your connection and try again.",
+  "chooseDiaryDate": "Choose diary date",
+  "openMealTooltip": "Open {meal}",
+  "@openMealTooltip": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "addMealTooltip": "Add food to {meal}",
+  "@addMealTooltip": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "measurements": "Measurements",
+  "weight": "Weight",
+  "weightGoal": "Weight goal",
+  "dailyTargetAdjustsWeight": "Daily target adjusts with weight",
+  "decreaseWeightTooltip": "Decrease weight by 0.1 kg",
+  "increaseWeightTooltip": "Increase weight by 0.1 kg",
+  "fasting": "Fasting",
+  "fastingPromoDesc": "Manage your fasting routine · plan and track your fasts.",
+  "goToFasting": "Go to Fasting",
+  "water": "Water",
+  "waterCupSemantic": "Water cup {index} of {total}",
+  "@waterCupSemantic": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "activities": "Activities",
+  "kcalBurned": "kcal burned",
+  "connect": "Connect",
+  "trackStepsManually": "Track steps manually",
+  "healthConnectDenied": "Health Connect permission was not granted.",
+  "healthConnectSynced": "Synced {steps} steps from Health Connect.",
+  "@healthConnectSynced": {
+    "placeholders": {
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "healthConnectSetupHint": "Install and set up Health Connect, then connect apps such as Samsung Health inside it.",
+  "addActivity": "Add activity",
+  "custom": "Custom",
+  "searchActivities": "Search activities",
+  "addPersonalActivity": "Add personal activity",
+  "activityName": "Activity name",
+  "duration": "Duration",
+  "distance": "Distance",
+  "note": "Note",
+  "howWasYourDay": "How was your day?",
+  "addNote": "Add Note",
+  "addANote": "Add a note",
+  "saveNote": "Save note",
+  "trackFeelings": "Track your health & feelings",
+  "mood1": "Not great",
+  "mood2": "Okay",
+  "mood3": "Good",
+  "mood4": "Very good",
+  "mood5": "Excellent",
+  "deleteMealTitle": "Delete food?",
+  "deleteMealConfirm": "Remove “{name}” from your diary?",
+  "@deleteMealConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraTitle": "Food Scanner",
+  "cameraNoDevice": "No camera found on this device.",
+  "cameraPermissionDenied": "YakurtLife needs Camera permission. Please enable it in your device Settings.",
+  "cameraOpenFailed": "Could not open the camera on this device.",
+  "cameraOpening": "Opening camera…",
+  "cameraNotReady": "Camera is not ready yet. Please try again in a moment.",
+  "cameraCaptureFailed": "Could not take the photo. Please try again.",
+  "cameraGalleryFailed": "Could not open photo library. Check permissions in Settings.",
+  "cameraEmptyConverted": "The processed image is empty. Please capture or choose another photo.",
+  "cameraUnsupportedImage": "Could not process this image. Choose JPEG, PNG, or WebP, or capture directly in YakurtLife.",
+  "cameraFrameHint": "Place your meal inside the frame and tap capture",
+  "cameraAiNote": "Photos are sent to AI to estimate nutrition",
+  "cameraGallery": "Gallery",
+  "cameraTips": "Tips",
+  "cameraAnalyzing": "Analyzing…",
+  "cameraPreparingImage": "Preparing image…",
+  "cameraCalculating": "Estimating calories and nutrition…",
+  "upgradePro": "Get Pro",
+  "cameraTipsTitle": "Tips for best results",
+  "cameraTip1": "Shoot from above so the entire dish is visible",
+  "cameraTip2": "Use good lighting and avoid strong backlight",
+  "cameraTip3": "Include a size reference (bottle cap, hand) to help estimate portions",
+  "cameraTip4": "Focus on one main dish per photo",
+  "cameraTip5": "Avoid shooting through glass or packaging that hides the food",
+  "cameraTip6": "Move closer for smaller items so AI can see details clearly",
+  "analysisBadge": "ANALYSIS RESULT",
+  "editResultTooltip": "Edit result",
+  "mealSectionLabel": "MEAL",
+  "nutritionInfo": "Nutrition facts",
+  "resultDisclaimer": "Nutrition estimates may vary. You can edit values before saving.",
+  "savedToDiary": "Saved to diary",
+  "savingEllipsis": "Saving…",
+  "saveToDiary": "Save to diary",
+  "mealSavedToast": "Saved {name} to diary.",
+  "@mealSavedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAnalysisFooter": "Nutrition estimate · YakurtLife",
+  "sharePrepareFailed": "Could not prepare the share image.",
+  "feedbackThanks": "Thanks — your feedback helps improve food estimates.",
+  "feedbackQuestion": "Was this estimate accurate?",
+  "needsCorrection": "Needs correction",
+  "whatWasWrong": "What was wrong?",
+  "reasonWrongFood": "Wrong food",
+  "reasonPortion": "Portion size",
+  "reasonNutrition": "Nutrition values",
+  "feedbackSendFailed": "Could not send feedback.",
+  "editEstimateTitle": "Edit estimate",
+  "foodNameLabel": "Food name",
+  "servingLabel": "Serving",
+  "editValidationError": "Please check the food name, serving, and nutrition values.",
+  "searchFoodOnline": "Search food online",
+  "foodsHeading": "Foods",
+  "onlineResults": "Online results",
+  "noFoodFound": "No food found. Try an English name or enter manually.",
+  "barcodeLookupTitle": "Barcode lookup",
+  "barcodeInputLabel": "Enter barcode number",
+  "lookupAction": "Look up",
+  "barcodeNotFound": "No product found with this barcode.",
+  "nutritionPer100g": "Estimated nutrition per 100 g",
+  "servingRangeError": "Enter a serving between 1 and 3000 g.",
+  "addToDiary": "Add to diary",
+  "addedToMealToast": "Added {food} to {meal}",
+  "@addedToMealToast": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceInputTip": "Tap the search bar and use your keyboard microphone to dictate.",
+  "fastingSubtitle": "Track your eating and fasting windows",
+  "fastingActiveBadge": "FASTING NOW",
+  "fastingPlanBadge": "TODAY’S PLAN",
+  "fastedLabel": "fasted",
+  "fastingHoursLabel": "fasting hours",
+  "fastingWindowActive": "Started {start}  ·  Estimated end {end}",
+  "@fastingWindowActive": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "fastingScheduleInfo": "Schedule {fast}:{eat}  ·  Fast {fast}h, eat {eat}h",
+  "@fastingScheduleInfo": {
+    "placeholders": {
+      "fast": {
+        "type": "int"
+      },
+      "eat": {
+        "type": "int"
+      }
+    }
+  },
+  "fastingSavedToast": "Saved {duration} fasting session",
+  "@fastingSavedToast": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "endFasting": "End fasting",
+  "startFasting": "Start fasting",
+  "chooseFastingSchedule": "Choose fasting schedule",
+  "fastingExampleHint": "For example, 16:8 means fasting for 16 hours and eating within an 8-hour window.",
+  "fastingHistoryEmpty": "Completed sessions will appear here.",
+  "fastingTipTitle": "Start gently",
+  "fastingTipBody": "Pick a window that fits your daily routine. Stop anytime if you feel unwell.",
+  "chooseDate": "Choose date",
+  "activeDaysLabel": "Active",
+  "activeDaysCount": "{count} days",
+  "@activeDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "greenDaysLabel": "Green Days",
+  "shareSuccess": "Share Your Success",
+  "noMealsRecordedDay": "No meals recorded for this day.",
+  "viewDayDetails": "View day details",
+  "noMealsForSlot": "No food logged for this meal yet.",
+  "trackNow": "Track now",
+  "addMore": "Add more",
+  "shareToApps": "Share to Locket / apps",
+  "activityCaloriesBurned": "Activity calories burned",
+  "remainingCalories": "Remaining calories",
+  "noNutritionDataDay": "No nutrition data for this day yet.",
+  "noFoodLoggedYet": "No food logged yet.",
+  "editServing": "Edit serving",
+  "editServingHint": "Adjust the amount. Calories and macros scale with it.",
+  "approximateWeight": "Approximate weight",
+  "amount": "Amount",
+  "unit": "Unit",
+  "servingSaveFailed": "Could not save the serving change.",
+  "unitEggs": "Eggs",
+  "unitPieces": "Pieces",
+  "unitCup": "Cup",
+  "unitTbsp": "Tablespoons",
+  "unitTsp": "Teaspoons",
+  "streakAndDiamonds": "Streak & diamonds",
+  "yourNextMilestone": "Your next milestone",
+  "thisWeek": "This week",
+  "todaysDiamondChests": "Today’s diamond chests",
+  "chestsHint": "Log breakfast, lunch or dinner to unlock a chest. Claim it to save your diamonds.",
+  "chestClaimedToast": "5 diamonds added to your shop balance!",
+  "streakShop": "Streak shop",
+  "shieldAddedToast": "Streak shield added to your inventory.",
+  "shieldLimitToast": "You can keep up to 2 shields.",
+  "shieldNeedDiamondsToast": "You need 60 diamonds to get a shield.",
+  "rewardsSyncNote": "Rewards are synced to your account. A shield protects one missed day and is used automatically.",
+  "chestMorningTitle": "Morning Boost Chest",
+  "chestMorningSub": "Log breakfast to unlock.",
+  "chestMiddayTitle": "Midday Balance Chest",
+  "chestMiddaySub": "Log lunch or a snack to unlock.",
+  "chestEveningTitle": "Evening Energy Chest",
+  "chestEveningSub": "Log dinner to unlock.",
+  "dayStreak": "day streak",
+  "loggedTodayTitle": "You logged food today — keep it going!",
+  "trackFoodStreakTitle": "Track a food to keep your streak alive!",
+  "loggedTodaySub": "Come back tomorrow for another flame.",
+  "trackFoodStreakSub": "One food entry a day keeps your flame glowing.",
+  "longestStreak": "Longest streak",
+  "milestoneDays": "{target} day milestone",
+  "@milestoneDays": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "reachTargetEarn": "Reach {target} days to earn {reward} diamonds",
+  "@reachTargetEarn": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "int"
+      }
+    }
+  },
+  "claimed5Diamonds": "Claimed · 5 diamonds",
+  "claim5Diamonds": "Claim 5 diamonds",
+  "collected": "Collected",
+  "locked": "Locked",
+  "streakShield": "Streak shield",
+  "streakShieldDesc": "Protect your streak through one missed day.",
+  "owned": "Owned",
+  "getAction": "Get",
+  "accountAndGoals": "Account & goals",
+  "settings": "Settings",
+  "weightProgress": "Weight progress",
+  "addFirstWeight": "Add your first weight to follow progress",
+  "entries": "entries",
+  "previous": "Previous",
+  "weightSavedDevice": "Weight is saved on this device.",
+  "dailyGoal": "Daily goal",
+  "nutritionGoals": "Nutrition goals",
+  "overview": "Overview",
+  "aboutYakurtLife": "About YakurtLife",
+  "yourNutritionCompanion": "Your nutrition companion",
+  "signOut": "Sign out",
+  "signOutOnDevice": "Sign out on this device",
+  "updateWeight": "Update weight",
+  "calorieGoal": "Calorie goal",
+  "dailyCalories": "Daily calories",
+  "signOutQuestion": "Sign out?",
+  "signOutReenterHint": "You can sign in again with Google any time.",
+  "stay": "Stay",
+  "adminCenter": "Admin Center",
+  "adminCenterSubtitle": "Manage users and review product metrics",
+  "buddyTitle": "Build healthy habits together",
+  "buddySubtitle": "Invite a friend to follow your goals",
+  "inviteCopied": "Invite copied",
+  "invite": "Invite",
+  "inviteShareMessage": "Track your nutrition with me on YakurtLife!",
+  "yakurtLifeAccount": "YakurtLife account",
+  "googleConnected": "Google connected",
+  "energy": "Energy",
+  "foodsLogged": "Foods logged",
+  "kcalToday": "Kcal today",
+  "settingsAccount": "Account",
+  "settingsMyGoals": "My goals",
+  "settingsDiaryWater": "Diary & Water Tracker",
+  "settingsReminders": "Reminders",
+  "settingsUnits": "Units",
+  "settingsFoodCountry": "Food Database Country",
+  "settingsLanguage": "Language",
+  "settingsAppearance": "Appearance",
+  "themeSystem": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsHelpFaq": "Help & FAQ",
+  "needHelp": "Need help?",
+  "contactSupport": "Contact support at support@yakurtlife.com.",
+  "friendlyCompanion": "Your friendly nutrition companion.",
+  "userId": "User ID",
+  "emailAddress": "Email address",
+  "subscription": "Subscription",
+  "manageProPlan": "Manage your YakurtLife Pro plan",
+  "resetSubtitle": "Remove tracked data and start again",
+  "logOut": "Log out",
+  "logOutSubtitle": "Sign out of this account on this device",
+  "deleteAccount": "Delete account",
+  "deleteAccountSubtitle": "Permanently remove your account and data",
+  "resetAccountTitle": "Reset account data?",
+  "resetAccountMessage": "This removes your profile, meal diary, weight history, rewards, and scan usage. Your account and subscription stay active.",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountMessage": "This permanently removes the account and all its data.",
+  "uploadProfilePhoto": "Upload profile photo",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "city": "City",
+  "sex": "Sex",
+  "female": "Female",
+  "male": "Male",
+  "preferNotToSay": "Prefer not to say",
+  "dietaryPreference": "Dietary Preference",
+  "noPreference": "No preference",
+  "vegetarian": "Vegetarian",
+  "vegan": "Vegan",
+  "glutenFree": "Gluten free",
+  "dairyFree": "Dairy free",
+  "dateOfBirth": "Date of birth",
+  "notSet": "Not set",
+  "height": "Height",
+  "loseWeight": "Lose weight",
+  "eatHealthier": "Eat healthier",
+  "gainWeight": "Gain weight",
+  "buildMuscle": "Build muscle",
+  "startingWeight": "Starting weight",
+  "goalWeight": "Goal weight",
+  "activityLevel": "Activity level",
+  "sedentary": "Sedentary",
+  "light": "Light",
+  "moderate": "Moderate",
+  "active": "Active",
+  "veryActive": "Very active",
+  "weeklyGoal": "Weekly goal",
+  "slowAndSteady": "Slow and steady",
+  "balanced": "Balanced",
+  "ambitious": "Ambitious",
+  "stepsLabel": "Steps",
+  "dailyCalorieGoal": "Daily calorie goal",
+  "waterGoal": "Water goal",
+  "waterGoalSub": "Change your daily hydration target",
+  "diarySub": "Meal history and daily nutrition totals",
+  "waterGoalMl": "Water goal (ml)",
+  "waterGoalOz": "Water goal (fl oz)",
+  "remindersEnabled": "Reminders enabled",
+  "remindersMealsHint": "Choose the meals you want to remember",
+  "reminderSchedule": "Reminder schedule",
+  "reminderNotEnabled": "Notification scheduling is not enabled in this app build yet.",
+  "unitsMetric": "Metric · kg, cm, ml",
+  "unitsImperial": "Imperial · lb, in, fl oz",
+  "chooseRecipeCountry": "Choose the recipe database country used in Discover.",
+  "completeProfileFirst": "Complete your profile first.",
+  "profileSaved": "Profile saved.",
+  "welcomeToRecipes": "Welcome to recipes!",
+  "recipesIntro1": "Transform your cooking experience into a delightful and rewarding adventure.",
+  "recipesIntro2": "Let’s start by answering a few quick questions about your cooking habits and preferences.",
+  "showMeRecipes": "Show me recipes",
+  "cookingLevelQuestion": "What is your cooking level?",
+  "cookingTimeQuestion": "How much time do you have?",
+  "foodPrefQuestion": "What kind of food do you prefer?",
+  "canChangePrefsAnytime": "You can change these preferences any time.",
+  "wizardBeginner": "Beginner",
+  "wizardBeginnerSub": "I am learning the basics",
+  "wizardHomeCook": "Home cook",
+  "wizardHomeCookSub": "I cook familiar meals",
+  "wizardConfident": "Confident",
+  "wizardConfidentSub": "I enjoy trying new techniques",
+  "wizardUnder20": "Under 20 min",
+  "wizardUnder20Sub": "Quick recipes",
+  "wizardUnder45": "Under 45 min",
+  "wizardUnder45Sub": "A little more time",
+  "wizardAnyTime": "Any time",
+  "wizardAnyTimeSub": "No time limit",
+  "wizardShowAllSub": "Show all recipes",
+  "wizardPlantForwardSub": "Plant-forward ideas",
+  "wizardPlantBasedSub": "Plant-based recipes",
+  "filterRecipes": "Filter recipes",
+  "filterMetadataNote": "Filters match available recipe titles, categories, and ingredients.",
+  "seeRecipesCount": "See {count} recipes",
+  "@seeRecipesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groceryList": "Grocery list",
+  "clearAll": "Clear all",
+  "emptyGroceryHint": "Add ingredients from a recipe to see them here.",
+  "itemsCheckedCount": "{checked} of {total} items checked",
+  "@itemsCheckedCount": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "removeItem": "Remove item",
+  "finishShopping": "Finish shopping · remove checked",
+  "searchRecipesHint": "Search recipes around the world",
+  "findRecipesFromPhoto": "Find recipes from an ingredient photo",
+  "discover": "Discover",
+  "myFavorites": "My Favorites",
+  "popularCategories": "Popular Categories",
+  "exploreByCountry": "Explore by country",
+  "recipeDatabaseLabel": "Recipe database: {country}",
+  "@recipeDatabaseLabel": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "recipesFromCountry": "Recipes from {country}",
+  "@recipesFromCountry": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResults": "Search results",
+  "noFavoriteRecipes": "No favorite recipes yet.",
+  "noRecipesFound": "No recipes found.",
+  "themealdbFooter": "Recipe data by TheMealDB · nutrition values are not supplied for every recipe.",
+  "recipeCatalogError": "Could not reach the recipe catalog. Check your internet connection.",
+  "recipeLoadError": "Could not load these recipes. Try again.",
+  "recipeCategoryError": "Could not load this category. Try again.",
+  "recipeSearchError": "Online search is temporarily unavailable.",
+  "recipeDetailsUnavailable": "Recipe details are unavailable.",
+  "translatingRecipe": "Translating recipe…",
+  "translationUnavailable": "Translation unavailable; showing the original.",
+  "ingredients": "Ingredients",
+  "cookingSteps": "Cooking steps",
+  "sourceLabel": "Source",
+  "addIngredientsToBasket": "Add ingredients to basket",
+  "addIngredientsToGrocery": "Add ingredients to grocery list",
+  "ingredientsAddedToast": "Ingredients added to your grocery list.",
+  "recipeDetailsAction": "Recipe details",
+  "addFavoriteTooltip": "Add favorite",
+  "removeFavoriteTooltip": "Remove favorite",
+  "themealdbDetailNote": "Recipe instructions provided by TheMealDB. Nutrition information may not be available.",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "recipesFromIngredients": "Recipes from your ingredients",
+  "iCanSee": "I can see",
+  "aiRecipeDisclaimer": "Nutrition is an AI estimate. Double-check ingredients and cooking instructions before preparing.",
+  "filterGroupPrep": "Preparation Method",
+  "filterGroupDiets": "Diets",
+  "filterGroupOther": "Other",
+  "catChicken": "Chicken",
+  "catSeafood": "Seafood",
+  "catSnack": "Snack",
+  "catDessert": "Dessert",
+  "catSalad": "Salad",
+  "catShake": "Shake",
+  "catSoup": "Soup",
+  "catSmoothie": "Smoothie",
+  "prepQuick": "Quickly Prepared",
+  "prepOnTheGo": "On the Go",
+  "prepFewIngredients": "Few Ingredients",
+  "prepBaking": "Baking",
+  "prepCasserole": "Casserole",
+  "prepEasy": "Easy",
+  "prepBasic": "Basic",
+  "dietLowCarb": "Low Carb",
+  "dietLowFat": "Low Fat",
+  "dietHighProtein": "High Protein",
+  "dietHighFiber": "High Fiber",
+  "dietCleanEating": "Clean Eating",
+  "dietKetogenic": "Ketogenic",
+  "dietPescatarian": "Pescatarian",
+  "dietSugarFree": "Sugar Free",
+  "dietLactoseFree": "Lactose Free",
+  "dietGlutenFree": "Gluten Free",
+  "dietDetox": "Detox",
+  "ingVegetables": "Vegetables",
+  "ingFruits": "Fruits",
+  "ingMeat": "Meat",
+  "ingFish": "Fish",
+  "ingSweet": "Sweet",
+  "otherChristmas": "Christmas",
+  "countryAmerican": "American",
+  "countryBritish": "British",
+  "countryCanadian": "Canadian",
+  "countryChinese": "Chinese",
+  "countryCroatian": "Croatian",
+  "countryDutch": "Dutch",
+  "countryEgyptian": "Egyptian",
+  "countryFilipino": "Filipino",
+  "countryFrench": "French",
+  "countryGreek": "Greek",
+  "countryIndian": "Indian",
+  "countryIrish": "Irish",
+  "countryItalian": "Italian",
+  "countryJamaican": "Jamaican",
+  "countryJapanese": "Japanese",
+  "countryKenyan": "Kenyan",
+  "countryMalaysian": "Malaysian",
+  "countryMexican": "Mexican",
+  "countryMoroccan": "Moroccan",
+  "countryPolish": "Polish",
+  "countryPortuguese": "Portuguese",
+  "countryRussian": "Russian",
+  "countrySpanish": "Spanish",
+  "countryThai": "Thai",
+  "countryTunisian": "Tunisian",
+  "countryTurkish": "Turkish",
+  "countryUkrainian": "Ukrainian",
+  "countryVietnamese": "Vietnamese",
+  "yakurtLifePro": "YakurtLife Pro",
+  "proHeroTitle": "A little more support for your goals",
+  "proHeroSubtitle": "Simple nutrition tracking, with more room to grow.",
+  "monthlyPlan": "Monthly plan",
+  "cancelAnytime": "Cancel anytime",
+  "perMonth": "/ month",
+  "targetPriceNote": "Target price. Google Play will show your local price when billing is set up.",
+  "proFeatureScansTitle": "30 AI food scans each day",
+  "proFeatureScansSub": "Free includes {count} scans per day.",
+  "@proFeatureScansSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proFeatureRecipesTitle": "Recipes in your language",
+  "proFeatureRecipesSub": "Keep translations and nutrition guidance together.",
+  "proFeatureRestoreTitle": "Restore across devices",
+  "proFeatureRestoreSub": "Pro follows your YakurtLife account.",
+  "proIsActive": "Pro is active",
+  "subscriptionVerified": "Subscription verified",
+  "proAccessThrough": "Access through {date}",
+  "@proAccessThrough": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "playBillingUnavailable": "Google Play billing is unavailable on this device.",
+  "playSubUnavailable": "The subscription is not available yet. It must be created in Play Console and installed from a Play testing track.",
+  "restorePurchases": "Restore purchases",
+  "playBillingFooter": "Subscription billed monthly by Google Play. The price shown by Google Play at checkout applies. Manage or cancel it from your Google Play subscriptions.",
+  "playCouldNotStart": "Google Play could not start the purchase.",
+  "playPending": "Purchase pending in Google Play.",
+  "proActivated": "YakurtLife Pro is active.",
+  "purchaseFailed": "Purchase failed.",
+  "adminUnavailable": "Admin access is unavailable for this account.",
+  "adminNoPermissions": "No admin permissions are assigned.",
+  "adminAiFeedback": "AI feedback",
+  "adminUsers": "Users",
+  "adminAudit": "Audit",
+  "adminLast30Days": "Last 30 days",
+  "adminTotalUsers": "Total users",
+  "adminNewUsers": "New users",
+  "adminAiScans": "AI scans",
+  "adminScansToday": "Scans today",
+  "adminFeedbackResponses": "Feedback responses",
+  "adminAccuracyFeedback": "Accuracy feedback",
+  "adminProSubscribers": "Pro subscribers",
+  "adminProConversion": "Pro conversion",
+  "adminAggregatedNote": "Metrics are aggregated. Personal meal and weight records are not shown here.",
+  "adminResponses": "Responses",
+  "adminMarkedAccurate": "Marked accurate",
+  "adminReportedIssue": "Reported issue",
+  "adminNoIssues": "No issue reports in this period.",
+  "adminAggregateFeedbackNote": "Only aggregate feedback is shown; individual users and meals are not exposed.",
+  "adminDisableAccount": "Disable account",
+  "adminEnableAccount": "Enable account",
+  "adminSearchHint": "Search name or email",
+  "adminLoadError": "Could not load this admin view.",
+  "shareFreshStart": "A fresh start, one meal at a time.",
+  "shareTrackedWith": "Tracked with YakurtLife",
+  "shareCelebrateHeading": "A day worth celebrating",
+  "shareSuccessSub": "{date} · {activeDays} active days",
+  "@shareSuccessSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "activeDays": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSuccessFooter": "{meals} meals · {greenDays} green days · {weightChange} kg · YakurtLife",
+  "@shareSuccessFooter": {
+    "placeholders": {
+      "meals": {
+        "type": "int"
+      },
+      "greenDays": {
+        "type": "int"
+      },
+      "weightChange": {
+        "type": "String"
+      }
+    }
+  },
+  "shareMyProgress": "My YakurtLife progress",
+  "shareDefaultQuote": "A delicious day begins with small choices",
+  "shareKcalGoal": "kcal / {goal} kcal goal",
+  "@shareKcalGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAboveGoal": "{diff} kcal above",
+  "@shareAboveGoal": {
+    "placeholders": {
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "shareToGoal": "{diff} kcal to goal",
+  "@shareToGoal": {
+    "placeholders": {
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTodaysPlate": "TODAY’S PLATE"
+}

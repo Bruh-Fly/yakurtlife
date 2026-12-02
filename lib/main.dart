@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'l10n/l10n.dart';
 import 'providers/app_provider.dart';
 import 'providers/lifestyle_provider.dart';
 import 'providers/language_provider.dart';
@@ -103,10 +104,9 @@ class YakurtLifeApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
       locale: language.locale,
-      supportedLocales: LanguageProvider.options
-          .map((option) => Locale(option.code))
-          .toList(),
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
