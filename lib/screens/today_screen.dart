@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../models/user_profile.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
-import '../constants/nutrition_constants.dart';
-import '../models/user_profile.dart';
-import '../services/health_connect_service.dart';
-import '../theme/app_theme.dart';
 import '../services/app_text.dart';
-import 'fasting_screen.dart';
-import 'track_food_screen.dart';
-import 'day_summary_screen.dart';
-import 'history_screen.dart';
-import 'nutrition_screens.dart';
-import 'rewards_screen.dart';
+import '../theme/app_theme.dart';
 import '../widgets/meal_card.dart';
+import 'day_summary_screen.dart';
+import 'today/today_dialogs.dart';
+import 'today/today_lifestyle_section.dart';
+import 'today/today_nutrition_section.dart';
+import 'today/today_summary_section.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -34,20 +32,15 @@ class _TodayScreenState extends State<TodayScreen> {
       builder: (context, provider, _) {
         final p = context.palette;
         final life = context.watch<LifestyleProvider>();
-        final meals = provider.allMeals
-            .where((meal) => _day(meal.timestamp) == _selectedDate)
-            .toList()
-          ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+        final meals = provider.mealsForDate(_selectedDate);
         final calories = meals.fold<int>(0, (sum, meal) => sum + meal.calories);
         final protein =
             meals.fold<double>(0, (sum, meal) => sum + meal.protein);
         final carbs = meals.fold<double>(0, (sum, meal) => sum + meal.carbs);
         final fat = meals.fold<double>(0, (sum, meal) => sum + meal.fat);
         final remaining = (provider.calorieGoal - calories).clamp(0, 99999);
-        final burned = _selectedDate == _day(DateTime.now())
-            ? life.activityCaloriesToday
-            : 0;
-        final dateLabel = _dateLabel(context, _selectedDate);
+        final isToday = _selectedDate == _day(DateTime.now());
+        final burned = isToday ? life.activityCaloriesToday : 0;
 
         return SafeArea(
           bottom: false,
@@ -55,551 +48,74 @@ class _TodayScreenState extends State<TodayScreen> {
             physics: const BouncingScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(dateLabel,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(fontSize: 29)),
-                            InkWell(
-                              onTap: _pickDate,
-                              borderRadius: BorderRadius.circular(8),
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-                                      style: TextStyle(
-                                          color: p.textSecondary, fontSize: 12),
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Icon(Icons.keyboard_arrow_down_rounded,
-                                        size: 16, color: p.textSecondary),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const RewardsScreen())),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 5, vertical: 8),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.local_fire_department_rounded,
-                                color: Color(0xFFFF8D2C), size: 21),
-                            const SizedBox(width: 2),
-                            Text('${provider.currentStreak}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 12)),
-                          ]),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const RewardsScreen())),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 5, vertical: 8),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.diamond_rounded,
-                                color: Color(0xFF278CE8), size: 19),
-                            const SizedBox(width: 2),
-                            Text('${provider.diamonds}',
-                                style: const TextStyle(
-                                    color: Color(0xFF278CE8),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12)),
-                          ]),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: context.tr('History', 'Lịch sử'),
-                        onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const HistoryScreen())),
-                        icon: Icon(Icons.calendar_month_outlined,
-                            color: p.textPrimary),
-                      ),
-                    ],
-                  ),
+                child: TodayHeader(
+                  dateLabel: _dateLabel(context, _selectedDate),
+                  selectedDate: _selectedDate,
+                  currentStreak: provider.currentStreak,
+                  diamonds: provider.diamonds,
+                  onPickDate: _pickDate,
                 ),
               ),
               SliverToBoxAdapter(
-                  child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
-                child: Row(children: [
-                  Expanded(
-                      child: InkWell(
-                          onTap: () => _openDaySummary(context),
-                          child: Text(context.tr('Summary', 'Tổng quan'),
-                              style: Theme.of(context).textTheme.titleLarge))),
-                  TextButton(
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) =>
-                                  NutritionDetailsScreen(date: _selectedDate))),
-                      child: Text(context.tr('Details', 'Chi tiết')))
-                ]),
-              )),
-              SliverToBoxAdapter(
-                  child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                child: InkWell(
-                    onTap: () => _openDaySummary(context),
-                    borderRadius: BorderRadius.circular(22),
-                    child: Container(
-                        padding: const EdgeInsets.all(17),
-                        decoration: BoxDecoration(
-                            color: p.surface,
-                            border: Border.all(color: p.outline),
-                            borderRadius: BorderRadius.circular(22)),
-                        child: Column(children: [
-                          Row(children: [
-                            Expanded(
-                                child: _CalorieStat(
-                                    label: context.tr('Eaten', 'Đã nạp'),
-                                    value: calories,
-                                    color: p.textPrimary)),
-                            SizedBox(
-                                width: 125,
-                                height: 125,
-                                child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: 112,
-                                        height: 112,
-                                        child: CircularProgressIndicator(
-                                          value: provider.calorieGoal <= 0
-                                              ? 0
-                                              : (calories /
-                                                      provider.calorieGoal)
-                                                  .clamp(0.0, 1.0),
-                                          strokeWidth: 9,
-                                          backgroundColor: p.surfaceRaised,
-                                          color: p.brand,
-                                        ),
-                                      ),
-                                      Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text('$remaining',
-                                                style: TextStyle(
-                                                    fontSize: 24,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: p.textPrimary)),
-                                            Text(
-                                                context.tr(
-                                                    'Remaining', 'Còn lại'),
-                                                style: TextStyle(
-                                                    color: p.textSecondary,
-                                                    fontSize: 11)),
-                                          ]),
-                                    ])),
-                            Expanded(
-                                child: _CalorieStat(
-                                    label: context.tr('Burned', 'Đã đốt'),
-                                    value: burned,
-                                    color: p.textPrimary))
-                          ]),
-                          const SizedBox(height: 16),
-                          Row(children: [
-                            Expanded(
-                                child: _SummaryMacro(
-                                    label: 'Carbs',
-                                    value: carbs,
-                                    goal: provider.carbsGoal,
-                                    color: p.carbs)),
-                            Expanded(
-                                child: _SummaryMacro(
-                                    label: 'Protein',
-                                    value: protein,
-                                    goal: provider.proteinGoal,
-                                    color: p.protein)),
-                            Expanded(
-                                child: _SummaryMacro(
-                                    label: 'Fat',
-                                    value: fat,
-                                    goal: provider.fatGoal,
-                                    color: p.fat))
-                          ])
-                        ]))),
-              )),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: Row(children: [
-                        Expanded(
-                            child: Text(context.tr('Nutrition', 'Dinh dưỡng'),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontSize: 17))),
-                        TextButton(
-                            onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) => NutritionItemsScreen(
-                                        date: _selectedDate))),
-                            child: Text(context.tr('More', 'Thêm')))
-                      ]))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                              color: p.surface,
-                              borderRadius: BorderRadius.circular(22)),
-                          child: Column(children: [
-                            for (final item in [
-                              (
-                                'breakfast',
-                                context.tr('Breakfast', 'Bữa sáng'),
-                                '☕'
-                              ),
-                              ('lunch', context.tr('Lunch', 'Bữa trưa'), '🍜'),
-                              ('dinner', context.tr('Dinner', 'Bữa tối'), '🥗'),
-                              ('snack', context.tr('Snacks', 'Bữa phụ'), '🍎')
-                            ])
-                              Builder(builder: (context) {
-                                final total = meals
-                                    .where((m) => m.mealType == item.$1)
-                                    .fold<int>(0, (s, m) => s + m.calories);
-                                final foods = meals
-                                    .where((m) => m.mealType == item.$1)
-                                    .map((m) => m.name)
-                                    .take(3)
-                                    .join(', ');
-                                final mealGoal =
-                                    NutritionConstants.mealCalorieGoal(
-                                        provider.calorieGoal, item.$1);
-                                return ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: Text(item.$3,
-                                        style: const TextStyle(fontSize: 25)),
-                                    title: Text(item.$2,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600)),
-                                    subtitle: Text(
-                                        '$total / $mealGoal kcal${foods.isEmpty ? '' : '\n$foods'}',
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            color: p.textSecondary,
-                                            fontSize: 11)),
-                                    onTap: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (_) => DaySummaryScreen(
-                                                date: _selectedDate,
-                                                initialMealType: item.$1))),
-                                    trailing: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          IconButton(
-                                              tooltip: 'Open ${item.$2}',
-                                              onPressed: () => Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          DaySummaryScreen(
-                                                              date:
-                                                                  _selectedDate,
-                                                              initialMealType:
-                                                                  item.$1))),
-                                              icon: const Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  size: 16)),
-                                          IconButton(
-                                              onPressed: () => Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          TrackFoodScreen(
-                                                              mealType:
-                                                                  item.$1))),
-                                              icon: const Icon(Icons.add_circle,
-                                                  color: Colors.black,
-                                                  size: 34)),
-                                        ]));
-                              })
-                          ])))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                      child: _MeasurementsCard(
-                          life: life,
-                          onAdjust: (delta) =>
-                              _adjustWeight(context, life, provider, delta),
-                          onGoal: () => _editWeightGoal(context, life)))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: Container(
-                          padding: const EdgeInsets.all(19),
-                          decoration: BoxDecoration(
-                              color: p.surface,
-                              borderRadius: BorderRadius.circular(22)),
-                          child: Column(children: [
-                            Text(context.tr('Fasting', 'Nhịn ăn'),
-                                style: const TextStyle(
-                                    fontSize: 19, fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 8),
-                            Text(
-                                'Manage your fasting routine · plan and track your fasts.',
-                                style: TextStyle(color: p.textSecondary)),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                                onPressed: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => const FastingScreen())),
-                                child: Text(
-                                    context.tr('Go to Fasting', 'Mở nhịn ăn')))
-                          ])))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 23, 20, 0),
-                      child: Row(children: [
-                        Expanded(
-                            child: Text(context.tr('Water', 'Nước'),
-                                style:
-                                    Theme.of(context).textTheme.titleMedium)),
-                        Text(
-                            '${(life.waterMl / 1000).toStringAsFixed(1)} / ${(life.waterGoalMl / 1000).toStringAsFixed(1)} L',
-                            style: TextStyle(color: p.textSecondary))
-                      ]))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                      child: Container(
-                          padding: const EdgeInsets.all(17),
-                          decoration: BoxDecoration(
-                              color: p.surface,
-                              borderRadius: BorderRadius.circular(22)),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                LinearProgressIndicator(
-                                    value: life.waterProgress,
-                                    minHeight: 7,
-                                    borderRadius: BorderRadius.circular(8),
-                                    backgroundColor: p.surfaceRaised,
-                                    color: p.brand),
-                                const SizedBox(height: 12),
-                                Wrap(spacing: 8, runSpacing: 8, children: [
-                                  for (var i = 0; i < life.waterCupsGoal; i++)
-                                    InkWell(
-                                        onTap: () => i < life.waterCups
-                                            ? life.undoWater()
-                                            : life.addWater(),
-                                        child: Container(
-                                            width: 34,
-                                            height: 38,
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                                color: i < life.waterCups
-                                                    ? p.brandSoft
-                                                    : p.surfaceRaised,
-                                                borderRadius:
-                                                    BorderRadius.circular(11)),
-                                            child: Icon(
-                                                Icons.water_drop_outlined,
-                                                size: 18,
-                                                color: i < life.waterCups
-                                                    ? p.brand
-                                                    : p.textSecondary)))
-                                ]),
-                                Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton.icon(
-                                        onPressed: () => life.addWater(),
-                                        icon: const Icon(Icons.add),
-                                        label: const Text('250 ml')))
-                              ])))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
-                      child: Row(children: [
-                        Expanded(
-                            child: Text(context.tr('Activities', 'Hoạt động'),
-                                style:
-                                    Theme.of(context).textTheme.titleMedium)),
-                        TextButton(
-                            onPressed: () => _addActivity(context, life),
-                            child: const Text('More'))
-                      ]))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Container(
-                          padding: const EdgeInsets.all(17),
-                          decoration: BoxDecoration(
-                              color: p.surface,
-                              borderRadius: BorderRadius.circular(22)),
-                          child: Column(children: [
-                            Row(children: [
-                              Icon(Icons.directions_walk,
-                                  color: p.brand, size: 25),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                    Text(
-                                        '${life.steps} ${context.tr('steps', 'bước')}',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 17)),
-                                    Text(
-                                        '${context.tr('Goal', 'Mục tiêu')} ${life.stepGoal}',
-                                        style: TextStyle(
-                                            color: p.textSecondary,
-                                            fontSize: 12))
-                                  ])),
-                              Text('${(life.stepProgress * 100).round()}%',
-                                  style: TextStyle(
-                                      color: p.brand,
-                                      fontWeight: FontWeight.w700))
-                            ]),
-                            const SizedBox(height: 11),
-                            LinearProgressIndicator(
-                                value: life.stepProgress,
-                                minHeight: 7,
-                                borderRadius: BorderRadius.circular(8),
-                                backgroundColor: p.surfaceRaised,
-                                color: p.brand),
-                            const SizedBox(height: 7),
-                            Row(children: [
-                              Text(
-                                  '${life.activityCaloriesToday} ${context.tr('kcal burned', 'kcal đã đốt')}',
-                                  style: TextStyle(
-                                      color: p.textSecondary, fontSize: 12)),
-                              const Spacer(),
-                              TextButton.icon(
-                                  onPressed: () =>
-                                      _connectHealth(context, life),
-                                  icon: const Icon(Icons.link, size: 17),
-                                  label: const Text('Connect'))
-                            ]),
-                            TextButton(
-                                onPressed: () => _editSteps(context, life),
-                                child: const Text('Track steps manually'))
-                          ])))),
-              SliverToBoxAdapter(
-                  child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      child: Container(
-                          padding: const EdgeInsets.all(17),
-                          decoration: BoxDecoration(
-                              color: p.surface,
-                              borderRadius: BorderRadius.circular(22)),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(children: [
-                                  const Expanded(
-                                      child: Text('How was your day?',
-                                          style: TextStyle(
-                                              fontWeight: FontWeight.w700))),
-                                  TextButton(
-                                      onPressed: () => _editNote(context, life),
-                                      child: Text(life.note.isEmpty
-                                          ? 'Add Note'
-                                          : 'Edit'))
-                                ]),
-                                Text(
-                                    life.mood == 0
-                                        ? 'Track your health & feelings'
-                                        : [
-                                            '',
-                                            'Not great',
-                                            'Okay',
-                                            'Good',
-                                            'Very good',
-                                            'Excellent'
-                                          ][life.mood.clamp(0, 5)],
-                                    style: TextStyle(color: p.textSecondary)),
-                                if (life.note.isNotEmpty)
-                                  Padding(
-                                      padding: const EdgeInsets.only(top: 7),
-                                      child: Text(life.note))
-                              ])))),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                          child: Text(
-                              context.tr('Food diary', 'Nhật ký món ăn'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontSize: 17))),
-                      Text('${meals.length} ${context.tr('foods', 'món')}',
-                          style:
-                              TextStyle(color: p.textSecondary, fontSize: 12)),
-                    ],
-                  ),
+                child: TodaySummaryCard(
+                  selectedDate: _selectedDate,
+                  calories: calories,
+                  calorieGoal: provider.calorieGoal,
+                  remaining: remaining,
+                  burned: burned,
+                  carbs: carbs,
+                  carbsGoal: provider.carbsGoal,
+                  protein: protein,
+                  proteinGoal: provider.proteinGoal,
+                  fat: fat,
+                  fatGoal: provider.fatGoal,
+                  onOpenSummary: () => _openDaySummary(context),
                 ),
+              ),
+              SliverToBoxAdapter(
+                child: TodayNutritionSection(
+                  selectedDate: _selectedDate,
+                  meals: meals,
+                  calorieGoal: provider.calorieGoal,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: MeasurementsCard(
+                  life: life,
+                  onAdjust: (delta) =>
+                      _adjustWeight(context, life, provider, delta),
+                  onGoal: () => TodayDialogs.editWeightGoal(context, life),
+                ),
+              ),
+              const SliverToBoxAdapter(child: FastingPromoCard()),
+              SliverToBoxAdapter(child: WaterCard(life: life)),
+              SliverToBoxAdapter(
+                child: ActivityCard(
+                  life: life,
+                  onAddActivity: () => TodayDialogs.addActivity(context, life),
+                  onConnectHealth: () =>
+                      TodayDialogs.connectHealth(context, life),
+                  onEditSteps: () => TodayDialogs.editSteps(context, life),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: MoodNoteCard(
+                  life: life,
+                  onEditNote: () => TodayDialogs.editNote(context, life),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: _buildDiaryHeader(context, p, meals.length),
               ),
               if (meals.isEmpty)
-                SliverToBoxAdapter(
-                    child: _EmptyMeals(
-                        isToday: _selectedDate == _day(DateTime.now())))
+                SliverToBoxAdapter(child: TodayEmptyMeals(isToday: isToday))
               else
                 SliverList.builder(
                   itemCount: meals.length,
                   itemBuilder: (context, index) => MealCard(
                     meal: meals[index],
-                    onDelete: () async {
-                      try {
-                        await provider.deleteMeal(meals[index].id);
-                        return true;
-                      } catch (_) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.tr(
-                                  'Could not delete meal. Check your connection and try again.',
-                                  'Không thể xóa món ăn. Vui lòng kiểm tra kết nối và thử lại.',
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                        return false;
-                      }
-                    },
+                    onDelete: () =>
+                        _deleteMeal(context, provider, meals[index].id),
                   ),
                 ),
               const SliverPadding(padding: EdgeInsets.only(bottom: 112)),
@@ -610,31 +126,50 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Future<void> _editSteps(BuildContext context, LifestyleProvider life) async {
-    final controller = TextEditingController(text: '${life.steps}');
+  Widget _buildDiaryHeader(BuildContext context, AppPalette p, int count) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(22, 27, 22, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.tr('Food diary', 'Nhật ký món ăn'),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontSize: 17),
+              ),
+            ),
+            Text(
+              '$count ${context.tr('foods', 'món')}',
+              style: TextStyle(color: p.textSecondary, fontSize: 12),
+            ),
+          ],
+        ),
+      );
+
+  Future<bool> _deleteMeal(
+    BuildContext context,
+    AppProvider provider,
+    String id,
+  ) async {
     try {
-      final result = await showDialog<int>(
-          context: context,
-          builder: (context) => AlertDialog(
-                  title: const Text('Track steps manually'),
-                  content: TextField(
-                      controller: controller,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(suffixText: 'steps')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Hủy')),
-                    TextButton(
-                        onPressed: () => Navigator.pop(
-                            context, int.tryParse(controller.text)),
-                        child: const Text('Lưu'))
-                  ]));
-      if (result != null) {
-        await life.setSteps(result);
+      await provider.deleteMeal(id);
+      return true;
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr(
+                'Could not delete meal. Check your connection and try again.',
+                'Không thể xóa món ăn. Vui lòng kiểm tra kết nối và thử lại.',
+              ),
+            ),
+          ),
+        );
       }
-    } finally {
-      controller.dispose();
+      return false;
     }
   }
 
@@ -647,278 +182,33 @@ class _TodayScreenState extends State<TodayScreen> {
       lastDate: today,
       helpText: context.tr('Choose diary date', 'Chọn ngày nhật ký'),
     );
-    if (chosen != null && mounted) setState(() => _selectedDate = _day(chosen));
-  }
-
-  void _openDaySummary(BuildContext context) => Navigator.push(context,
-      MaterialPageRoute(builder: (_) => DaySummaryScreen(date: _selectedDate)));
-
-  Future<void> _connectHealth(
-      BuildContext context, LifestyleProvider life) async {
-    try {
-      final steps = await HealthConnectService().connectAndReadTodaySteps();
-      if (!context.mounted) return;
-      if (steps == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Health Connect permission was not granted.')));
-        return;
-      }
-      await life.setSteps(steps);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Synced $steps steps from Health Connect.')));
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Install and set up Health Connect, then connect apps such as Samsung Health inside it.')));
-      }
+    if (chosen != null && mounted) {
+      setState(() => _selectedDate = _day(chosen));
     }
   }
 
-  Future<void> _adjustWeight(BuildContext context, LifestyleProvider life,
-      AppProvider app, double delta) async {
+  void _openDaySummary(BuildContext context) => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DaySummaryScreen(date: _selectedDate),
+        ),
+      );
+
+  Future<void> _adjustWeight(
+    BuildContext context,
+    LifestyleProvider life,
+    AppProvider app,
+    double delta,
+  ) async {
     await life.adjustWeight(delta);
     final target = life.recalculatedCalorieTarget;
     await app.updateCalorieGoal(target);
     final macros = UserProfile.calculateMacros(target, life.weightGoal);
     await app.updateMacroGoals(
-        protein: macros['protein']!,
-        carbs: macros['carbs']!,
-        fat: macros['fat']!);
-  }
-
-  Future<void> _editWeightGoal(
-      BuildContext context, LifestyleProvider life) async {
-    final controller =
-        TextEditingController(text: life.goalWeightKg.toStringAsFixed(1));
-    try {
-      final result = await showDialog<double>(
-          context: context,
-          builder: (context) => AlertDialog(
-                  title: const Text('Weight goal'),
-                  content: TextField(
-                      controller: controller,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(suffixText: 'kg')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel')),
-                    TextButton(
-                        onPressed: () => Navigator.pop(
-                            context,
-                            double.tryParse(
-                                controller.text.replaceAll(',', '.'))),
-                        child: const Text('Save'))
-                  ]));
-      if (result != null && result > 0) {
-        await life.setWeightGoal(result);
-      }
-    } finally {
-      controller.dispose();
-    }
-  }
-
-  Future<void> _addActivity(
-      BuildContext context, LifestyleProvider life) async {
-    var query = '';
-    final activities = [
-      ..._activityMet.entries.map((e) => (e.key, e.value)),
-      ...life.customActivities.map((e) => (e, 3.5))
-    ]..sort((a, b) => a.$1.toLowerCase().compareTo(b.$1.toLowerCase()));
-    final chosen = await showModalBottomSheet<(String, double)>(
-        context: context,
-        isScrollControlled: true,
-        builder: (sheet) => StatefulBuilder(
-            builder: (context, setSheet) => SafeArea(
-                child: SizedBox(
-                    height: MediaQuery.sizeOf(context).height * .78,
-                    child: Column(children: [
-                      Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Row(children: [
-                            Expanded(
-                                child: Text('Add activity',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge)),
-                            TextButton.icon(
-                                onPressed: () =>
-                                    _addCustomActivity(context, life),
-                                icon: const Icon(Icons.add),
-                                label: const Text('Custom'))
-                          ])),
-                      Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          child: TextField(
-                              decoration: const InputDecoration(
-                                  prefixIcon: Icon(Icons.search),
-                                  hintText: 'Search activities'),
-                              onChanged: (v) => setSheet(() => query = v))),
-                      Expanded(
-                          child: ListView(children: [
-                        for (final a in activities.where((e) =>
-                            e.$1.toLowerCase().contains(query.toLowerCase())))
-                          ListTile(
-                              leading: Text(_activityCharacter(a.$1),
-                                  style: const TextStyle(fontSize: 23)),
-                              title: Text(a.$1),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => Navigator.pop(sheet, a))
-                      ]))
-                    ])))));
-    if (chosen != null && context.mounted) {
-      await _recordActivity(context, life, chosen.$1, chosen.$2);
-    }
-  }
-
-  Future<void> _addCustomActivity(
-      BuildContext context, LifestyleProvider life) async {
-    final controller = TextEditingController();
-    try {
-      final name = await showDialog<String>(
-          context: context,
-          builder: (context) => AlertDialog(
-                  title: const Text('Add personal activity'),
-                  content: TextField(
-                      controller: controller,
-                      decoration:
-                          const InputDecoration(labelText: 'Activity name')),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel')),
-                    TextButton(
-                        onPressed: () =>
-                            Navigator.pop(context, controller.text.trim()),
-                        child: const Text('Add'))
-                  ]));
-      if (name != null && name.isNotEmpty) {
-        await life.addCustomActivity(name);
-        if (context.mounted) {
-          Navigator.pop(context, (name, 3.5));
-        }
-      }
-    } finally {
-      controller.dispose();
-    }
-  }
-
-  Future<void> _recordActivity(BuildContext context, LifestyleProvider life,
-      String name, double met) async {
-    final minutes = TextEditingController(text: '30');
-    final distance = TextEditingController();
-    final note = TextEditingController();
-    try {
-      final usesDistance = [
-        'walking',
-        'running',
-        'jogging',
-        'cycling',
-        'bicycling',
-        'swimming'
-      ].any((v) => name.toLowerCase().contains(v));
-      final result = await showDialog<(int, double?, String)>(
-          context: context,
-          builder: (context) => AlertDialog(
-                  title: Text(name),
-                  content: SingleChildScrollView(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    TextField(
-                        controller: minutes,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                            labelText: 'Duration', suffixText: 'min')),
-                    if (usesDistance)
-                      TextField(
-                          controller: distance,
-                          keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
-                          decoration: const InputDecoration(
-                              labelText: 'Distance', suffixText: 'km')),
-                    TextField(
-                        controller: note,
-                        maxLines: 2,
-                        decoration: const InputDecoration(labelText: 'Note'))
-                  ])),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel')),
-                    TextButton(
-                        onPressed: () => Navigator.pop(context, (
-                              int.tryParse(minutes.text) ?? 0,
-                              double.tryParse(
-                                  distance.text.replaceAll(',', '.')),
-                              note.text
-                            )),
-                        child: const Text('Save'))
-                  ]));
-      if (result == null || result.$1 <= 0) {
-        return;
-      }
-      final burned =
-          (met * 3.5 * life.currentWeightKg / 200 * result.$1).round();
-      await life.addActivity(
-          name: name,
-          minutes: result.$1,
-          calories: burned,
-          distanceKm: result.$2,
-          note: result.$3);
-    } finally {
-      minutes.dispose();
-      distance.dispose();
-      note.dispose();
-    }
-  }
-
-  Future<void> _editNote(BuildContext context, LifestyleProvider life) async {
-    var mood = life.mood;
-    final note = TextEditingController(text: life.note);
-    try {
-      final result = await showModalBottomSheet<bool>(
-          context: context,
-          isScrollControlled: true,
-          builder: (context) => StatefulBuilder(
-              builder: (context, setSheet) => Padding(
-                  padding: EdgeInsets.fromLTRB(
-                      22, 20, 22, MediaQuery.viewInsetsOf(context).bottom + 22),
-                  child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('How was your day?',
-                            style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 12),
-                        Wrap(spacing: 7, children: [
-                          for (var i = 1; i <= 5; i++)
-                            ChoiceChip(
-                                label:
-                                    Text(['', '😞', '😐', '🙂', '😊', '🤩'][i]),
-                                selected: mood == i,
-                                onSelected: (_) => setSheet(() => mood = i))
-                        ]),
-                        TextField(
-                            controller: note,
-                            maxLines: 3,
-                            decoration:
-                                const InputDecoration(labelText: 'Add a note')),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Save note')))
-                      ]))));
-      if (result == true) {
-        await life.saveNote(mood: mood, note: note.text);
-      }
-    } finally {
-      note.dispose();
-    }
+      protein: macros['protein']!,
+      carbs: macros['carbs']!,
+      fat: macros['fat']!,
+    );
   }
 
   String _dateLabel(BuildContext context, DateTime date) {
@@ -928,215 +218,5 @@ class _TodayScreenState extends State<TodayScreen> {
       return context.tr('Yesterday', 'Hôm qua');
     }
     return '${date.month}/${date.day}';
-  }
-}
-
-String _activityCharacter(String name) {
-  final value = name.toLowerCase();
-  if (value.contains('walk')) return '🚶';
-  if (value.contains('run') || value.contains('jog')) return '🏃';
-  if (value.contains('cycl') || value.contains('bike')) return '🚴';
-  if (value.contains('swim')) return '🏊';
-  if (value.contains('yoga')) return '🧘';
-  if (value.contains('garden')) return '🧑‍🌾';
-  if (value.contains('weight') || value.contains('strength')) return '🏋️';
-  if (value.contains('dance')) return '💃';
-  return '🤸';
-}
-
-const Map<String, double> _activityMet = {
-  'Aerobics': 6.5,
-  'Badminton': 5.5,
-  'Basketball': 6.5,
-  'Bicycling': 7.5,
-  'Boxing': 7.8,
-  'Calisthenics': 5.0,
-  'Canoeing': 3.5,
-  'Cleaning': 3.3,
-  'Climbing stairs': 8.0,
-  'Cooking': 2.0,
-  'Cricket': 4.8,
-  'Cycling': 7.5,
-  'Dancing': 5.5,
-  'Elliptical trainer': 5.0,
-  'Fishing': 3.5,
-  'Football / Soccer': 7.0,
-  'Gardening': 3.8,
-  'Golf': 4.8,
-  'Gym workout': 5.0,
-  'Hiking': 6.0,
-  'Horse riding': 4.0,
-  'Ice skating': 7.0,
-  'Jump rope': 10.0,
-  'Kayaking': 5.0,
-  'Martial arts': 10.0,
-  'Pilates': 3.0,
-  'Rowing': 7.0,
-  'Running': 9.8,
-  'Skiing': 7.0,
-  'Skating': 7.0,
-  'Sleeping': 0.95,
-  'Snowboarding': 5.3,
-  'Stair machine': 8.0,
-  'Swimming': 6.0,
-  'Table tennis': 4.0,
-  'Tai chi': 3.0,
-  'Tennis': 7.3,
-  'Volleyball': 4.0,
-  'Walking': 3.5,
-  'Water aerobics': 5.5,
-  'Weight training': 5.0,
-  'Work in yard': 4.0,
-  'Yoga': 2.5,
-};
-
-class _MeasurementsCard extends StatelessWidget {
-  const _MeasurementsCard(
-      {required this.life, required this.onAdjust, required this.onGoal});
-  final LifestyleProvider life;
-  final ValueChanged<double> onAdjust;
-  final VoidCallback onGoal;
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(
-            child: Text('Measurements',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800))),
-        TextButton(onPressed: onGoal, child: const Text('More'))
-      ]),
-      Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-          decoration: BoxDecoration(
-              color: p.surface,
-              border: Border.all(color: p.outline, width: 1.5),
-              borderRadius: BorderRadius.circular(23)),
-          child: Column(children: [
-            Text(context.tr('Weight', 'Cân nặng'),
-                style:
-                    const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(
-                '${context.tr('Goal', 'Mục tiêu')}: ${life.goalWeightKg.toStringAsFixed(1)} kg',
-                style: TextStyle(color: p.textSecondary)),
-            const SizedBox(height: 15),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-              IconButton(
-                  onPressed: () => onAdjust(-.1),
-                  icon: const Icon(Icons.remove_circle_outline, size: 39)),
-              Text('${life.currentWeightKg.toStringAsFixed(1)} kg',
-                  style: const TextStyle(
-                      fontSize: 30, fontWeight: FontWeight.w800)),
-              IconButton(
-                  onPressed: () => onAdjust(.1),
-                  icon: const Icon(Icons.add_circle_outline, size: 39))
-            ]),
-            Text(
-                context.tr('Daily target adjusts with weight',
-                    'Mục tiêu hằng ngày tự điều chỉnh theo cân nặng'),
-                style: TextStyle(color: p.textSecondary, fontSize: 11))
-          ]))
-    ]);
-  }
-}
-
-class _CalorieStat extends StatelessWidget {
-  const _CalorieStat(
-      {required this.label, required this.value, required this.color});
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Text('$value',
-              style: TextStyle(
-                  color: color,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()])),
-          const SizedBox(height: 3),
-          Text(label,
-              style: TextStyle(
-                  color: context.palette.textSecondary, fontSize: 10)),
-        ],
-      );
-}
-
-class _SummaryMacro extends StatelessWidget {
-  const _SummaryMacro(
-      {required this.label,
-      required this.value,
-      required this.goal,
-      required this.color});
-  final String label;
-  final double value, goal;
-  final Color color;
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
-    return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11)),
-          const SizedBox(height: 7),
-          ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 7,
-                  color: color,
-                  backgroundColor: p.surfaceRaised)),
-          const SizedBox(height: 5),
-          Text('${value.round()} / ${goal.round()} g',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))
-        ]));
-  }
-}
-
-class _EmptyMeals extends StatelessWidget {
-  const _EmptyMeals({required this.isToday});
-  final bool isToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 15, 22, 25),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
-        decoration: BoxDecoration(
-            color: p.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg)),
-        child: Column(
-          children: [
-            Icon(Icons.restaurant_outlined, color: p.textSecondary, size: 26),
-            const SizedBox(height: 10),
-            Text(
-                isToday
-                    ? context.tr('No food logged today yet',
-                        'Hôm nay chưa có món ăn nào')
-                    : context.tr('No food logged on this day',
-                        'Ngày này chưa có món ăn nào'),
-                style: TextStyle(
-                    color: p.textPrimary, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            Text(
-                context.tr('Tap + in Nutrition to log your first meal.',
-                    'Chạm dấu + trong Dinh dưỡng để ghi lại bữa ăn đầu tiên.'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: p.textSecondary, fontSize: 12)),
-          ],
-        ),
-      ),
-    );
   }
 }

@@ -1,0 +1,389 @@
+import 'package:flutter/material.dart';
+
+import '../../services/app_text.dart';
+import '../../theme/app_theme.dart';
+import '../history_screen.dart';
+import '../nutrition_screens.dart';
+import '../rewards_screen.dart';
+
+class TodayHeader extends StatelessWidget {
+  const TodayHeader({
+    super.key,
+    required this.dateLabel,
+    required this.selectedDate,
+    required this.currentStreak,
+    required this.diamonds,
+    required this.onPickDate,
+  });
+
+  final String dateLabel;
+  final DateTime selectedDate;
+  final int currentStreak;
+  final int diamonds;
+  final VoidCallback onPickDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  dateLabel,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineMedium
+                      ?.copyWith(fontSize: 29),
+                ),
+                InkWell(
+                  onTap: onPickDate,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                          style:
+                              TextStyle(color: p.textSecondary, fontSize: 12),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 16,
+                          color: p.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _HeaderBadge(
+            icon: Icons.local_fire_department_rounded,
+            color: const Color(0xFFFF8D2C),
+            value: '$currentStreak',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RewardsScreen()),
+            ),
+          ),
+          const SizedBox(width: 5),
+          _HeaderBadge(
+            icon: Icons.diamond_rounded,
+            color: const Color(0xFF278CE8),
+            value: '$diamonds',
+            valueColor: const Color(0xFF278CE8),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RewardsScreen()),
+            ),
+          ),
+          IconButton(
+            tooltip: context.tr('History', 'Lịch sử'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const HistoryScreen()),
+            ),
+            icon: Icon(Icons.calendar_month_outlined, color: p.textPrimary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderBadge extends StatelessWidget {
+  const _HeaderBadge({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.onTap,
+    this.valueColor,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final Color? valueColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(width: 2),
+              Text(
+                value,
+                style: TextStyle(
+                  color: valueColor,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class TodaySummaryCard extends StatelessWidget {
+  const TodaySummaryCard({
+    super.key,
+    required this.selectedDate,
+    required this.calories,
+    required this.calorieGoal,
+    required this.remaining,
+    required this.burned,
+    required this.carbs,
+    required this.carbsGoal,
+    required this.protein,
+    required this.proteinGoal,
+    required this.fat,
+    required this.fatGoal,
+    required this.onOpenSummary,
+  });
+
+  final DateTime selectedDate;
+  final int calories;
+  final int calorieGoal;
+  final int remaining;
+  final int burned;
+  final double carbs;
+  final double carbsGoal;
+  final double protein;
+  final double proteinGoal;
+  final double fat;
+  final double fatGoal;
+  final VoidCallback onOpenSummary;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: onOpenSummary,
+                  child: Text(
+                    context.tr('Summary', 'Tổng quan'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => NutritionDetailsScreen(date: selectedDate),
+                  ),
+                ),
+                child: Text(context.tr('Details', 'Chi tiết')),
+              ),
+            ],
+          ),
+          InkWell(
+            onTap: onOpenSummary,
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border.all(color: p.outline),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                children: [
+                  _buildCalorieRow(context, p),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SummaryMacro(
+                          label: 'Carbs',
+                          value: carbs,
+                          goal: carbsGoal,
+                          color: p.carbs,
+                        ),
+                      ),
+                      Expanded(
+                        child: _SummaryMacro(
+                          label: 'Protein',
+                          value: protein,
+                          goal: proteinGoal,
+                          color: p.protein,
+                        ),
+                      ),
+                      Expanded(
+                        child: _SummaryMacro(
+                          label: 'Fat',
+                          value: fat,
+                          goal: fatGoal,
+                          color: p.fat,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCalorieRow(BuildContext context, AppPalette p) => Row(
+        children: [
+          Expanded(
+            child: _CalorieStat(
+              label: context.tr('Eaten', 'Đã nạp'),
+              value: calories,
+              color: p.textPrimary,
+            ),
+          ),
+          SizedBox(
+            width: 125,
+            height: 125,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 112,
+                  height: 112,
+                  child: CircularProgressIndicator(
+                    value: calorieGoal <= 0
+                        ? 0
+                        : (calories / calorieGoal).clamp(0.0, 1.0),
+                    strokeWidth: 9,
+                    backgroundColor: p.surfaceRaised,
+                    color: p.brand,
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$remaining',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      context.tr('Remaining', 'Còn lại'),
+                      style: TextStyle(color: p.textSecondary, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _CalorieStat(
+              label: context.tr('Burned', 'Đã đốt'),
+              value: burned,
+              color: p.textPrimary,
+            ),
+          ),
+        ],
+      );
+}
+
+class _CalorieStat extends StatelessWidget {
+  const _CalorieStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Text(
+            '$value',
+            style: TextStyle(
+              color: color,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              color: context.palette.textSecondary,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      );
+}
+
+class _SummaryMacro extends StatelessWidget {
+  const _SummaryMacro({
+    required this.label,
+    required this.value,
+    required this.goal,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final double goal;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(color: p.textSecondary, fontSize: 11)),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 7,
+              color: color,
+              backgroundColor: p.surfaceRaised,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            '${value.round()} / ${goal.round()} g',
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
