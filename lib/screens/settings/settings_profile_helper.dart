@@ -179,25 +179,33 @@ class SettingsProfileHelper {
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
     final syncQueue = context.read<SyncQueueService?>();
-    try {
-      await auth.saveProfile(profile);
-    } on ApiException catch (error) {
-      final isTransient = error.code == 'network' ||
-          error.code == 'timeout' ||
-          error.code == 'server' ||
-          error.code == 'rate_limited';
-      if (isTransient && syncQueue != null) {
-        await auth.cacheProfileLocally(profile);
-        await syncQueue.enqueueProfileUpdate(profile);
-      } else {
-        rethrow;
+    if (app.isGuestMode) {
+      await auth.saveGuestProfile(profile);
+    } else {
+      try {
+        await auth.saveProfile(profile);
+      } on ApiException catch (error) {
+        final isTransient = error.code == 'network' ||
+            error.code == 'timeout' ||
+            error.code == 'server' ||
+            error.code == 'rate_limited';
+        if (isTransient && syncQueue != null) {
+          await auth.cacheProfileLocally(profile);
+          await syncQueue.enqueueProfileUpdate(profile);
+        } else {
+          rethrow;
+        }
       }
     }
-    await app.updateCalorieGoal(profile.dailyCalories);
+    await app.updateCalorieGoal(
+      profile.dailyCalories,
+      syncToBackend: !app.isGuestMode,
+    );
     await app.updateMacroGoals(
       protein: profile.proteinGoal,
       carbs: profile.carbsGoal,
       fat: profile.fatGoal,
+      syncToBackend: !app.isGuestMode,
     );
     await life.configureMeasurements(
       weight: profile.weight,
@@ -216,6 +224,7 @@ class SettingsProfileHelper {
     required AuthService auth,
     required ImagePicker picker,
     required UserProfile? current,
+    bool isGuestMode = false,
   }) async {
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
@@ -243,7 +252,11 @@ class SettingsProfileHelper {
       ...current.toJson(),
       'photoUrl': 'data:image/jpeg;base64,${base64Encode(bytes)}',
     });
-    await auth.saveProfile(updated);
+    if (isGuestMode) {
+      await auth.saveGuestProfile(updated);
+    } else {
+      await auth.saveProfile(updated);
+    }
     return updated;
   }
 }

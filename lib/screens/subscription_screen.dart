@@ -8,8 +8,10 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
+import '../providers/app_provider.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -50,7 +52,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         }
       },
     );
-    _load();
+    if (context.read<AppProvider>().isGuestMode) {
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   @override
@@ -219,6 +225,23 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
+    final isGuest = context.watch<AppProvider>().isGuestMode;
+    if (isGuest) {
+      return Scaffold(
+        backgroundColor: p.background,
+        appBar: AppBar(title: Text(l10n.yakurtLifePro)),
+        body: ListView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+          children: [
+            GuestAccountNoticeCard(
+              featureTitle: l10n.guestFeaturePro,
+              onUpgraded: _load,
+            ),
+          ],
+        ),
+      );
+    }
     final isPro = _subscription?['is_pro'] == true;
     final price = _product?.price ?? r'$2.00';
     final freeScans = (_subscription?['free_analyses_per_day'] as int?) ?? 5;

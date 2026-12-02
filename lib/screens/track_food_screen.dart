@@ -11,6 +11,7 @@ import '../providers/language_provider.dart';
 import '../services/open_food_facts_service.dart';
 import '../services/voice_search_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import 'camera_screen.dart';
 import 'track_food/barcode_scanner_screen.dart';
 import 'track_food/food_detail_sheet.dart';
@@ -343,12 +344,21 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
             listening: _listening,
             onSearchTap: () =>
                 FocusScope.of(context).requestFocus(_searchFocus),
-            onCameraTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => CameraScreen(mealType: _mealType),
-              ),
-            ),
+            onCameraTap: () {
+              if (context.read<AppProvider>().isGuestMode) {
+                showGuestSignInDialog(
+                  context,
+                  featureName: l10n.guestFeatureAiScan,
+                );
+                return;
+              }
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => CameraScreen(mealType: _mealType),
+                ),
+              );
+            },
             onBarcodeTap: _scanBarcode,
             onVoiceTap: _toggleVoiceSearch,
           ),

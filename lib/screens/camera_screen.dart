@@ -7,10 +7,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
+import '../providers/app_provider.dart';
 import '../providers/language_provider.dart';
 import '../services/api_exception.dart';
 import '../services/gemini_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import 'camera/camera_image_helper.dart';
 import 'camera/camera_preview_panel.dart';
 import 'camera/camera_widgets.dart';
@@ -257,6 +259,13 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _analyzeImage(File source) async {
     if (!mounted) {
+      return;
+    }
+    if (context.read<AppProvider>().isGuestMode) {
+      await showGuestSignInDialog(
+        context,
+        featureName: context.l10n.guestFeatureAiScan,
+      );
       return;
     }
     final language = context.read<LanguageProvider>().code;

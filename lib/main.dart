@@ -37,8 +37,11 @@ void main() async {
 
   final apiClient = ApiClient();
   final authService = AuthService();
-  final profile = await authService.loadCachedProfileForSession();
-  final initialUid = profile?.uid ?? 'default';
+  final startupSession = await authService.resolveStartupSession();
+  final profile = startupSession.profile;
+  final isGuest = startupSession.isGuest;
+  final initialUid =
+      isGuest ? AuthService.guestUid : (profile?.uid ?? 'default');
 
   AppDatabase? activeDb;
   if (!kIsWeb) {
@@ -52,7 +55,7 @@ void main() async {
       );
       if (migration.succeeded && !migration.fallbackToLegacy) {
         activeDb = db;
-        if (profile != null) {
+        if (profile != null && !isGuest) {
           await StorageMigrationService.adoptDefaultAccountRows(
             db: db,
             targetUid: profile.uid,
@@ -87,6 +90,7 @@ void main() async {
     authService: authService,
     syncQueue: syncQueue,
   );
+  appProvider.setGuestMode(isGuest);
   final lifestyleProvider = LifestyleProvider(
     db: activeDb,
     accountUid: initialUid,
@@ -98,7 +102,7 @@ void main() async {
     await lifestyleProvider.init();
   };
 
-  if (profile != null) {
+  if (profile != null && !isGuest) {
     await syncQueue?.setActiveAccount(profile.uid);
   }
 
@@ -149,10 +153,12 @@ void main() async {
       fat: profile.fatGoal,
       syncToBackend: false,
     );
-    unawaited(lifestyleProvider.refreshWeightsFromBackend());
+    if (!isGuest) {
+      unawaited(lifestyleProvider.refreshWeightsFromBackend());
+    }
   }
 
-  final onboarded = profile != null;
+  final onboarded = startupSession.hasSession;
 
   runApp(
     MultiProvider(

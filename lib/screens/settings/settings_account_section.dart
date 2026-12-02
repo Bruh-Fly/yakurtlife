@@ -8,6 +8,7 @@ import '../../providers/lifestyle_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
 import '../../services/sync_queue_service.dart';
+import '../../widgets/guest_sign_in_dialog.dart';
 import '../subscription_screen.dart';
 import '../welcome_screen.dart';
 import 'settings_widgets.dart';
@@ -20,17 +21,42 @@ class SettingsAccountSection extends StatefulWidget {
 }
 
 class _SettingsAccountSectionState extends State<SettingsAccountSection> {
-  late final Future<GoogleSignInAccount?> _currentUserFuture;
+  Future<GoogleSignInAccount?>? _currentUserFuture;
 
   @override
   void initState() {
     super.initState();
-    _currentUserFuture = context.read<AuthService>().currentUser;
+    if (!context.read<AppProvider>().isGuestMode) {
+      _currentUserFuture = context.read<AuthService>().currentUser;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isGuest = context.watch<AppProvider>().isGuestMode;
+    if (isGuest) {
+      return Column(
+        children: [
+          GuestAccountNoticeCard(
+            onUpgraded: () {
+              setState(() {
+                _currentUserFuture = context.read<AuthService>().currentUser;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+          SettingsActionCard(
+            title: l10n.guestClearDataTitle,
+            subtitle: l10n.guestClearDataSubtitle,
+            icon: Icons.delete_outline_rounded,
+            onTap: () => _confirmClearGuestData(context),
+            destructive: true,
+          ),
+        ],
+      );
+    }
+    _currentUserFuture ??= context.read<AuthService>().currentUser;
     return Column(
       children: [
         FutureBuilder<GoogleSignInAccount?>(
@@ -180,6 +206,33 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     await app.clearForSignOut(preservePendingInStorage: true);
     await life.clearForSignOut(preservePendingInStorage: true);
     await auth.signOut();
+    if (mounted) {
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
+        (_) => false,
+      );
+    }
+  }
+
+  Future<void> _confirmClearGuestData(BuildContext context) async {
+    final l10n = context.l10n;
+    final confirmed = await showSettingsConfirmDialog(
+      context,
+      l10n.guestClearDataTitle,
+      l10n.guestClearDataMessage,
+      danger: true,
+    );
+    if (!confirmed || !context.mounted) {
+      return;
+    }
+    final auth = context.read<AuthService>();
+    final app = context.read<AppProvider>();
+    final life = context.read<LifestyleProvider>();
+    final navigator = Navigator.of(context);
+    await app.clearForSignOut();
+    await life.clearForSignOut();
+    await auth.exitGuestMode(clearProfile: true);
+    app.setGuestMode(false);
     if (mounted) {
       navigator.pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),

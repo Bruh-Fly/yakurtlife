@@ -122,38 +122,40 @@ class RecipeService {
     final stillPending = pending
         .where((recipe) => !translations.containsKey(recipe.id))
         .toList();
-    for (var start = 0; start < stillPending.length; start += 30) {
-      final batch = stillPending.skip(start).take(30).toList();
-      try {
-        final result = await _api.translateRecipeTitles(
-          language: language,
-          recipes: [
-            for (final recipe in batch)
-              {
-                'id': recipe.id,
-                'name': recipe.sourceName ?? recipe.name,
-                'area': recipe.area,
-                'category': recipe.sourceCategory ?? recipe.category,
-              },
-          ],
-        );
-        final batchIds = {for (final recipe in batch) recipe.id};
-        for (final value in result) {
-          final translation = value as Map<String, dynamic>;
-          final id = translation['id'] as String?;
-          if (id == null || !batchIds.contains(id)) {
-            continue;
-          }
-          translations[id] = translation;
-          await _writeTranslation(
-            recipeId: id,
+    if (stillPending.isNotEmpty && await _api.hasStoredSession()) {
+      for (var start = 0; start < stillPending.length; start += 30) {
+        final batch = stillPending.skip(start).take(30).toList();
+        try {
+          final result = await _api.translateRecipeTitles(
             language: language,
-            kind: 'title',
-            payload: translation,
+            recipes: [
+              for (final recipe in batch)
+                {
+                  'id': recipe.id,
+                  'name': recipe.sourceName ?? recipe.name,
+                  'area': recipe.area,
+                  'category': recipe.sourceCategory ?? recipe.category,
+                },
+            ],
           );
+          final batchIds = {for (final recipe in batch) recipe.id};
+          for (final value in result) {
+            final translation = value as Map<String, dynamic>;
+            final id = translation['id'] as String?;
+            if (id == null || !batchIds.contains(id)) {
+              continue;
+            }
+            translations[id] = translation;
+            await _writeTranslation(
+              recipeId: id,
+              language: language,
+              kind: 'title',
+              payload: translation,
+            );
+          }
+        } catch (_) {
+          break;
         }
-      } catch (_) {
-        break;
       }
     }
 
@@ -232,6 +234,9 @@ class RecipeService {
         return _translatedCopy(recipe, translated);
       } catch (_) {
         // Fall back to the server for unsupported device languages/platforms.
+      }
+      if (!await _api.hasStoredSession()) {
+        return recipe;
       }
       final translated = await _api.translateRecipe({
         'language': language,

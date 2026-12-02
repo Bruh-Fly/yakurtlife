@@ -11,6 +11,7 @@ import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import 'admin_center_screen.dart';
 import 'settings_screen.dart';
 import 'welcome_screen.dart';
@@ -58,7 +59,10 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 21),
-            const _AccountCard(),
+            if (provider.isGuestMode)
+              const GuestAccountNoticeCard()
+            else
+              const _AccountCard(),
             const SizedBox(height: 16),
             const _BuddyCard(),
             const SizedBox(height: 22),
@@ -163,21 +167,25 @@ class ProfileScreen extends StatelessWidget {
               consumed: provider.todayCalories,
             ),
             const SizedBox(height: 24),
-            const _AdminCenterEntry(),
-            const SizedBox(height: 8),
+            if (!provider.isGuestMode) ...[
+              const _AdminCenterEntry(),
+              const SizedBox(height: 8),
+            ],
             _SettingsRow(
               icon: Icons.info_outline,
               title: l10n.aboutYakurtLife,
               subtitle: l10n.yourNutritionCompanion,
             ),
-            const SizedBox(height: 8),
-            _SettingsRow(
-              icon: Icons.logout_rounded,
-              title: l10n.signOut,
-              subtitle: l10n.signOutOnDevice,
-              destructive: true,
-              onTap: () => _signOut(context),
-            ),
+            if (!provider.isGuestMode) ...[
+              const SizedBox(height: 8),
+              _SettingsRow(
+                icon: Icons.logout_rounded,
+                title: l10n.signOut,
+                subtitle: l10n.signOutOnDevice,
+                destructive: true,
+                onTap: () => _signOut(context),
+              ),
+            ],
           ],
         ),
       ),
@@ -403,7 +411,9 @@ class _AdminCenterEntryState extends State<_AdminCenterEntry> {
   @override
   void initState() {
     super.initState();
-    _capabilities = context.read<ApiClient>().getAdminCapabilities();
+    _capabilities = context.read<AppProvider>().isGuestMode
+        ? Future.value(const <String, dynamic>{})
+        : context.read<ApiClient>().getAdminCapabilities();
   }
 
   @override

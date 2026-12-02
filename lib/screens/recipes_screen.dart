@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
 import '../models/recipe.dart';
+import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/recipe_filter.dart';
 import '../services/recipe_service.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import 'recipes/ingredient_recipes_sheet.dart';
 import 'recipes/recipe_catalog_view.dart';
 import 'recipes/recipe_detail_sheet.dart';
@@ -331,15 +333,24 @@ class _RecipesScreenState extends State<RecipesScreen> {
           () => _searchRecipes(v),
         );
       },
-      onGenerateFromPhoto: () => pickAndGenerateRecipesFromPhoto(
-        context,
-        life: life,
-        onBusyChanged: (busy) {
-          if (mounted) {
-            setState(() => _generatingIngredientRecipes = busy);
-          }
-        },
-      ),
+      onGenerateFromPhoto: () {
+        if (context.read<AppProvider>().isGuestMode) {
+          showGuestSignInDialog(
+            context,
+            featureName: context.l10n.guestFeatureRecipePhoto,
+          );
+          return;
+        }
+        pickAndGenerateRecipesFromPhoto(
+          context,
+          life: life,
+          onBusyChanged: (busy) {
+            if (mounted) {
+              setState(() => _generatingIngredientRecipes = busy);
+            }
+          },
+        );
+      },
       onSelectDiscover: () => setState(() => _favorites = false),
       onSelectFavorites: () {
         setState(() => _favorites = true);

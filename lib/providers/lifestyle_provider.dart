@@ -604,7 +604,8 @@ class LifestyleProvider extends ChangeNotifier {
     await prefs.setDouble(_weightNowKey, currentWeightKg);
     final drift = _driftStore;
     if (drift != null) {
-      final queue = _syncQueue;
+      final isGuest = accountUid == SyncQueueService.guestUid;
+      final queue = isGuest ? null : _syncQueue;
       final queued =
           queue != null ? await queue.enqueueWeightCreate(entry) : false;
       await drift.insertWeight(
@@ -612,7 +613,7 @@ class LifestyleProvider extends ChangeNotifier {
         syncStatus: queued ? 'pending_create' : 'local_only',
       );
       if (queued) {
-        await queue.flush();
+        await _syncQueue?.flush();
       }
     } else {
       weightEntries = weightEntries.take(60).toList();
@@ -627,7 +628,9 @@ class LifestyleProvider extends ChangeNotifier {
   Future<void> refreshWeightsFromBackend() async {
     final api = _api;
     final drift = _driftStore;
-    if (api == null || drift == null) {
+    if (api == null ||
+        drift == null ||
+        accountUid == SyncQueueService.guestUid) {
       return;
     }
     if (!await api.hasStoredSession()) {

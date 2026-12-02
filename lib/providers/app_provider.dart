@@ -51,11 +51,14 @@ class AppProvider extends ChangeNotifier {
   Set<String> _rewardActivityDates = {};
   Map<String, List<String>> _rewardChestPeriods = {};
   bool _hasServerRewardState = false;
+  bool _isGuestMode = false;
 
   // ── Getters ────────────────────────────────────────────────────
   List<MealEntry> get allMeals => _meals;
   int get mealsRevision => _mealsRevision;
   String get accountUid => _storage.accountUid;
+  bool get isGuestMode =>
+      _isGuestMode || _storage.accountUid == AuthService.guestUid;
   int get calorieGoal => _calorieGoal;
   double get proteinGoal => _proteinGoal;
   double get carbsGoal => _carbsGoal;
@@ -132,20 +135,24 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<bool> claimChest(DateTime date, String period) async {
+    if (isGuestMode) {
+      return false;
+    }
     _applyRewardSnapshot(await _api.claimRewardChest(date, period));
     notifyListeners();
     return true;
   }
 
   Future<bool> buyStreakFreezer() async {
+    if (isGuestMode) {
+      return false;
+    }
     _applyRewardSnapshot(await _api.buyStreakShield());
     notifyListeners();
     return true;
   }
 
   Future<void> _loadRewardState() async {
-    final account = await _authService.currentUser;
-    _storage.setRewardScope(account?.id ?? 'guest');
     _hasServerRewardState = false;
     _diamonds = 0;
     _streakFreezers = 0;
@@ -153,6 +160,12 @@ class AppProvider extends ChangeNotifier {
     _shieldedDays = {};
     _rewardActivityDates = {};
     _rewardChestPeriods = {};
+    if (isGuestMode) {
+      _storage.setRewardScope(AuthService.guestUid);
+      return;
+    }
+    final account = await _authService.currentUser;
+    _storage.setRewardScope(account?.id ?? AuthService.guestUid);
     if (account != null) {
       final cached = await _storage.loadRewardSnapshot();
       if (cached != null) _applyRewardSnapshot(cached, persist: false);
@@ -185,7 +198,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> refreshRewards() async {
-    if (!await _api.hasStoredSession()) return;
+    if (isGuestMode || !await _api.hasStoredSession()) return;
     try {
       _applyRewardSnapshot(await _api.getRewards());
       notifyListeners();
@@ -280,13 +293,22 @@ class AppProvider extends ChangeNotifier {
     _carbsGoal = await _storage.getCarbsGoal();
     _fatGoal = await _storage.getFatGoal();
     await _loadRewardState();
-    if (await _api.hasStoredSession()) {
+    if (!isGuestMode && await _api.hasStoredSession()) {
       unawaited(refreshMealsFromBackend());
       unawaited(refreshRewards());
     }
   }
 
+  void setGuestMode(bool value) {
+    if (_isGuestMode == value) {
+      return;
+    }
+    _isGuestMode = value;
+    notifyListeners();
+  }
+
   Future<void> setAccountUid(String uid) async {
+    _isGuestMode = uid == AuthService.guestUid;
     _storage.setAccountUid(uid);
     _meals = await _storage.loadMeals();
     _invalidateMealsCache();
@@ -300,6 +322,9 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> refreshMealsFromBackend() async {
+    if (isGuestMode) {
+      return;
+    }
     try {
       await _syncQueue?.flush();
       final remoteMeals = await _api.loadMeals();
@@ -391,24 +416,26 @@ class AppProvider extends ChangeNotifier {
     var id = clientId;
     String? mealId;
     String? itemId;
-    var syncStatus = 'synced';
+    var syncStatus = isGuestMode ? 'local_only' : 'synced';
 
-    try {
-      final remote = await _api.logMeal(
-        result,
-        timestamp,
-        mealType: mealType,
-        clientId: clientId,
-      );
-      id = remote.itemId;
-      mealId = remote.mealId;
-      itemId = remote.itemId;
-    } catch (error) {
-      final queue = _syncQueue;
-      if (queue != null && _isTransientSyncError(error)) {
-        syncStatus = 'pending_create';
-      } else {
-        rethrow;
+    if (!isGuestMode) {
+      try {
+        final remote = await _api.logMeal(
+          result,
+          timestamp,
+          mealType: mealType,
+          clientId: clientId,
+        );
+        id = remote.itemId;
+        mealId = remote.mealId;
+        itemId = remote.itemId;
+      } catch (error) {
+        final queue = _syncQueue;
+        if (queue != null && _isTransientSyncError(error)) {
+          syncStatus = 'pending_create';
+        } else {
+          rethrow;
+        }
       }
     }
 
@@ -426,7 +453,7 @@ class AppProvider extends ChangeNotifier {
     _meals.add(entry);
     _invalidateMealsCache();
     await _storage.saveMeal(entry);
-    if (syncStatus == 'pending_create') {
+    if (!isGuestMode && syncStatus == 'pending_create') {
       final queued =
           await _syncQueue?.enqueueMealCreate(entry, clientId: clientId) ??
               false;
@@ -439,7 +466,7 @@ class AppProvider extends ChangeNotifier {
         }
         await _storage.saveMeal(localEntry);
       }
-    } else {
+    } else if (!isGuestMode) {
       await refreshRewards();
     }
     notifyListeners();
@@ -459,24 +486,26 @@ class AppProvider extends ChangeNotifier {
     var id = clientId;
     String? mealId;
     String? itemId;
-    var syncStatus = 'synced';
-    try {
-      final remote = await _api.logManualMeal(
-        name: name,
-        calories: calories,
-        protein: protein,
-        carbs: carbs,
-        fat: fat,
-        serving: serving,
-        consumedAt: timestamp,
-        mealType: mealType,
-        clientId: clientId,
-      );
-      id = remote.itemId;
-      mealId = remote.mealId;
-      itemId = remote.itemId;
-    } catch (_) {
-      syncStatus = _syncQueue != null ? 'pending_create' : 'local_only';
+    var syncStatus = isGuestMode ? 'local_only' : 'synced';
+    if (!isGuestMode) {
+      try {
+        final remote = await _api.logManualMeal(
+          name: name,
+          calories: calories,
+          protein: protein,
+          carbs: carbs,
+          fat: fat,
+          serving: serving,
+          consumedAt: timestamp,
+          mealType: mealType,
+          clientId: clientId,
+        );
+        id = remote.itemId;
+        mealId = remote.mealId;
+        itemId = remote.itemId;
+      } catch (_) {
+        syncStatus = _syncQueue != null ? 'pending_create' : 'local_only';
+      }
     }
     final entry = MealEntry(
       id: id,
@@ -495,7 +524,7 @@ class AppProvider extends ChangeNotifier {
     _meals.add(entry);
     _invalidateMealsCache();
     await _storage.saveMeal(entry);
-    if (syncStatus == 'pending_create') {
+    if (!isGuestMode && syncStatus == 'pending_create') {
       final queued =
           await _syncQueue?.enqueueMealCreate(entry, clientId: clientId) ??
               false;
@@ -508,7 +537,7 @@ class AppProvider extends ChangeNotifier {
         }
         await _storage.saveMeal(localEntry);
       }
-    } else {
+    } else if (!isGuestMode) {
       await refreshRewards();
     }
     notifyListeners();
@@ -520,6 +549,14 @@ class AppProvider extends ChangeNotifier {
       return;
     }
     final meal = _meals[index];
+    if (isGuestMode) {
+      _meals.removeAt(index);
+      _invalidateMealsCache();
+      await _storage.deleteMeal(id);
+      await _imageService.deleteManagedImage(meal.imagePath);
+      notifyListeners();
+      return;
+    }
     final queue = _syncQueue;
     if (meal.mealId == null && meal.itemId == null && queue != null) {
       // Unsynced local meal: cancel queued create and delete local row/image.
@@ -562,6 +599,14 @@ class AppProvider extends ChangeNotifier {
     if (index == -1) {
       return;
     }
+    if (isGuestMode) {
+      final local = updated.copyWith(syncStatus: 'local_only');
+      _meals[index] = local;
+      _invalidateMealsCache();
+      await _storage.saveMeal(local);
+      notifyListeners();
+      return;
+    }
     final queue = _syncQueue;
     var next = updated;
     if (updated.mealId == null && updated.itemId == null && queue != null) {
@@ -597,7 +642,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateCalorieGoal(int v, {bool syncToBackend = true}) async {
     _calorieGoal = v;
     await _storage.saveCalorieGoal(v);
-    if (syncToBackend) {
+    if (syncToBackend && !isGuestMode) {
       await _syncNutritionGoals();
     }
     notifyListeners();
@@ -615,13 +660,16 @@ class AppProvider extends ChangeNotifier {
     await _storage.saveProteinGoal(protein);
     await _storage.saveCarbsGoal(carbs);
     await _storage.saveFatGoal(fat);
-    if (syncToBackend) {
+    if (syncToBackend && !isGuestMode) {
       await _syncNutritionGoals();
     }
     notifyListeners();
   }
 
   Future<void> _syncNutritionGoals() async {
+    if (isGuestMode) {
+      return;
+    }
     try {
       await _api.updateNutritionGoals(
         calories: _calorieGoal,

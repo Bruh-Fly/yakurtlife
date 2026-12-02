@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/user_profile.dart';
+import '../../providers/app_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/recipe_service.dart';
 import '../../services/reminder_schedule.dart';
@@ -137,8 +138,11 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
       }
     }
     if (authService != null) {
+      final isGuest = mounted && context.read<AppProvider>().isGuestMode;
       try {
-        _profile = await authService.loadProfile();
+        _profile = isGuest
+            ? await authService.loadGuestProfile()
+            : await authService.loadProfile();
       } catch (_) {}
       _fillProfile(_profile);
     }
@@ -446,6 +450,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
 
   Future<void> _pickAvatar(BuildContext context) async {
     final auth = context.read<AuthService>();
+    final isGuest = context.read<AppProvider>().isGuestMode;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
@@ -454,6 +459,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
         auth: auth,
         picker: _picker,
         current: _profile,
+        isGuestMode: isGuest,
       );
       if (updated != null && mounted) {
         setState(() => _profile = updated);
