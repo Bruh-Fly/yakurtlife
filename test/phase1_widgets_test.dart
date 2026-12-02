@@ -7,6 +7,10 @@ import 'package:calo_ai/screens/onboarding/onboarding_flow.dart';
 import 'package:calo_ai/screens/today_screen.dart';
 import 'package:calo_ai/services/api_client.dart';
 import 'package:calo_ai/services/auth_service.dart';
+import 'package:calo_ai/services/gemini_service.dart';
+import 'package:calo_ai/services/health_connect_service.dart';
+import 'package:calo_ai/services/open_food_facts_service.dart';
+import 'package:calo_ai/services/recipe_service.dart';
 import 'package:calo_ai/services/storage_service.dart';
 import 'package:calo_ai/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -37,14 +41,30 @@ Widget _wrapWithProviders(
     client: MockClient((_) async => http.Response('{}', 200)),
     tokenStore: _TestTokenStore(),
   );
+  final auth = AuthService();
   return MultiProvider(
     providers: [
+      Provider<ApiClient>.value(value: api),
+      Provider<AuthService>.value(value: auth),
+      Provider<RecipeService>(
+        create: (_) => RecipeService(api: api),
+        dispose: (_, s) => s.close(),
+      ),
+      Provider<OpenFoodFactsService>(
+        create: (_) => OpenFoodFactsService(
+          client:
+              MockClient((_) async => http.Response('{"products":[]}', 200)),
+        ),
+        dispose: (_, s) => s.close(),
+      ),
+      Provider<GeminiService>.value(value: GeminiService(api: api)),
+      Provider<HealthConnectService>.value(value: HealthConnectService()),
       ChangeNotifierProvider<AppProvider>.value(
         value: appProvider ??
             AppProvider(
               storage: StorageService(),
               api: api,
-              authService: AuthService(),
+              authService: auth,
             ),
       ),
       ChangeNotifierProvider<LifestyleProvider>.value(
