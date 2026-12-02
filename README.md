@@ -90,6 +90,16 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=GOOGLE
 
 `10.0.2.2` is the Android emulator address for the host machine. For an iOS simulator, use `http://localhost:8000`; for a physical device, use the development computer's LAN address. Use HTTPS outside local development.
 
+### Local database (Drift) code generation
+
+Local offline storage uses Drift/SQLite ([lib/services/app_database.dart](lib/services/app_database.dart) and [lib/services/app_database_tables.dart](lib/services/app_database_tables.dart)). Whenever you change tables or queries, regenerate `lib/services/app_database.g.dart` with:
+
+```powershell
+dart run build_runner build --force-jit
+```
+
+> Note: `--force-jit` is required on Flutter 3.38.6 / Dart 3.10.7 with `build_runner 2.15.x` because `dart compile` (AOT) does not support native build hooks pulled in by transitive dependencies. Do not edit `lib/services/app_database.g.dart` manually, and always commit the regenerated file alongside schema changes.
+
 ## Initial database model
 
 - `users`, `auth_identities`, `auth_sessions`: app users, verified Google identities, and hashed/rotating refresh sessions.
