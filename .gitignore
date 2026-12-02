@@ -60,4 +60,12 @@ app.*.map.json
 .tmp_localappdata/
 android/local.properties
 
+# Release signing & Google/Firebase configs (never commit)
+*.jks
+*.keystore
+android/key.properties
+key.properties
+**/google-services.json
+**/GoogleService-Info.plist
+
 .vscode/settings.json
