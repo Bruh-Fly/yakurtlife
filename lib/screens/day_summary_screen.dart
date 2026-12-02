@@ -388,20 +388,29 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
         child: Text(foodEmoji(name), style: const TextStyle(fontSize: 32)),
       );
 
-  Widget _mealStat(String label, String value) => Column(
-        children: [
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style:
-                TextStyle(color: context.palette.textSecondary, fontSize: 11),
-          ),
-        ],
+  Widget _mealStat(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style:
+                  TextStyle(color: context.palette.textSecondary, fontSize: 11),
+            ),
+          ],
+        ),
       );
 
   Widget _panel(AppPalette p, Widget child) => Container(
@@ -435,7 +444,13 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
               Expanded(
                 child: Text(label, style: TextStyle(color: p.textSecondary)),
               ),
-              Text('${fmt(value)} / ${fmt(goal)} $unit'),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  '${fmt(value)} / ${fmt(goal)} $unit',
+                  textAlign: TextAlign.end,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 7),
@@ -458,7 +473,14 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
             Expanded(
               child: Text(label, style: TextStyle(color: p.textSecondary)),
             ),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         ),
       );

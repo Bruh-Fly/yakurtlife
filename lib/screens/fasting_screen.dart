@@ -76,56 +76,69 @@ class _FastingScreenState extends State<FastingScreen> {
                               children: [
                                 const Icon(Icons.nights_stay_outlined),
                                 const SizedBox(width: 9),
-                                Text(
-                                  active
-                                      ? l10n.fastingActiveBadge
-                                      : l10n.fastingPlanBadge,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1,
+                                Expanded(
+                                  child: Text(
+                                    active
+                                        ? l10n.fastingActiveBadge
+                                        : l10n.fastingPlanBadge,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 22),
-                            SizedBox(
-                              width: 210,
-                              height: 210,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  SizedBox.expand(
-                                    child: CircularProgressIndicator(
-                                      value: active ? progress : 0,
-                                      strokeWidth: 13,
-                                      backgroundColor: p.surfaceRaised,
-                                      color: p.brand,
-                                      strokeCap: StrokeCap.round,
+                            Semantics(
+                              label:
+                                  '${active ? l10n.fastedLabel : l10n.fastingHoursLabel}: ${active ? _duration(elapsed) : '${life.fastGoalHours}:00'}',
+                              child: SizedBox(
+                                width: 210,
+                                height: 210,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    SizedBox.expand(
+                                      child: CircularProgressIndicator(
+                                        value: active ? progress : 0,
+                                        strokeWidth: 13,
+                                        backgroundColor: p.surfaceRaised,
+                                        color: p.brand,
+                                        strokeCap: StrokeCap.round,
+                                      ),
                                     ),
-                                  ),
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        active
-                                            ? _duration(elapsed)
-                                            : '${life.fastGoalHours}:00',
-                                        style: TextStyle(
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.w700,
-                                          color: p.textPrimary,
+                                    Padding(
+                                      padding: const EdgeInsets.all(22),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              active
+                                                  ? _duration(elapsed)
+                                                  : '${life.fastGoalHours}:00',
+                                              style: TextStyle(
+                                                fontSize: 36,
+                                                fontWeight: FontWeight.w700,
+                                                color: p.textPrimary,
+                                              ),
+                                            ),
+                                            Text(
+                                              active
+                                                  ? l10n.fastedLabel
+                                                  : l10n.fastingHoursLabel,
+                                              style: TextStyle(
+                                                color: p.textSecondary,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      Text(
-                                        active
-                                            ? l10n.fastedLabel
-                                            : l10n.fastingHoursLabel,
-                                        style:
-                                            TextStyle(color: p.textSecondary),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(height: 18),

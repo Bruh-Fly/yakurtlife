@@ -53,13 +53,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             ),
                           ),
                           const SizedBox(width: 9),
-                          Text(
-                            l10n.appName,
-                            style: TextStyle(
-                              color: p.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.6,
+                          Flexible(
+                            child: Text(
+                              l10n.appName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: p.textPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ),
                         ],
@@ -121,7 +125,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     const SizedBox(height: 26),
                     SizedBox(
                       width: double.infinity,
-                      height: 54,
                       child: ElevatedButton(
                         onPressed: _loading ? null : _startOnboarding,
                         child: Text(l10n.getStarted),
@@ -130,10 +133,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     const SizedBox(height: 10),
                     SizedBox(
                       width: double.infinity,
-                      height: 52,
                       child: OutlinedButton(
                         onPressed: _loading ? null : _signInExisting,
                         style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 52),
                           foregroundColor: p.textPrimary,
                           side: BorderSide(color: p.outline),
                           shape: RoundedRectangleBorder(
@@ -149,7 +152,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   color: p.brand,
                                 ),
                               )
-                            : Text(l10n.welcomeHaveAccount),
+                            : Text(
+                                l10n.welcomeHaveAccount,
+                                textAlign: TextAlign.center,
+                              ),
                       ),
                     ),
                   ],

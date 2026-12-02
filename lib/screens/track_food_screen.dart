@@ -342,7 +342,7 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
           child: SizedBox(
-            height: 54,
+            width: double.infinity,
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
               child: Text(_added == 0 ? l10n.done : l10n.doneCount(_added)),
@@ -355,11 +355,10 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
 
   Widget _buildToolsRow(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 112,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
         children: [
           _tool(
             '🔎',
@@ -451,8 +450,8 @@ class _TrackFoodScreenState extends State<TrackFoodScreen> {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 88),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(minWidth: 88, minHeight: 76),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           margin: const EdgeInsetsDirectional.only(end: 10),
           decoration: BoxDecoration(
             color: selected ? p.brandSoft : p.surface,
