@@ -2336,4 +2336,101 @@ class AppLocalizationsVi extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return 'Mục tiêu: $weight kg';
   }
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingSexAgeTitle => 'Giới tính & tuổi';
+
+  @override
+  String get onboardingSexAgeSubtitle =>
+      'Chỉ dùng để tính mục tiêu calo an toàn mỗi ngày.';
+
+  @override
+  String get onboardingHeightWeightTitle => 'Chiều cao & cân nặng hiện tại';
+
+  @override
+  String get onboardingHeightWeightSubtitle =>
+      'Dùng để ước tính nhu cầu năng lượng. Bạn có thể đổi bất cứ lúc nào trong Cài đặt.';
+
+  @override
+  String get onboardingPaceSectionTitle => 'Tốc độ mỗi tuần';
+
+  @override
+  String get onboardingNameSkipHint =>
+      'Không bắt buộc — bạn có thể bỏ qua hoặc đổi sau trong Cài đặt.';
+
+  @override
+  String get tryWithoutSignIn => 'Dùng thử không cần đăng nhập';
+
+  @override
+  String get guestModeBadge => 'Chế độ Khách';
+
+  @override
+  String get guestDefaultName => 'Khách';
+
+  @override
+  String get guestLocalOnlyTitle => 'Chỉ lưu trên thiết bị này';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      'Dữ liệu chế độ Khách chỉ lưu trên máy này và sẽ mất nếu bạn gỡ ứng dụng. Đăng nhập Google bất cứ lúc nào để sao lưu.';
+
+  @override
+  String get guestBannerCompact =>
+      'Chế độ Khách · Dữ liệu chỉ lưu trên máy này';
+
+  @override
+  String get guestSignInToBackup => 'Đăng nhập để sao lưu';
+
+  @override
+  String get guestSignInAction => 'Đăng nhập với Google';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return 'Đăng nhập để dùng $feature';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      'Tính năng này cần tài khoản YakurtLife. Đăng nhập Google để mở khóa và sao lưu nhật ký hiện có của bạn.';
+
+  @override
+  String get guestFeatureAiScan => 'Quét ảnh món ăn bằng AI';
+
+  @override
+  String get guestFeatureRewards => 'Chuỗi thưởng & Kim cương';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'Gợi ý công thức AI từ ảnh';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      'Đã đăng nhập! Hồ sơ sẵn có của tài khoản được giữ nguyên thay cho hồ sơ Khách. Bạn có thể chỉnh trong Cài đặt.';
+
+  @override
+  String get guestMergedSuccess =>
+      'Đã đăng nhập! Dữ liệu Khách đã được gộp vào tài khoản và đưa vào hàng đợi đồng bộ.';
+
+  @override
+  String get guestMergeFailed =>
+      'Chưa thể gộp dữ liệu Khách lúc này. Dữ liệu Khách trên máy vẫn được giữ nguyên an toàn.';
+
+  @override
+  String get guestOpenProfileSettings => 'Mở Cài đặt';
+
+  @override
+  String get guestClearDataTitle => 'Xóa dữ liệu Khách';
+
+  @override
+  String get guestClearDataSubtitle =>
+      'Xóa toàn bộ nhật ký chế độ Khách trên thiết bị này';
+
+  @override
+  String get guestClearDataMessage =>
+      'Toàn bộ bữa ăn, cân nặng, nước uống và hoạt động lưu ở chế độ Khách trên thiết bị này sẽ bị xóa vĩnh viễn.';
 }

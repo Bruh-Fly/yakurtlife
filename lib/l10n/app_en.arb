@@ -1033,5 +1033,40 @@
         "type": "String"
       }
     }
-  }
+  },
+  "onboardingSkip": "Skip",
+  "onboardingSexAgeTitle": "Sex & age",
+  "onboardingSexAgeSubtitle": "Used only to calculate a safe daily calorie target.",
+  "onboardingHeightWeightTitle": "Height & current weight",
+  "onboardingHeightWeightSubtitle": "Used to estimate daily energy needs. Editable anytime in Settings.",
+  "onboardingPaceSectionTitle": "Weekly pace",
+  "onboardingNameSkipHint": "Optional — you can skip or change this anytime in Settings.",
+  "tryWithoutSignIn": "Try without signing in",
+  "guestModeBadge": "Guest mode",
+  "guestDefaultName": "Guest",
+  "guestLocalOnlyTitle": "Stored on this device only",
+  "guestLocalOnlyNotice": "Your Guest data is saved only on this device and will be lost if you uninstall the app. Sign in with Google anytime to back it up.",
+  "guestBannerCompact": "Guest mode · Saved on this device only",
+  "guestSignInToBackup": "Sign in to back up",
+  "guestSignInAction": "Sign in with Google",
+  "guestFeatureRequiresAccountTitle": "Sign in to use {feature}",
+  "@guestFeatureRequiresAccountTitle": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "guestFeatureRequiresAccountBody": "This feature requires a YakurtLife account. Sign in with Google to unlock it and back up your local diary.",
+  "guestFeatureAiScan": "AI photo scan",
+  "guestFeatureRewards": "Streaks & Rewards",
+  "guestFeaturePro": "YakurtLife Pro",
+  "guestFeatureRecipePhoto": "AI recipes from photo",
+  "guestMergedServerProfileKept": "Signed in! Your existing account profile was kept instead of the Guest profile. You can update it in Settings.",
+  "guestMergedSuccess": "Signed in! Your Guest data has been moved to your account and queued to sync.",
+  "guestMergeFailed": "Could not link your Guest data right now. Your local Guest data is still safe on this device.",
+  "guestOpenProfileSettings": "Open Settings",
+  "guestClearDataTitle": "Clear Guest data",
+  "guestClearDataSubtitle": "Remove all local Guest diary data on this device",
+  "guestClearDataMessage": "All meals, weights, water, and activities saved in Guest mode on this device will be permanently removed."
 }

@@ -2328,4 +2328,100 @@ class AppLocalizationsHi extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return 'लक्ष्य: $weight किग्रा';
   }
+
+  @override
+  String get onboardingSkip => 'छोड़ें';
+
+  @override
+  String get onboardingSexAgeTitle => 'लिंग और उम्र';
+
+  @override
+  String get onboardingSexAgeSubtitle =>
+      'केवल सुरक्षित दैनिक कैलोरी लक्ष्य की गणना के लिए उपयोग होता है।';
+
+  @override
+  String get onboardingHeightWeightTitle => 'ऊंचाई और वर्तमान वज़न';
+
+  @override
+  String get onboardingHeightWeightSubtitle =>
+      'दैनिक ऊर्जा आवश्यकता का अनुमान लगाने के लिए। इसे सेटिंग्स में कभी भी बदला जा सकता है।';
+
+  @override
+  String get onboardingPaceSectionTitle => 'साप्ताहिक गति';
+
+  @override
+  String get onboardingNameSkipHint =>
+      'वैकल्पिक — आप इसे छोड़ सकते हैं या बाद में सेटिंग्स में बदल सकते हैं।';
+
+  @override
+  String get tryWithoutSignIn => 'साइन इन के बिना आज़माएं';
+
+  @override
+  String get guestModeBadge => 'गेस्ट मोड';
+
+  @override
+  String get guestDefaultName => 'अतिथि';
+
+  @override
+  String get guestLocalOnlyTitle => 'केवल इस डिवाइस पर सहेजा गया';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      'आपका गेस्ट डेटा केवल इस डिवाइस पर सहेजा जाता है और ऐप अनइंस्टॉल करने पर हट जाएगा। बैकअप के लिए कभी भी Google से साइन इन करें।';
+
+  @override
+  String get guestBannerCompact => 'गेस्ट मोड · केवल इस डिवाइस पर सहेजा गया';
+
+  @override
+  String get guestSignInToBackup => 'बैकअप के लिए साइन इन करें';
+
+  @override
+  String get guestSignInAction => 'Google से साइन इन करें';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return '$feature उपयोग करने के लिए साइन इन करें';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      'इस सुविधा के लिए YakurtLife खाते की आवश्यकता है। इसे अनलॉक करने और अपनी स्थानीय डायरी का बैकअप लेने के लिए Google से साइन इन करें।';
+
+  @override
+  String get guestFeatureAiScan => 'AI फ़ोटो स्कैन';
+
+  @override
+  String get guestFeatureRewards => 'स्ट्रीक्स और रिवॉर्ड्स';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'फ़ोटो से AI रेसिपी';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      'साइन इन हो गया! गेस्ट प्रोफ़ाइल के बजाय आपकी मौजूदा खाता प्रोफ़ाइल रखी गई है। आप इसे सेटिंग्स में बदल सकते हैं।';
+
+  @override
+  String get guestMergedSuccess =>
+      'साइन इन हो गया! आपका गेस्ट डेटा आपके खाते में जोड़ दिया गया है और सिंक के लिए कतारबद्ध है।';
+
+  @override
+  String get guestMergeFailed =>
+      'अभी गेस्ट डेटा लिंक नहीं हो सका। आपका स्थानीय गेस्ट डेटा इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get guestOpenProfileSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get guestClearDataTitle => 'गेस्ट डेटा साफ़ करें';
+
+  @override
+  String get guestClearDataSubtitle =>
+      'इस डिवाइस से सभी स्थानीय गेस्ट डेटा हटाएं';
+
+  @override
+  String get guestClearDataMessage =>
+      'गेस्ट मोड में सहेजे गए सभी भोजन, वज़न, पानी और गतिविधियां इस डिवाइस से स्थायी रूप से हट जाएंगी।';
 }

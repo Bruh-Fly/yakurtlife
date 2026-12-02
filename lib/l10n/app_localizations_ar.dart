@@ -2311,4 +2311,100 @@ class AppLocalizationsAr extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return 'الهدف: $weight كغ';
   }
+
+  @override
+  String get onboardingSkip => 'تخطي';
+
+  @override
+  String get onboardingSexAgeTitle => 'الجنس والعمر';
+
+  @override
+  String get onboardingSexAgeSubtitle =>
+      'يُستخدم فقط لحساب هدف سعرات يومي آمن.';
+
+  @override
+  String get onboardingHeightWeightTitle => 'الطول والوزن الحالي';
+
+  @override
+  String get onboardingHeightWeightSubtitle =>
+      'يُستخدم لتقدير احتياجك اليومي من الطاقة. يمكنك تعديله في الإعدادات لاحقًا.';
+
+  @override
+  String get onboardingPaceSectionTitle => 'الوتيرة الأسبوعية';
+
+  @override
+  String get onboardingNameSkipHint =>
+      'اختياري — يمكنك التخطي أو التعديل لاحقًا في الإعدادات.';
+
+  @override
+  String get tryWithoutSignIn => 'التجربة بدون تسجيل الدخول';
+
+  @override
+  String get guestModeBadge => 'وضع الضيف';
+
+  @override
+  String get guestDefaultName => 'ضيف';
+
+  @override
+  String get guestLocalOnlyTitle => 'محفوظ على هذا الجهاز فقط';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      'تُحفظ بيانات الضيف على هذا الجهاز فقط وستُفقد عند إزالة التطبيق. سجّل الدخول بحساب Google في أي وقت للنسخ الاحتياطي.';
+
+  @override
+  String get guestBannerCompact => 'وضع الضيف · محفوظ على هذا الجهاز فقط';
+
+  @override
+  String get guestSignInToBackup => 'سجّل الدخول للنسخ الاحتياطي';
+
+  @override
+  String get guestSignInAction => 'تسجيل الدخول عبر Google';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return 'سجّل الدخول لاستخدام $feature';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      'تتطلب هذه الميزة حساب YakurtLife. سجّل الدخول عبر Google لفتحها ونسخ سجلك المحلي احتياطيًا.';
+
+  @override
+  String get guestFeatureAiScan => 'مسح الطعام بالذكاء الاصطناعي';
+
+  @override
+  String get guestFeatureRewards => 'السلسلة والمكافآت';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'وصفات بالذكاء الاصطناعي من صورة';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      'تم تسجيل الدخول! تم الاحتفاظ بملف حسابك الحالي بدلًا من ملف الضيف. يمكنك تعديله من الإعدادات.';
+
+  @override
+  String get guestMergedSuccess =>
+      'تم تسجيل الدخول! تم ربط بيانات الضيف بحسابك وإضافتها لقائمة المزامنة.';
+
+  @override
+  String get guestMergeFailed =>
+      'تعذر نقل بيانات الضيف الآن. بياناتك المحلية لا تزال آمنة على هذا الجهاز.';
+
+  @override
+  String get guestOpenProfileSettings => 'فتح الإعدادات';
+
+  @override
+  String get guestClearDataTitle => 'مسح بيانات الضيف';
+
+  @override
+  String get guestClearDataSubtitle =>
+      'حذف جميع بيانات الضيف المحلية من هذا الجهاز';
+
+  @override
+  String get guestClearDataMessage =>
+      'سيتم حذف جميع الوجبات والأوزان والماء والأنشطة المحفوظة في وضع الضيف على هذا الجهاز نهائيًا.';
 }

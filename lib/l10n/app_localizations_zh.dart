@@ -2246,4 +2246,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return '目标：$weight 千克';
   }
+
+  @override
+  String get onboardingSkip => '跳过';
+
+  @override
+  String get onboardingSexAgeTitle => '性别与年龄';
+
+  @override
+  String get onboardingSexAgeSubtitle => '仅用于计算安全的每日热量目标。';
+
+  @override
+  String get onboardingHeightWeightTitle => '身高与当前体重';
+
+  @override
+  String get onboardingHeightWeightSubtitle => '用于估算每日能量需求，可随时在设置中修改。';
+
+  @override
+  String get onboardingPaceSectionTitle => '每周进度';
+
+  @override
+  String get onboardingNameSkipHint => '可选 — 你可以跳过或稍后在设置中修改。';
+
+  @override
+  String get tryWithoutSignIn => '免登录试用';
+
+  @override
+  String get guestModeBadge => '访客模式';
+
+  @override
+  String get guestDefaultName => '访客';
+
+  @override
+  String get guestLocalOnlyTitle => '仅保存在本设备';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      '访客数据仅保存在本设备，卸载应用后将会丢失。随时使用 Google 登录以备份数据。';
+
+  @override
+  String get guestBannerCompact => '访客模式 · 仅保存在本设备';
+
+  @override
+  String get guestSignInToBackup => '登录以备份';
+
+  @override
+  String get guestSignInAction => '使用 Google 登录';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return '登录后可使用$feature';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      '此功能需要 YakurtLife 账号。使用 Google 登录即可解锁并备份你当前的本地记录。';
+
+  @override
+  String get guestFeatureAiScan => 'AI 拍照识别';
+
+  @override
+  String get guestFeatureRewards => '连击与奖励';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'AI 看图推荐食谱';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      '已登录！已保留你账号原有的个人资料（未覆盖为访客资料），可在设置中修改。';
+
+  @override
+  String get guestMergedSuccess => '已登录！你的访客数据已合并到账号并加入同步队列。';
+
+  @override
+  String get guestMergeFailed => '暂时无法合并访客数据，本设备上的访客数据仍然安全保留。';
+
+  @override
+  String get guestOpenProfileSettings => '打开设置';
+
+  @override
+  String get guestClearDataTitle => '清除访客数据';
+
+  @override
+  String get guestClearDataSubtitle => '删除本设备上保存的所有访客记录';
+
+  @override
+  String get guestClearDataMessage => '本设备上访客模式保存的所有餐食、体重、饮水和活动记录将被永久删除。';
 }

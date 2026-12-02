@@ -2333,4 +2333,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return 'Target: $weight kg';
   }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingSexAgeTitle => 'Sex & age';
+
+  @override
+  String get onboardingSexAgeSubtitle =>
+      'Used only to calculate a safe daily calorie target.';
+
+  @override
+  String get onboardingHeightWeightTitle => 'Height & current weight';
+
+  @override
+  String get onboardingHeightWeightSubtitle =>
+      'Used to estimate daily energy needs. Editable anytime in Settings.';
+
+  @override
+  String get onboardingPaceSectionTitle => 'Weekly pace';
+
+  @override
+  String get onboardingNameSkipHint =>
+      'Optional — you can skip or change this anytime in Settings.';
+
+  @override
+  String get tryWithoutSignIn => 'Try without signing in';
+
+  @override
+  String get guestModeBadge => 'Guest mode';
+
+  @override
+  String get guestDefaultName => 'Guest';
+
+  @override
+  String get guestLocalOnlyTitle => 'Stored on this device only';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      'Your Guest data is saved only on this device and will be lost if you uninstall the app. Sign in with Google anytime to back it up.';
+
+  @override
+  String get guestBannerCompact => 'Guest mode · Saved on this device only';
+
+  @override
+  String get guestSignInToBackup => 'Sign in to back up';
+
+  @override
+  String get guestSignInAction => 'Sign in with Google';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return 'Sign in to use $feature';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      'This feature requires a YakurtLife account. Sign in with Google to unlock it and back up your local diary.';
+
+  @override
+  String get guestFeatureAiScan => 'AI photo scan';
+
+  @override
+  String get guestFeatureRewards => 'Streaks & Rewards';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'AI recipes from photo';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      'Signed in! Your existing account profile was kept instead of the Guest profile. You can update it in Settings.';
+
+  @override
+  String get guestMergedSuccess =>
+      'Signed in! Your Guest data has been moved to your account and queued to sync.';
+
+  @override
+  String get guestMergeFailed =>
+      'Could not link your Guest data right now. Your local Guest data is still safe on this device.';
+
+  @override
+  String get guestOpenProfileSettings => 'Open Settings';
+
+  @override
+  String get guestClearDataTitle => 'Clear Guest data';
+
+  @override
+  String get guestClearDataSubtitle =>
+      'Remove all local Guest diary data on this device';
+
+  @override
+  String get guestClearDataMessage =>
+      'All meals, weights, water, and activities saved in Guest mode on this device will be permanently removed.';
 }

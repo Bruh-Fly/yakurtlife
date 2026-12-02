@@ -4421,6 +4421,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target: {weight} kg'**
   String chartTargetWeightLabel(String weight);
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingSexAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex & age'**
+  String get onboardingSexAgeTitle;
+
+  /// No description provided for @onboardingSexAgeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used only to calculate a safe daily calorie target.'**
+  String get onboardingSexAgeSubtitle;
+
+  /// No description provided for @onboardingHeightWeightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Height & current weight'**
+  String get onboardingHeightWeightTitle;
+
+  /// No description provided for @onboardingHeightWeightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to estimate daily energy needs. Editable anytime in Settings.'**
+  String get onboardingHeightWeightSubtitle;
+
+  /// No description provided for @onboardingPaceSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly pace'**
+  String get onboardingPaceSectionTitle;
+
+  /// No description provided for @onboardingNameSkipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — you can skip or change this anytime in Settings.'**
+  String get onboardingNameSkipHint;
+
+  /// No description provided for @tryWithoutSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Try without signing in'**
+  String get tryWithoutSignIn;
+
+  /// No description provided for @guestModeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode'**
+  String get guestModeBadge;
+
+  /// No description provided for @guestDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get guestDefaultName;
+
+  /// No description provided for @guestLocalOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device only'**
+  String get guestLocalOnlyTitle;
+
+  /// No description provided for @guestLocalOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Guest data is saved only on this device and will be lost if you uninstall the app. Sign in with Google anytime to back it up.'**
+  String get guestLocalOnlyNotice;
+
+  /// No description provided for @guestBannerCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode · Saved on this device only'**
+  String get guestBannerCompact;
+
+  /// No description provided for @guestSignInToBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up'**
+  String get guestSignInToBackup;
+
+  /// No description provided for @guestSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get guestSignInAction;
+
+  /// No description provided for @guestFeatureRequiresAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use {feature}'**
+  String guestFeatureRequiresAccountTitle(String feature);
+
+  /// No description provided for @guestFeatureRequiresAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature requires a YakurtLife account. Sign in with Google to unlock it and back up your local diary.'**
+  String get guestFeatureRequiresAccountBody;
+
+  /// No description provided for @guestFeatureAiScan.
+  ///
+  /// In en, this message translates to:
+  /// **'AI photo scan'**
+  String get guestFeatureAiScan;
+
+  /// No description provided for @guestFeatureRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaks & Rewards'**
+  String get guestFeatureRewards;
+
+  /// No description provided for @guestFeaturePro.
+  ///
+  /// In en, this message translates to:
+  /// **'YakurtLife Pro'**
+  String get guestFeaturePro;
+
+  /// No description provided for @guestFeatureRecipePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'AI recipes from photo'**
+  String get guestFeatureRecipePhoto;
+
+  /// No description provided for @guestMergedServerProfileKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in! Your existing account profile was kept instead of the Guest profile. You can update it in Settings.'**
+  String get guestMergedServerProfileKept;
+
+  /// No description provided for @guestMergedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in! Your Guest data has been moved to your account and queued to sync.'**
+  String get guestMergedSuccess;
+
+  /// No description provided for @guestMergeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not link your Guest data right now. Your local Guest data is still safe on this device.'**
+  String get guestMergeFailed;
+
+  /// No description provided for @guestOpenProfileSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get guestOpenProfileSettings;
+
+  /// No description provided for @guestClearDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Guest data'**
+  String get guestClearDataTitle;
+
+  /// No description provided for @guestClearDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all local Guest diary data on this device'**
+  String get guestClearDataSubtitle;
+
+  /// No description provided for @guestClearDataMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All meals, weights, water, and activities saved in Guest mode on this device will be permanently removed.'**
+  String get guestClearDataMessage;
 }
 
 class _AppLocalizationsDelegate

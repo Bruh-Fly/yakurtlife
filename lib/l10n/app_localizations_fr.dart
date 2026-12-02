@@ -2365,4 +2365,100 @@ class AppLocalizationsFr extends AppLocalizations {
   String chartTargetWeightLabel(String weight) {
     return 'Objectif : $weight kg';
   }
+
+  @override
+  String get onboardingSkip => 'Passer';
+
+  @override
+  String get onboardingSexAgeTitle => 'Sexe et âge';
+
+  @override
+  String get onboardingSexAgeSubtitle =>
+      'Utilisé uniquement pour calculer un objectif calorique quotidien sûr.';
+
+  @override
+  String get onboardingHeightWeightTitle => 'Taille et poids actuel';
+
+  @override
+  String get onboardingHeightWeightSubtitle =>
+      'Utilisé pour estimer vos besoins énergétiques. Modifiable dans les Paramètres.';
+
+  @override
+  String get onboardingPaceSectionTitle => 'Rythme hebdomadaire';
+
+  @override
+  String get onboardingNameSkipHint =>
+      'Facultatif — vous pouvez passer ou modifier cela dans les Paramètres.';
+
+  @override
+  String get tryWithoutSignIn => 'Essayer sans connexion';
+
+  @override
+  String get guestModeBadge => 'Mode invité';
+
+  @override
+  String get guestDefaultName => 'Invité';
+
+  @override
+  String get guestLocalOnlyTitle => 'Stocké uniquement sur cet appareil';
+
+  @override
+  String get guestLocalOnlyNotice =>
+      'Vos données invité sont enregistrées uniquement sur cet appareil et seront perdues si vous désinstallez l\'app. Connectez-vous avec Google pour les sauvegarder.';
+
+  @override
+  String get guestBannerCompact => 'Mode invité · Sur cet appareil uniquement';
+
+  @override
+  String get guestSignInToBackup => 'Se connecter pour sauvegarder';
+
+  @override
+  String get guestSignInAction => 'Se connecter avec Google';
+
+  @override
+  String guestFeatureRequiresAccountTitle(String feature) {
+    return 'Connectez-vous pour utiliser $feature';
+  }
+
+  @override
+  String get guestFeatureRequiresAccountBody =>
+      'Cette fonctionnalité nécessite un compte YakurtLife. Connectez-vous avec Google pour la débloquer et sauvegarder votre journal.';
+
+  @override
+  String get guestFeatureAiScan => 'Analyse photo IA';
+
+  @override
+  String get guestFeatureRewards => 'Séries et récompenses';
+
+  @override
+  String get guestFeaturePro => 'YakurtLife Pro';
+
+  @override
+  String get guestFeatureRecipePhoto => 'Recettes IA depuis une photo';
+
+  @override
+  String get guestMergedServerProfileKept =>
+      'Connecté ! Votre profil existant a été conservé au lieu du profil invité. Vous pouvez le modifier dans les Paramètres.';
+
+  @override
+  String get guestMergedSuccess =>
+      'Connecté ! Vos données invité ont été transférées sur votre compte et mises en file de synchronisation.';
+
+  @override
+  String get guestMergeFailed =>
+      'Impossible de transférer vos données invité pour le moment. Elles restent en sécurité sur cet appareil.';
+
+  @override
+  String get guestOpenProfileSettings => 'Ouvrir Paramètres';
+
+  @override
+  String get guestClearDataTitle => 'Effacer les données invité';
+
+  @override
+  String get guestClearDataSubtitle =>
+      'Supprimer toutes les données locales invité sur cet appareil';
+
+  @override
+  String get guestClearDataMessage =>
+      'Tous les repas, poids, verres d\'eau et activités enregistrés en mode invité seront définitivement supprimés.';
 }
