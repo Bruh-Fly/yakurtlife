@@ -387,8 +387,10 @@ class ApiClient {
     FoodResult result,
     DateTime consumedAt, {
     String mealType = 'other',
+    String? clientId,
   }) async {
-    final body = {
+    final body = <String, dynamic>{
+      if (clientId != null) 'client_id': clientId,
       'consumed_at': consumedAt.toUtc().toIso8601String(),
       'nutrition_date':
           '${consumedAt.year.toString().padLeft(4, '0')}-${consumedAt.month.toString().padLeft(2, '0')}-${consumedAt.day.toString().padLeft(2, '0')}',
@@ -407,9 +409,14 @@ class ApiClient {
         },
       ],
     };
-    final json =
-        _decode(await _sendJson('POST', '/api/v1/me/meals', body: body))
-            as Map<String, dynamic>;
+    final json = _decode(
+      await _sendJson(
+        'POST',
+        '/api/v1/me/meals',
+        body: body,
+        extraHeaders: clientId == null ? null : {'Idempotency-Key': clientId},
+      ),
+    ) as Map<String, dynamic>;
     return (
       mealId: json['id'] as String,
       itemId: (json['item_ids'] as List<dynamic>).first as String,
@@ -425,6 +432,8 @@ class ApiClient {
     required String serving,
     required DateTime consumedAt,
     required String mealType,
+    double? servingGrams,
+    String? clientId,
   }) async {
     final date =
         '${consumedAt.year.toString().padLeft(4, '0')}-${consumedAt.month.toString().padLeft(2, '0')}-${consumedAt.day.toString().padLeft(2, '0')}';
@@ -433,6 +442,7 @@ class ApiClient {
         'POST',
         '/api/v1/me/meals',
         body: {
+          if (clientId != null) 'client_id': clientId,
           'consumed_at': consumedAt.toUtc().toIso8601String(),
           'nutrition_date': date,
           'meal_type': mealType,
@@ -440,7 +450,7 @@ class ApiClient {
             {
               'name': name,
               'serving': serving,
-              'serving_grams': _servingGrams(serving),
+              'serving_grams': servingGrams ?? _servingGrams(serving),
               'calories': calories,
               'protein': protein,
               'carbs': carbs,
@@ -448,12 +458,64 @@ class ApiClient {
             },
           ],
         },
+        extraHeaders: clientId == null ? null : {'Idempotency-Key': clientId},
       ),
     ) as Map<String, dynamic>;
     return (
       mealId: json['id'] as String,
       itemId: (json['item_ids'] as List<dynamic>).first as String,
     );
+  }
+
+  Future<({String id, DateTime recordedOn, double weightKg, String? note})>
+      addWeightEntry({
+    required DateTime recordedOn,
+    required double weightKg,
+    String? note,
+    String? clientId,
+  }) async {
+    final date = _dateKey(recordedOn);
+    final json = _decode(
+      await _sendJson(
+        'POST',
+        '/api/v1/me/weight',
+        body: {
+          if (clientId != null) 'client_id': clientId,
+          'recorded_on': date,
+          'weight_kg': weightKg,
+          'note': note,
+        },
+        extraHeaders: clientId == null ? null : {'Idempotency-Key': clientId},
+      ),
+    ) as Map<String, dynamic>;
+    return (
+      id: json['id'].toString(),
+      recordedOn: DateTime.parse(json['recorded_on'] as String),
+      weightKg: _number(json['weight_kg']),
+      note: json['note'] as String?,
+    );
+  }
+
+  Future<
+      List<
+          ({
+            String id,
+            DateTime recordedOn,
+            double weightKg,
+            String? note
+          })>> listWeightEntries() async {
+    final response = await _send('GET', '/api/v1/me/weight');
+    final list = _decode(response) as List<dynamic>;
+    return [
+      for (final raw in list)
+        if (raw is Map<String, dynamic>)
+          (
+            id: raw['id'].toString(),
+            recordedOn: DateTime.parse(raw['recorded_on'] as String),
+            weightKg: _number(raw['weight_kg']),
+            note: raw['note'] as String?,
+          ),
+    ];
   }
 
   Future<void> updateMealItem(MealEntry meal) async {
@@ -573,12 +635,14 @@ class ApiClient {
     String path, {
     required Map<String, dynamic> body,
     bool authenticated = true,
+    Map<String, String>? extraHeaders,
   }) async {
     return _send(
       method,
       path,
       body: jsonEncode(body),
       authenticated: authenticated,
+      extraHeaders: extraHeaders,
     );
   }
 
@@ -587,9 +651,13 @@ class ApiClient {
     String path, {
     String? body,
     bool authenticated = true,
+    Map<String, String>? extraHeaders,
   }) async {
     Future<http.Response> sendOnce({String? token}) {
-      final headers = <String, String>{'Content-Type': 'application/json'};
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        if (extraHeaders != null) ...extraHeaders,
+      };
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
       }

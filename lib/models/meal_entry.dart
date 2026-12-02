@@ -14,6 +14,7 @@ class MealEntry {
   final String? mealId;
   final String? itemId;
   final double? servingGrams;
+  final String syncStatus;
 
   const MealEntry({
     required this.id,
@@ -29,22 +30,47 @@ class MealEntry {
     this.mealId,
     this.itemId,
     this.servingGrams,
+    this.syncStatus = 'synced',
   });
 
-  MealEntry copyWith({String? imagePath}) => MealEntry(
-        id: id,
-        name: name,
-        calories: calories,
-        protein: protein,
-        carbs: carbs,
-        fat: fat,
-        serving: serving,
-        timestamp: timestamp,
+  bool get isPendingSync =>
+      syncStatus == 'pending_create' ||
+      syncStatus == 'pending_update' ||
+      syncStatus == 'pending_delete';
+
+  bool get isSyncFailed => syncStatus == 'failed_permanent';
+
+  MealEntry copyWith({
+    String? id,
+    String? name,
+    int? calories,
+    double? protein,
+    double? carbs,
+    double? fat,
+    String? serving,
+    DateTime? timestamp,
+    String? imagePath,
+    String? mealType,
+    String? mealId,
+    String? itemId,
+    double? servingGrams,
+    String? syncStatus,
+  }) =>
+      MealEntry(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        calories: calories ?? this.calories,
+        protein: protein ?? this.protein,
+        carbs: carbs ?? this.carbs,
+        fat: fat ?? this.fat,
+        serving: serving ?? this.serving,
+        timestamp: timestamp ?? this.timestamp,
         imagePath: imagePath ?? this.imagePath,
-        mealType: mealType,
-        mealId: mealId,
-        itemId: itemId,
-        servingGrams: servingGrams,
+        mealType: mealType ?? this.mealType,
+        mealId: mealId ?? this.mealId,
+        itemId: itemId ?? this.itemId,
+        servingGrams: servingGrams ?? this.servingGrams,
+        syncStatus: syncStatus ?? this.syncStatus,
       );
 
   factory MealEntry.fromFoodResult(
@@ -56,6 +82,7 @@ class MealEntry {
     String? mealId,
     String? itemId,
     double? servingGrams,
+    String syncStatus = 'synced',
   }) {
     return MealEntry(
       id: id,
@@ -71,6 +98,7 @@ class MealEntry {
       mealId: mealId,
       itemId: itemId,
       servingGrams: servingGrams,
+      syncStatus: syncStatus,
     );
   }
 
@@ -89,6 +117,8 @@ class MealEntry {
       mealId: json['mealId'] as String?,
       itemId: json['itemId'] as String?,
       servingGrams: (json['servingGrams'] as num?)?.toDouble(),
+      syncStatus: json['syncStatus'] as String? ??
+          (json['mealId'] != null ? 'synced' : 'local_only'),
     );
   }
 
@@ -106,5 +136,6 @@ class MealEntry {
         'mealId': mealId,
         'itemId': itemId,
         'servingGrams': servingGrams,
+        'syncStatus': syncStatus,
       };
 }
