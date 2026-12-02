@@ -32,7 +32,9 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>YakurtLife cần quyền lưu ảnh vào thư viện của bạn.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>YakurtLife cần quyền microphone khi quay video thức ăn.</string>
+	<string>YakurtLife cần quyền microphone để tìm món ăn bằng giọng nói.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>YakurtLife cần quyền nhận diện giọng nói để điền tên món ăn vào ô tìm kiếm.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>YakurtLife đọc số bước từ Apple Health để theo dõi hoạt động hằng ngày.</string>
 	<key>NSHealthUpdateUsageDescription</key>
