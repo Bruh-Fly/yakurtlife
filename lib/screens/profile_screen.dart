@@ -482,7 +482,7 @@ class _AccountCard extends StatefulWidget {
 }
 
 class _AccountCardState extends State<_AccountCard> {
-  late final Future<({String name, String email, String? photo})>
+  late final Future<({String name, String email, ImageProvider? image})>
       _accountFuture;
 
   @override
@@ -492,7 +492,7 @@ class _AccountCardState extends State<_AccountCard> {
     _accountFuture = _loadAccount(authService);
   }
 
-  Future<({String name, String email, String? photo})> _loadAccount(
+  Future<({String name, String email, ImageProvider? image})> _loadAccount(
     AuthService authService,
   ) async {
     final user = await authService.currentUser;
@@ -504,7 +504,23 @@ class _AccountCardState extends State<_AccountCard> {
             : '');
     final email = user?.email ?? '';
     final photo = profile?.photoUrl ?? user?.photoUrl;
-    return (name: name, email: email, photo: photo);
+    return (name: name, email: email, image: _decodeAvatar(photo));
+  }
+
+  ImageProvider? _decodeAvatar(String? photo) {
+    if (photo == null || photo.isEmpty) {
+      return null;
+    }
+    if (photo.startsWith('data:image/') && photo.contains(',')) {
+      try {
+        return MemoryImage(
+          base64Decode(photo.substring(photo.indexOf(',') + 1)),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    return NetworkImage(photo);
   }
 
   @override
@@ -517,7 +533,7 @@ class _AccountCardState extends State<_AccountCard> {
         color: p.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
-      child: FutureBuilder<({String name, String email, String? photo})>(
+      child: FutureBuilder<({String name, String email, ImageProvider? image})>(
         future: _accountFuture,
         builder: (context, snapshot) {
           final data = snapshot.data;
@@ -527,17 +543,7 @@ class _AccountCardState extends State<_AccountCard> {
           final email = data != null && data.email.isNotEmpty
               ? data.email
               : l10n.googleConnected;
-          final photo = data?.photo;
-          ImageProvider? image;
-          if (photo?.startsWith('data:image/') == true) {
-            try {
-              image = MemoryImage(
-                base64Decode(photo!.substring(photo.indexOf(',') + 1)),
-              );
-            } catch (_) {}
-          } else if (photo != null && photo.isNotEmpty) {
-            image = NetworkImage(photo);
-          }
+          final image = data?.image;
           return Row(
             children: [
               CircleAvatar(

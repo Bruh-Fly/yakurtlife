@@ -55,10 +55,32 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   String _weeklyGoal = 'moderate';
   DateTime? _birthDate;
 
+  bool get _needsAreas => widget.section == 'Food Database Country';
+
+  bool get _needsProfile => const {
+        'Profile',
+        'My goals',
+        'Units',
+        'Food Database Country',
+      }.contains(widget.section);
+
+  bool get _needsPrefs => const {
+        'Profile',
+        'My goals',
+        'Diary & Water Tracker',
+        'Reminders',
+        'Units',
+        'Food Database Country',
+      }.contains(widget.section);
+
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!_needsPrefs && !_needsProfile && !_needsAreas) {
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   @override
@@ -82,8 +104,8 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   }
 
   Future<void> _load() async {
-    final recipeService = context.read<RecipeService>();
-    final authService = context.read<AuthService>();
+    final recipeService = _needsAreas ? context.read<RecipeService>() : null;
+    final authService = _needsProfile ? context.read<AuthService>() : null;
     final prefs = await SharedPreferences.getInstance();
     _reminders = prefs.getBool('yakurtlife_reminders') ?? true;
     _breakfastReminder = prefs.getBool('yakurtlife_reminder_breakfast') ?? true;
@@ -91,18 +113,22 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
     _dinnerReminder = prefs.getBool('yakurtlife_reminder_dinner') ?? true;
     _units = prefs.getString('yakurtlife_unit_system') ?? 'metric';
     _country = prefs.getString('yakurtlife_recipe_country') ?? 'Vietnamese';
-    try {
-      _countries = await recipeService.areas();
-    } catch (_) {
-      _countries = List<String>.of(SettingsProfileHelper.fallbackCountries);
+    if (recipeService != null) {
+      try {
+        _countries = await recipeService.areas();
+      } catch (_) {
+        _countries = List<String>.of(SettingsProfileHelper.fallbackCountries);
+      }
+      if (!_countries.contains(_country)) {
+        _countries.insert(0, _country);
+      }
     }
-    if (!_countries.contains(_country)) {
-      _countries.insert(0, _country);
+    if (authService != null) {
+      try {
+        _profile = await authService.loadProfile();
+      } catch (_) {}
+      _fillProfile(_profile);
     }
-    try {
-      _profile = await authService.loadProfile();
-    } catch (_) {}
-    _fillProfile(_profile);
     if (mounted) {
       setState(() => _loading = false);
     }

@@ -26,6 +26,15 @@ class AppProvider extends ChangeNotifier {
   final _uuid = const Uuid();
 
   List<MealEntry> _meals = [];
+  int _mealsRevision = 0;
+  int _cachedMealsRevision = -1;
+  String? _cachedTodayKey;
+  List<MealEntry> _cachedTodayMeals = const [];
+  int _cachedTodayCalories = 0;
+  double _cachedTodayProtein = 0;
+  double _cachedTodayCarbs = 0;
+  double _cachedTodayFat = 0;
+  final Map<String, List<MealEntry>> _mealsByDateCache = {};
   int _calorieGoal = 2000;
   double _proteinGoal = 50.0;
   double _carbsGoal = 250.0;
@@ -178,23 +187,61 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  List<MealEntry> get todayMeals {
-    final now = DateTime.now();
-    return _meals
-        .where(
-          (m) =>
-              m.timestamp.year == now.year &&
-              m.timestamp.month == now.month &&
-              m.timestamp.day == now.day,
-        )
-        .toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  void _invalidateMealsCache() {
+    _mealsRevision++;
+    _cachedMealsRevision = -1;
+    _mealsByDateCache.clear();
   }
 
-  int get todayCalories => todayMeals.fold(0, (s, m) => s + m.calories);
-  double get todayProtein => todayMeals.fold(0.0, (s, m) => s + m.protein);
-  double get todayCarbs => todayMeals.fold(0.0, (s, m) => s + m.carbs);
-  double get todayFat => todayMeals.fold(0.0, (s, m) => s + m.fat);
+  void _ensureTodayCache() {
+    final nowKey = _dateKey(DateTime.now());
+    if (_cachedMealsRevision == _mealsRevision && _cachedTodayKey == nowKey) {
+      return;
+    }
+    final list = mealsForDate(DateTime.now());
+    var calories = 0;
+    var protein = 0.0;
+    var carbs = 0.0;
+    var fat = 0.0;
+    for (final meal in list) {
+      calories += meal.calories;
+      protein += meal.protein;
+      carbs += meal.carbs;
+      fat += meal.fat;
+    }
+    _cachedMealsRevision = _mealsRevision;
+    _cachedTodayKey = nowKey;
+    _cachedTodayMeals = list;
+    _cachedTodayCalories = calories;
+    _cachedTodayProtein = protein;
+    _cachedTodayCarbs = carbs;
+    _cachedTodayFat = fat;
+  }
+
+  List<MealEntry> get todayMeals {
+    _ensureTodayCache();
+    return _cachedTodayMeals;
+  }
+
+  int get todayCalories {
+    _ensureTodayCache();
+    return _cachedTodayCalories;
+  }
+
+  double get todayProtein {
+    _ensureTodayCache();
+    return _cachedTodayProtein;
+  }
+
+  double get todayCarbs {
+    _ensureTodayCache();
+    return _cachedTodayCarbs;
+  }
+
+  double get todayFat {
+    _ensureTodayCache();
+    return _cachedTodayFat;
+  }
 
   double get calorieProgress =>
       _calorieGoal <= 0 ? 0.0 : (todayCalories / _calorieGoal).clamp(0.0, 1.0);
@@ -210,10 +257,12 @@ class AppProvider extends ChangeNotifier {
   // ── Init ───────────────────────────────────────────────────────
   Future<void> init() async {
     _meals = await _storage.loadMeals();
+    _invalidateMealsCache();
     try {
       final migration = await _imageService.migrateLegacyMealImages(_meals);
       if (migration.changed) {
         _meals = migration.meals;
+        _invalidateMealsCache();
         await _storage.replaceMeals(_meals);
       }
     } catch (_) {
@@ -243,6 +292,7 @@ class AppProvider extends ChangeNotifier {
       );
       _meals = [...remoteMeals, ...localOnly]
         ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      _invalidateMealsCache();
       await _storage.replaceMeals(_meals);
       await refreshRewards();
     } catch (_) {
@@ -255,11 +305,13 @@ class AppProvider extends ChangeNotifier {
   /// previous Google account's offline entries from being merged into it.
   Future<void> loadAccountDataFromBackend() async {
     _meals = [];
+    _invalidateMealsCache();
     await _storage.replaceMeals(_meals);
     await _loadRewardState();
     try {
       _meals = await _api.loadMeals();
       _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      _invalidateMealsCache();
       await _storage.replaceMeals(_meals);
       await refreshRewards();
     } catch (_) {
@@ -270,6 +322,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> clearForSignOut() async {
     _meals = [];
+    _invalidateMealsCache();
     await _storage.replaceMeals(_meals);
     _calorieGoal = 2000;
     _proteinGoal = 50;
@@ -313,6 +366,7 @@ class AppProvider extends ChangeNotifier {
       servingGrams: result.servingGrams,
     );
     _meals.add(entry);
+    _invalidateMealsCache();
     await _storage.saveMeal(entry);
     await refreshRewards();
     notifyListeners();
@@ -362,6 +416,7 @@ class AppProvider extends ChangeNotifier {
       itemId: itemId,
     );
     _meals.add(entry);
+    _invalidateMealsCache();
     await _storage.saveMeal(entry);
     await refreshRewards();
     notifyListeners();
@@ -375,6 +430,7 @@ class AppProvider extends ChangeNotifier {
     final meal = _meals[index];
     await _api.deleteMeal(id, mealId: meal.mealId, itemId: meal.itemId);
     _meals.removeAt(index);
+    _invalidateMealsCache();
     await _storage.deleteMeal(id);
     await _imageService.deleteManagedImage(meal.imagePath);
     notifyListeners();
@@ -385,6 +441,7 @@ class AppProvider extends ChangeNotifier {
     final index = _meals.indexWhere((meal) => meal.id == updated.id);
     if (index == -1) return;
     _meals[index] = updated;
+    _invalidateMealsCache();
     await _storage.replaceMeals(_meals);
     notifyListeners();
   }
@@ -427,15 +484,24 @@ class AppProvider extends ChangeNotifier {
 
   // ── History helpers ────────────────────────────────────────────
   List<MealEntry> mealsForDate(DateTime date) {
-    return _meals
-        .where(
-          (m) =>
-              m.timestamp.year == date.year &&
-              m.timestamp.month == date.month &&
-              m.timestamp.day == date.day,
-        )
-        .toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    final key = _dateKey(date);
+    final cached = _mealsByDateCache[key];
+    if (cached != null) {
+      return cached;
+    }
+    final computed = List<MealEntry>.unmodifiable(
+      _meals
+          .where(
+            (m) =>
+                m.timestamp.year == date.year &&
+                m.timestamp.month == date.month &&
+                m.timestamp.day == date.day,
+          )
+          .toList()
+        ..sort((a, b) => b.timestamp.compareTo(a.timestamp)),
+    );
+    _mealsByDateCache[key] = computed;
+    return computed;
   }
 
   // Returns a map {dateStr: [meals]} sorted newest first

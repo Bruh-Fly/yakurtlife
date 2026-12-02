@@ -44,86 +44,101 @@ class _TodayScreenState extends State<TodayScreen> {
 
         return SafeArea(
           bottom: false,
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: TodayHeader(
-                  dateLabel: _dateLabel(context, _selectedDate),
-                  selectedDate: _selectedDate,
-                  currentStreak: provider.currentStreak,
-                  diamonds: provider.diamonds,
-                  onPickDate: _pickDate,
-                ),
+          child: RefreshIndicator(
+            color: p.brand,
+            backgroundColor: p.surface,
+            onRefresh: () => _refreshToday(provider),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
               ),
-              SliverToBoxAdapter(
-                child: TodaySummaryCard(
-                  selectedDate: _selectedDate,
-                  calories: calories,
-                  calorieGoal: provider.calorieGoal,
-                  remaining: remaining,
-                  burned: burned,
-                  carbs: carbs,
-                  carbsGoal: provider.carbsGoal,
-                  protein: protein,
-                  proteinGoal: provider.proteinGoal,
-                  fat: fat,
-                  fatGoal: provider.fatGoal,
-                  onOpenSummary: () => _openDaySummary(context),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: TodayNutritionSection(
-                  selectedDate: _selectedDate,
-                  meals: meals,
-                  calorieGoal: provider.calorieGoal,
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: MeasurementsCard(
-                  life: life,
-                  onAdjust: (delta) =>
-                      _adjustWeight(context, life, provider, delta),
-                  onGoal: () => TodayDialogs.editWeightGoal(context, life),
-                ),
-              ),
-              const SliverToBoxAdapter(child: FastingPromoCard()),
-              SliverToBoxAdapter(child: WaterCard(life: life)),
-              SliverToBoxAdapter(
-                child: ActivityCard(
-                  life: life,
-                  onAddActivity: () => TodayDialogs.addActivity(context, life),
-                  onConnectHealth: () =>
-                      TodayDialogs.connectHealth(context, life),
-                  onEditSteps: () => TodayDialogs.editSteps(context, life),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: MoodNoteCard(
-                  life: life,
-                  onEditNote: () => TodayDialogs.editNote(context, life),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: _buildDiaryHeader(context, p, meals.length),
-              ),
-              if (meals.isEmpty)
-                SliverToBoxAdapter(child: TodayEmptyMeals(isToday: isToday))
-              else
-                SliverList.builder(
-                  itemCount: meals.length,
-                  itemBuilder: (context, index) => MealCard(
-                    meal: meals[index],
-                    onDelete: () =>
-                        _deleteMeal(context, provider, meals[index].id),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: TodayHeader(
+                    dateLabel: _dateLabel(context, _selectedDate),
+                    selectedDate: _selectedDate,
+                    currentStreak: provider.currentStreak,
+                    diamonds: provider.diamonds,
+                    onPickDate: _pickDate,
                   ),
                 ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 112)),
-            ],
+                SliverToBoxAdapter(
+                  child: TodaySummaryCard(
+                    selectedDate: _selectedDate,
+                    calories: calories,
+                    calorieGoal: provider.calorieGoal,
+                    remaining: remaining,
+                    burned: burned,
+                    carbs: carbs,
+                    carbsGoal: provider.carbsGoal,
+                    protein: protein,
+                    proteinGoal: provider.proteinGoal,
+                    fat: fat,
+                    fatGoal: provider.fatGoal,
+                    onOpenSummary: () => _openDaySummary(context),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: TodayNutritionSection(
+                    selectedDate: _selectedDate,
+                    meals: meals,
+                    calorieGoal: provider.calorieGoal,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: MeasurementsCard(
+                    life: life,
+                    onAdjust: (delta) =>
+                        _adjustWeight(context, life, provider, delta),
+                    onGoal: () => TodayDialogs.editWeightGoal(context, life),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: FastingPromoCard()),
+                SliverToBoxAdapter(child: WaterCard(life: life)),
+                SliverToBoxAdapter(
+                  child: ActivityCard(
+                    life: life,
+                    onAddActivity: () =>
+                        TodayDialogs.addActivity(context, life),
+                    onConnectHealth: () =>
+                        TodayDialogs.connectHealth(context, life),
+                    onEditSteps: () => TodayDialogs.editSteps(context, life),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: MoodNoteCard(
+                    life: life,
+                    onEditNote: () => TodayDialogs.editNote(context, life),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: _buildDiaryHeader(context, p, meals.length),
+                ),
+                if (meals.isEmpty)
+                  SliverToBoxAdapter(child: TodayEmptyMeals(isToday: isToday))
+                else
+                  SliverList.builder(
+                    itemCount: meals.length,
+                    itemBuilder: (context, index) => MealCard(
+                      meal: meals[index],
+                      onDelete: () =>
+                          _deleteMeal(context, provider, meals[index].id),
+                    ),
+                  ),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 112)),
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  Future<void> _refreshToday(AppProvider provider) async {
+    await Future.wait([
+      provider.refreshMealsFromBackend(),
+      provider.refreshRewards(),
+    ]);
   }
 
   Widget _buildDiaryHeader(BuildContext context, AppPalette p, int count) {

@@ -184,31 +184,56 @@ class SettingsDropdownField extends StatelessWidget {
       );
 }
 
-class SettingsAvatar extends StatelessWidget {
+class SettingsAvatar extends StatefulWidget {
   const SettingsAvatar({super.key, required this.photoUrl});
 
   final String? photoUrl;
 
   @override
+  State<SettingsAvatar> createState() => _SettingsAvatarState();
+}
+
+class _SettingsAvatarState extends State<SettingsAvatar> {
+  ImageProvider? _image;
+
+  @override
+  void initState() {
+    super.initState();
+    _image = _decode(widget.photoUrl);
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photoUrl != widget.photoUrl) {
+      _image = _decode(widget.photoUrl);
+    }
+  }
+
+  ImageProvider? _decode(String? photo) {
+    if (photo == null || photo.isEmpty) {
+      return null;
+    }
+    if (photo.startsWith('data:image/') && photo.contains(',')) {
+      try {
+        return MemoryImage(
+          base64Decode(photo.substring(photo.indexOf(',') + 1)),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    return NetworkImage(photo);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    ImageProvider? image;
-    final photo = photoUrl;
-    if (photo != null &&
-        photo.startsWith('data:image/') &&
-        photo.contains(',')) {
-      try {
-        image =
-            MemoryImage(base64Decode(photo.substring(photo.indexOf(',') + 1)));
-      } catch (_) {}
-    } else if (photo != null && photo.isNotEmpty) {
-      image = NetworkImage(photo);
-    }
     return CircleAvatar(
       radius: 48,
       backgroundColor: p.brandSoft,
-      backgroundImage: image,
-      child: image == null
+      backgroundImage: _image,
+      child: _image == null
           ? Icon(Icons.person_rounded, size: 44, color: p.brand)
           : null,
     );
