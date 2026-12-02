@@ -4061,6 +4061,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TODAY’S PLATE'**
   String get shareTodaysPlate;
+
+  /// No description provided for @syncPendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sync'**
+  String get syncPendingBadge;
+
+  /// No description provided for @syncFailedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncFailedBadge;
+
+  /// No description provided for @syncBannerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes pending sync'**
+  String syncBannerPending(int count);
+
+  /// No description provided for @syncBannerSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing changes...'**
+  String get syncBannerSyncing;
+
+  /// No description provided for @syncBannerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items failed to sync'**
+  String syncBannerFailed(int count);
+
+  /// No description provided for @syncBannerPausedAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to resume syncing'**
+  String get syncBannerPausedAuth;
+
+  /// No description provided for @syncNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowAction;
+
+  /// No description provided for @syncReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get syncReviewAction;
+
+  /// No description provided for @syncFailedSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items that failed to sync'**
+  String get syncFailedSheetTitle;
+
+  /// No description provided for @syncDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncDiscardAction;
+
+  /// No description provided for @syncFailedItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected this item. You can retry or discard it.'**
+  String get syncFailedItemHint;
 }
 
 class _AppLocalizationsDelegate

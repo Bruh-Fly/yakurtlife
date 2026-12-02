@@ -658,5 +658,16 @@
   "shareKcalGoal": "سعرة / هدف {goal} سعرة",
   "shareAboveGoal": "أعلى بـ {diff} سعرة",
   "shareToGoal": "متبقي {diff} سعرة للهدف",
-  "shareTodaysPlate": "طبق اليوم"
+  "shareTodaysPlate": "طبق اليوم",
+  "syncPendingBadge": "بانتظار المزامنة",
+  "syncFailedBadge": "فشلت المزامنة",
+  "syncBannerPending": "{count} تغييرات بانتظار المزامنة",
+  "syncBannerSyncing": "جارٍ مزامنة التغييرات...",
+  "syncBannerFailed": "فشلت مزامنة {count} عناصر",
+  "syncBannerPausedAuth": "سجّل الدخول مجددًا لاستئناف المزامنة",
+  "syncNowAction": "مزامنة الآن",
+  "syncReviewAction": "مراجعة",
+  "syncFailedSheetTitle": "العناصر التي فشلت مزامنتها",
+  "syncDiscardAction": "تجاهل",
+  "syncFailedItemHint": "رفض الخادم هذا العنصر. يمكنك إعادة المحاولة أو تجاهله."
 }

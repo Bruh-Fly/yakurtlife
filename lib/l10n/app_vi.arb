@@ -658,5 +658,16 @@
   "shareKcalGoal": "kcal / mục tiêu {goal} kcal",
   "shareAboveGoal": "Vượt {diff} kcal",
   "shareToGoal": "Còn {diff} kcal đến mục tiêu",
-  "shareTodaysPlate": "BỮA ĂN HÔM NAY"
+  "shareTodaysPlate": "BỮA ĂN HÔM NAY",
+  "syncPendingBadge": "Chưa đồng bộ",
+  "syncFailedBadge": "Lỗi đồng bộ",
+  "syncBannerPending": "{count} thay đổi chưa đồng bộ",
+  "syncBannerSyncing": "Đang đồng bộ dữ liệu...",
+  "syncBannerFailed": "{count} mục đồng bộ thất bại",
+  "syncBannerPausedAuth": "Đăng nhập lại để tiếp tục đồng bộ",
+  "syncNowAction": "Đồng bộ ngay",
+  "syncReviewAction": "Xem",
+  "syncFailedSheetTitle": "Các mục đồng bộ thất bại",
+  "syncDiscardAction": "Loại bỏ",
+  "syncFailedItemHint": "Máy chủ từ chối mục này. Bạn có thể thử lại hoặc loại bỏ."
 }

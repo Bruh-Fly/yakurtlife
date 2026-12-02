@@ -658,5 +658,16 @@
   "shareKcalGoal": "千卡 / 目标 {goal} 千卡",
   "shareAboveGoal": "超出 {diff} 千卡",
   "shareToGoal": "距目标还差 {diff} 千卡",
-  "shareTodaysPlate": "今日餐盘"
+  "shareTodaysPlate": "今日餐盘",
+  "syncPendingBadge": "待同步",
+  "syncFailedBadge": "同步失败",
+  "syncBannerPending": "{count} 项更改待同步",
+  "syncBannerSyncing": "正在同步更改...",
+  "syncBannerFailed": "{count} 项同步失败",
+  "syncBannerPausedAuth": "请重新登录以继续同步",
+  "syncNowAction": "立即同步",
+  "syncReviewAction": "查看",
+  "syncFailedSheetTitle": "同步失败的项目",
+  "syncDiscardAction": "丢弃",
+  "syncFailedItemHint": "服务器拒绝了此项目。您可以重试或丢弃它。"
 }

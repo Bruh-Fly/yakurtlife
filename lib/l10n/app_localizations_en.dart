@@ -2117,4 +2117,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'TODAY’S PLATE';
+
+  @override
+  String get syncPendingBadge => 'Pending sync';
+
+  @override
+  String get syncFailedBadge => 'Sync failed';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count changes pending sync';
+  }
+
+  @override
+  String get syncBannerSyncing => 'Syncing changes...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count items failed to sync';
+  }
+
+  @override
+  String get syncBannerPausedAuth => 'Sign in again to resume syncing';
+
+  @override
+  String get syncNowAction => 'Sync now';
+
+  @override
+  String get syncReviewAction => 'Review';
+
+  @override
+  String get syncFailedSheetTitle => 'Items that failed to sync';
+
+  @override
+  String get syncDiscardAction => 'Discard';
+
+  @override
+  String get syncFailedItemHint =>
+      'The server rejected this item. You can retry or discard it.';
 }

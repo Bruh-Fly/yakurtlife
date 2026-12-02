@@ -658,5 +658,16 @@
   "shareKcalGoal": "kcal / objetivo {goal} kcal",
   "shareAboveGoal": "{diff} kcal por encima",
   "shareToGoal": "{diff} kcal para el objetivo",
-  "shareTodaysPlate": "PLATO DE HOY"
+  "shareTodaysPlate": "PLATO DE HOY",
+  "syncPendingBadge": "Pendiente de sincronizar",
+  "syncFailedBadge": "Error al sincronizar",
+  "syncBannerPending": "{count} cambios pendientes de sincronizar",
+  "syncBannerSyncing": "Sincronizando cambios...",
+  "syncBannerFailed": "{count} elementos no se pudieron sincronizar",
+  "syncBannerPausedAuth": "Inicia sesión de nuevo para reanudar la sincronización",
+  "syncNowAction": "Sincronizar ahora",
+  "syncReviewAction": "Revisar",
+  "syncFailedSheetTitle": "Elementos que no se sincronizaron",
+  "syncDiscardAction": "Descartar",
+  "syncFailedItemHint": "El servidor rechazó este elemento. Puedes reintentarlo o descartarlo."
 }

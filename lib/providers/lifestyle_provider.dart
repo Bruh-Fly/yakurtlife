@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user_profile.dart';
+import '../services/api_client.dart';
 import '../services/app_database.dart';
 import '../services/lifestyle_storage.dart';
+import '../services/sync_queue_service.dart';
 
 export '../services/lifestyle_storage.dart' show WeightRecordEntry;
 
@@ -68,9 +70,15 @@ class FastEntry {
 }
 
 class LifestyleProvider extends ChangeNotifier {
-  LifestyleProvider({AppDatabase? db, String accountUid = 'default'})
-      : _driftStore =
-            db == null ? null : LifestyleDriftStore(db, accountUid: accountUid);
+  LifestyleProvider({
+    AppDatabase? db,
+    String accountUid = 'default',
+    ApiClient? api,
+    SyncQueueService? syncQueue,
+  })  : _driftStore =
+            db == null ? null : LifestyleDriftStore(db, accountUid: accountUid),
+        _api = api,
+        _syncQueue = syncQueue;
 
   static const _waterGoalKey = 'caloai_life_water_goal';
   static const _waterDateKey = 'caloai_life_water_date';
@@ -96,6 +104,8 @@ class LifestyleProvider extends ChangeNotifier {
   static const _uuid = Uuid();
 
   final LifestyleDriftStore? _driftStore;
+  final ApiClient? _api;
+  final SyncQueueService? _syncQueue;
   String? _activeFastId;
 
   int waterGoalMl = 2000;
@@ -242,10 +252,18 @@ class LifestyleProvider extends ChangeNotifier {
     ];
   }
 
-  Future<void> clearForSignOut() async {
+  Future<void> setAccountUid(String uid) async {
+    _driftStore?.setAccountUid(uid);
+    await init();
+    notifyListeners();
+  }
+
+  Future<void> clearForSignOut({bool preservePendingInStorage = false}) async {
     final drift = _driftStore;
     if (drift != null) {
-      await drift.clearAccountData();
+      await drift.clearAccountData(
+        preservePendingWeights: preservePendingInStorage,
+      );
     } else {
       final prefs = await SharedPreferences.getInstance();
       for (final key in prefs.getKeys().where(
@@ -585,7 +603,16 @@ class LifestyleProvider extends ChangeNotifier {
     await prefs.setDouble(_weightNowKey, currentWeightKg);
     final drift = _driftStore;
     if (drift != null) {
-      await drift.insertWeight(entry);
+      final queue = _syncQueue;
+      final queued =
+          queue != null ? await queue.enqueueWeightCreate(entry) : false;
+      await drift.insertWeight(
+        entry,
+        syncStatus: queued ? 'pending_create' : 'local_only',
+      );
+      if (queued) {
+        await queue.flush();
+      }
     } else {
       weightEntries = weightEntries.take(60).toList();
       await prefs.setStringList(
@@ -594,6 +621,35 @@ class LifestyleProvider extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  Future<void> refreshWeightsFromBackend() async {
+    final api = _api;
+    final drift = _driftStore;
+    if (api == null || drift == null) {
+      return;
+    }
+    if (!await api.hasStoredSession()) {
+      return;
+    }
+    try {
+      await _syncQueue?.flush();
+      final remote = await api.listWeightEntries();
+      await drift.mergeRemoteWeights(remote);
+      final snap = await drift.loadToday(todayKey);
+      weightEntries = snap.weightEntries;
+      if (weightEntries.isNotEmpty) {
+        final latestDated = datedWeightEntries.firstOrNull;
+        if (latestDated != null) {
+          currentWeightKg = latestDated.weightKg;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setDouble(_weightNowKey, currentWeightKg);
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Keep local weights visible when offline.
+    }
   }
 
   Future<void> adjustWeight(double delta) =>

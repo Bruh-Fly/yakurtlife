@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/auth_service.dart';
+import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
 import 'main_screen.dart';
 import 'onboarding/onboarding_flow.dart';
@@ -178,6 +179,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final authService = context.read<AuthService>();
     final life = context.read<LifestyleProvider>();
     final app = context.read<AppProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
     final l10n = context.l10n;
     setState(() => _loading = true);
     final profile = await authService.signInExisting();
@@ -187,6 +189,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     setState(() => _loading = false);
 
     if (profile != null) {
+      await app.setAccountUid(profile.uid);
+      await life.setAccountUid(profile.uid);
+      await syncQueue?.setActiveAccount(profile.uid);
       await life.configureMeasurements(
         weight: profile.weight,
         targetWeight: profile.targetWeight,
@@ -198,13 +203,18 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         rate: profile.rate,
       );
       await life.setStepGoal(profile.stepsGoal);
-      await app.updateCalorieGoal(profile.dailyCalories);
+      await app.updateCalorieGoal(
+        profile.dailyCalories,
+        syncToBackend: false,
+      );
       await app.updateMacroGoals(
         protein: profile.proteinGoal,
         carbs: profile.carbsGoal,
         fat: profile.fatGoal,
+        syncToBackend: false,
       );
       await app.loadAccountDataFromBackend();
+      await life.refreshWeightsFromBackend();
       if (!mounted) {
         return;
       }

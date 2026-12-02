@@ -2118,4 +2118,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'BỮA ĂN HÔM NAY';
+
+  @override
+  String get syncPendingBadge => 'Chưa đồng bộ';
+
+  @override
+  String get syncFailedBadge => 'Lỗi đồng bộ';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count thay đổi chưa đồng bộ';
+  }
+
+  @override
+  String get syncBannerSyncing => 'Đang đồng bộ dữ liệu...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count mục đồng bộ thất bại';
+  }
+
+  @override
+  String get syncBannerPausedAuth => 'Đăng nhập lại để tiếp tục đồng bộ';
+
+  @override
+  String get syncNowAction => 'Đồng bộ ngay';
+
+  @override
+  String get syncReviewAction => 'Xem';
+
+  @override
+  String get syncFailedSheetTitle => 'Các mục đồng bộ thất bại';
+
+  @override
+  String get syncDiscardAction => 'Loại bỏ';
+
+  @override
+  String get syncFailedItemHint =>
+      'Máy chủ từ chối mục này. Bạn có thể thử lại hoặc loại bỏ.';
 }

@@ -8,7 +8,9 @@ import 'package:provider/provider.dart';
 import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
+import '../../services/api_exception.dart';
 import '../../services/auth_service.dart';
+import '../../services/sync_queue_service.dart';
 
 class SettingsProfileHelper {
   SettingsProfileHelper._();
@@ -176,7 +178,21 @@ class SettingsProfileHelper {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
-    await auth.saveProfile(profile);
+    final syncQueue = context.read<SyncQueueService?>();
+    try {
+      await auth.saveProfile(profile);
+    } on ApiException catch (error) {
+      final isTransient = error.code == 'network' ||
+          error.code == 'timeout' ||
+          error.code == 'server' ||
+          error.code == 'rate_limited';
+      if (isTransient && syncQueue != null) {
+        await auth.cacheProfileLocally(profile);
+        await syncQueue.enqueueProfileUpdate(profile);
+      } else {
+        rethrow;
+      }
+    }
     await app.updateCalorieGoal(profile.dailyCalories);
     await app.updateMacroGoals(
       protein: profile.proteinGoal,

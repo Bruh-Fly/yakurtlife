@@ -7,6 +7,7 @@ import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_service.dart';
+import '../../services/sync_queue_service.dart';
 import '../subscription_screen.dart';
 import '../welcome_screen.dart';
 import 'settings_widgets.dart';
@@ -106,10 +107,12 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
       await api.resetAccountData();
+      await syncQueue?.clearActiveAccountJobs();
       await auth.clearCachedProfile();
       await app.clearForSignOut();
       await life.clearForSignOut();
@@ -143,10 +146,12 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
       await auth.deleteAccount();
+      await syncQueue?.clearActiveAccountJobs();
       await app.clearForSignOut();
       await life.clearForSignOut();
       if (!mounted) {
@@ -169,9 +174,11 @@ class _SettingsAccountSectionState extends State<SettingsAccountSection> {
     final auth = context.read<AuthService>();
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
     final navigator = Navigator.of(context);
-    await app.clearForSignOut();
-    await life.clearForSignOut();
+    await syncQueue?.onSignOut();
+    await app.clearForSignOut(preservePendingInStorage: true);
+    await life.clearForSignOut(preservePendingInStorage: true);
     await auth.signOut();
     if (mounted) {
       navigator.pushAndRemoveUntil(

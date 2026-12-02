@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/food_result.dart';
 import '../models/meal_entry.dart';
-import '../services/storage_service.dart';
 import '../services/api_client.dart';
+import '../services/api_exception.dart';
 import '../services/auth_service.dart';
 import '../services/meal_image_service.dart';
+import '../services/storage_service.dart';
+import '../services/sync_queue_service.dart';
 
 class AppProvider extends ChangeNotifier {
   AppProvider({
@@ -14,15 +16,18 @@ class AppProvider extends ChangeNotifier {
     ApiClient? api,
     AuthService? authService,
     MealImageService? imageService,
+    SyncQueueService? syncQueue,
   })  : _storage = storage ?? StorageService(),
         _api = api ?? ApiClient(),
         _authService = authService ?? AuthService(),
-        _imageService = imageService ?? MealImageService();
+        _imageService = imageService ?? MealImageService(),
+        _syncQueue = syncQueue;
 
   final StorageService _storage;
   final ApiClient _api;
   final AuthService _authService;
   final MealImageService _imageService;
+  final SyncQueueService? _syncQueue;
   final _uuid = const Uuid();
 
   List<MealEntry> _meals = [];
@@ -279,18 +284,41 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> setAccountUid(String uid) async {
+    _storage.setAccountUid(uid);
+    _meals = await _storage.loadMeals();
+    _invalidateMealsCache();
+    notifyListeners();
+  }
+
+  Future<void> reloadFromLocal() async {
+    _meals = await _storage.loadMeals();
+    _invalidateMealsCache();
+    notifyListeners();
+  }
+
   Future<void> refreshMealsFromBackend() async {
     try {
+      await _syncQueue?.flush();
       final remoteMeals = await _api.loadMeals();
       final remoteMealIds = remoteMeals.map((meal) => meal.mealId).toSet();
       final remoteItemIds = remoteMeals.map((meal) => meal.itemId).toSet();
-      final localOnly = _meals.where(
+      final currentLocal = await _storage.loadMeals();
+      final localOnly = currentLocal.where(
         (meal) =>
-            meal.mealId == null &&
+            (meal.mealId == null || meal.isPendingSync || meal.isSyncFailed) &&
             !remoteMealIds.contains(meal.id) &&
             !remoteItemIds.contains(meal.id),
       );
-      _meals = [...remoteMeals, ...localOnly]
+      final overriddenRemoteItemIds = currentLocal
+          .where((meal) => meal.isPendingSync || meal.isSyncFailed)
+          .map((meal) => meal.itemId)
+          .whereType<String>()
+          .toSet();
+      final filteredRemote = remoteMeals
+          .where((meal) => !overriddenRemoteItemIds.contains(meal.itemId))
+          .toList();
+      _meals = [...filteredRemote, ...localOnly]
         ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
       _invalidateMealsCache();
       await _storage.replaceMeals(_meals);
@@ -302,28 +330,23 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Starts a clean local view for the authenticated account, preventing a
-  /// previous Google account's offline entries from being merged into it.
+  /// previous Google account's offline entries from being merged into it while
+  /// preserving this account's own pending offline sync entries.
   Future<void> loadAccountDataFromBackend() async {
-    _meals = [];
+    _meals = await _storage.loadMeals();
     _invalidateMealsCache();
-    await _storage.replaceMeals(_meals);
     await _loadRewardState();
-    try {
-      _meals = await _api.loadMeals();
-      _meals.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      _invalidateMealsCache();
-      await _storage.replaceMeals(_meals);
-      await refreshRewards();
-    } catch (_) {
-      // Keep the account's local cache empty rather than show another user's data.
-    }
-    notifyListeners();
+    await refreshMealsFromBackend();
   }
 
-  Future<void> clearForSignOut() async {
+  Future<void> clearForSignOut({bool preservePendingInStorage = false}) async {
     _meals = [];
     _invalidateMealsCache();
-    await _storage.replaceMeals(_meals);
+    await _storage.replaceMeals(
+      _meals,
+      preservePendingDelete: preservePendingInStorage,
+      preserveAllPending: preservePendingInStorage,
+    );
     _calorieGoal = 2000;
     _proteinGoal = 50;
     _carbsGoal = 250;
@@ -343,32 +366,80 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Meal actions ───────────────────────────────────────────────
+  bool _isTransientSyncError(Object error) =>
+      error is ApiException &&
+      (error.code == 'network' ||
+          error.code == 'timeout' ||
+          error.code == 'server' ||
+          error.code == 'rate_limited');
+
   Future<void> logMeal(
     FoodResult result, {
     String? imagePath,
     String mealType = 'other',
   }) async {
     final timestamp = DateTime.now();
-    final remote = await _api.logMeal(result, timestamp, mealType: mealType);
+    final clientId = _uuid.v4();
     String? savedImagePath = imagePath;
     if (imagePath != null) {
       savedImagePath =
           await _imageService.persistMealImage(imagePath) ?? imagePath;
     }
+
+    var id = clientId;
+    String? mealId;
+    String? itemId;
+    var syncStatus = 'synced';
+
+    try {
+      final remote = await _api.logMeal(
+        result,
+        timestamp,
+        mealType: mealType,
+        clientId: clientId,
+      );
+      id = remote.itemId;
+      mealId = remote.mealId;
+      itemId = remote.itemId;
+    } catch (error) {
+      final queue = _syncQueue;
+      if (queue != null && _isTransientSyncError(error)) {
+        syncStatus = 'pending_create';
+      } else {
+        rethrow;
+      }
+    }
+
     final entry = MealEntry.fromFoodResult(
       result,
-      id: remote.itemId,
-      itemId: remote.itemId,
-      mealId: remote.mealId,
+      id: id,
+      itemId: itemId,
+      mealId: mealId,
       timestamp: timestamp,
       imagePath: savedImagePath,
       mealType: mealType,
       servingGrams: result.servingGrams,
+      syncStatus: syncStatus,
     );
     _meals.add(entry);
     _invalidateMealsCache();
     await _storage.saveMeal(entry);
-    await refreshRewards();
+    if (syncStatus == 'pending_create') {
+      final queued =
+          await _syncQueue?.enqueueMealCreate(entry, clientId: clientId) ??
+              false;
+      if (!queued) {
+        final localEntry = entry.copyWith(syncStatus: 'local_only');
+        final idx = _meals.indexWhere((m) => m.id == entry.id);
+        if (idx != -1) {
+          _meals[idx] = localEntry;
+          _invalidateMealsCache();
+        }
+        await _storage.saveMeal(localEntry);
+      }
+    } else {
+      await refreshRewards();
+    }
     notifyListeners();
   }
 
@@ -382,9 +453,11 @@ class AppProvider extends ChangeNotifier {
     String mealType = 'other',
   }) async {
     final timestamp = DateTime.now();
-    var id = _uuid.v4();
+    final clientId = _uuid.v4();
+    var id = clientId;
     String? mealId;
     String? itemId;
+    var syncStatus = 'synced';
     try {
       final remote = await _api.logManualMeal(
         name: name,
@@ -395,12 +468,13 @@ class AppProvider extends ChangeNotifier {
         serving: serving,
         consumedAt: timestamp,
         mealType: mealType,
+        clientId: clientId,
       );
       id = remote.itemId;
       mealId = remote.mealId;
       itemId = remote.itemId;
     } catch (_) {
-      // Manual meal logging remains available offline; local entries merge on sync.
+      syncStatus = _syncQueue != null ? 'pending_create' : 'local_only';
     }
     final entry = MealEntry(
       id: id,
@@ -414,11 +488,27 @@ class AppProvider extends ChangeNotifier {
       mealType: mealType,
       mealId: mealId,
       itemId: itemId,
+      syncStatus: syncStatus,
     );
     _meals.add(entry);
     _invalidateMealsCache();
     await _storage.saveMeal(entry);
-    await refreshRewards();
+    if (syncStatus == 'pending_create') {
+      final queued =
+          await _syncQueue?.enqueueMealCreate(entry, clientId: clientId) ??
+              false;
+      if (!queued) {
+        final localEntry = entry.copyWith(syncStatus: 'local_only');
+        final idx = _meals.indexWhere((m) => m.id == entry.id);
+        if (idx != -1) {
+          _meals[idx] = localEntry;
+          _invalidateMealsCache();
+        }
+        await _storage.saveMeal(localEntry);
+      }
+    } else {
+      await refreshRewards();
+    }
     notifyListeners();
   }
 
@@ -428,29 +518,86 @@ class AppProvider extends ChangeNotifier {
       return;
     }
     final meal = _meals[index];
-    await _api.deleteMeal(id, mealId: meal.mealId, itemId: meal.itemId);
-    _meals.removeAt(index);
-    _invalidateMealsCache();
-    await _storage.deleteMeal(id);
-    await _imageService.deleteManagedImage(meal.imagePath);
-    notifyListeners();
+    final queue = _syncQueue;
+    if (meal.mealId == null && meal.itemId == null && queue != null) {
+      // Unsynced local meal: cancel queued create and delete local row/image.
+      _meals.removeAt(index);
+      _invalidateMealsCache();
+      final queued = await queue.enqueueMealDelete(meal);
+      if (!queued) {
+        await _storage.deleteMeal(id);
+        await _imageService.deleteManagedImage(meal.imagePath);
+      }
+      notifyListeners();
+      return;
+    }
+
+    try {
+      await _api.deleteMeal(id, mealId: meal.mealId, itemId: meal.itemId);
+      _meals.removeAt(index);
+      _invalidateMealsCache();
+      await _storage.deleteMeal(id);
+      await _imageService.deleteManagedImage(meal.imagePath);
+      notifyListeners();
+    } catch (error) {
+      if (queue != null && _isTransientSyncError(error)) {
+        // Hide immediately from UI (`pending_delete`), keep local image until
+        // server confirms deletion.
+        final queued = await queue.enqueueMealDelete(meal);
+        if (queued) {
+          _meals.removeAt(index);
+          _invalidateMealsCache();
+          notifyListeners();
+          return;
+        }
+      }
+      rethrow;
+    }
   }
 
   Future<void> updateMealEntry(MealEntry updated) async {
-    await _api.updateMealItem(updated);
     final index = _meals.indexWhere((meal) => meal.id == updated.id);
-    if (index == -1) return;
-    _meals[index] = updated;
+    if (index == -1) {
+      return;
+    }
+    final queue = _syncQueue;
+    var next = updated;
+    if (updated.mealId == null && updated.itemId == null && queue != null) {
+      next = updated.copyWith(syncStatus: 'pending_create');
+      _meals[index] = next;
+      _invalidateMealsCache();
+      await _storage.saveMeal(next);
+      await queue.enqueueMealUpdate(next);
+      notifyListeners();
+      return;
+    }
+    try {
+      await _api.updateMealItem(updated);
+      next = updated.copyWith(syncStatus: 'synced');
+    } catch (error) {
+      if (queue != null && _isTransientSyncError(error)) {
+        next = updated.copyWith(syncStatus: 'pending_update');
+        final queued = await queue.enqueueMealUpdate(next);
+        if (!queued) {
+          rethrow;
+        }
+      } else {
+        rethrow;
+      }
+    }
+    _meals[index] = next;
     _invalidateMealsCache();
-    await _storage.replaceMeals(_meals);
+    await _storage.saveMeal(next);
     notifyListeners();
   }
 
   // ── Goals ──────────────────────────────────────────────────────
-  Future<void> updateCalorieGoal(int v) async {
+  Future<void> updateCalorieGoal(int v, {bool syncToBackend = true}) async {
     _calorieGoal = v;
     await _storage.saveCalorieGoal(v);
-    await _syncNutritionGoals();
+    if (syncToBackend) {
+      await _syncNutritionGoals();
+    }
     notifyListeners();
   }
 
@@ -458,6 +605,7 @@ class AppProvider extends ChangeNotifier {
     required double protein,
     required double carbs,
     required double fat,
+    bool syncToBackend = true,
   }) async {
     _proteinGoal = protein;
     _carbsGoal = carbs;
@@ -465,7 +613,9 @@ class AppProvider extends ChangeNotifier {
     await _storage.saveProteinGoal(protein);
     await _storage.saveCarbsGoal(carbs);
     await _storage.saveFatGoal(fat);
-    await _syncNutritionGoals();
+    if (syncToBackend) {
+      await _syncNutritionGoals();
+    }
     notifyListeners();
   }
 
@@ -478,7 +628,12 @@ class AppProvider extends ChangeNotifier {
         fat: _fatGoal,
       );
     } catch (_) {
-      // Local goal edits remain usable offline and sync after the next save.
+      await _syncQueue?.enqueueNutritionGoalsUpdate(
+        calories: _calorieGoal,
+        protein: _proteinGoal,
+        carbs: _carbsGoal,
+        fat: _fatGoal,
+      );
     }
   }
 

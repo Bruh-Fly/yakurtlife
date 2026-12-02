@@ -9,6 +9,7 @@ import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
 import 'admin_center_screen.dart';
 import 'settings_screen.dart';
@@ -374,8 +375,10 @@ class ProfileScreen extends StatelessWidget {
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
     final authService = context.read<AuthService>();
-    await app.clearForSignOut();
-    await life.clearForSignOut();
+    final syncQueue = context.read<SyncQueueService?>();
+    await syncQueue?.onSignOut();
+    await app.clearForSignOut(preservePendingInStorage: true);
+    await life.clearForSignOut(preservePendingInStorage: true);
     await authService.signOut();
     if (!context.mounted) {
       return;

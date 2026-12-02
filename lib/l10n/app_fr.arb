@@ -658,5 +658,16 @@
   "shareKcalGoal": "kcal / objectif {goal} kcal",
   "shareAboveGoal": "{diff} kcal au-dessus",
   "shareToGoal": "{diff} kcal restants",
-  "shareTodaysPlate": "ASSIETTE DU JOUR"
+  "shareTodaysPlate": "ASSIETTE DU JOUR",
+  "syncPendingBadge": "En attente de synchro",
+  "syncFailedBadge": "Échec de synchro",
+  "syncBannerPending": "{count} modifications en attente de synchro",
+  "syncBannerSyncing": "Synchronisation en cours...",
+  "syncBannerFailed": "{count} éléments n'ont pas pu être synchronisés",
+  "syncBannerPausedAuth": "Reconnectez-vous pour reprendre la synchronisation",
+  "syncNowAction": "Synchroniser",
+  "syncReviewAction": "Voir",
+  "syncFailedSheetTitle": "Éléments non synchronisés",
+  "syncDiscardAction": "Ignorer",
+  "syncFailedItemHint": "Le serveur a refusé cet élément. Vous pouvez réessayer ou l'ignorer."
 }

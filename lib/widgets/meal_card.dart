@@ -92,6 +92,10 @@ class MealCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (meal.isPendingSync || meal.isSyncFailed) ...[
+                    const SizedBox(height: 4),
+                    _SyncStatusPill(failed: meal.isSyncFailed),
+                  ],
                   const SizedBox(height: 3),
                   Text(
                     '${meal.serving} · ${L10nHelpers.formatTime(context, meal.timestamp)}',
@@ -206,4 +210,49 @@ class _MacroTag extends StatelessWidget {
         style:
             TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
       );
+}
+
+class _SyncStatusPill extends StatelessWidget {
+  const _SyncStatusPill({required this.failed});
+
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l10n = context.l10n;
+    final color = failed ? p.error : p.brand;
+    final label = failed ? l10n.syncFailedBadge : l10n.syncPendingBadge;
+    final icon =
+        failed ? Icons.error_outline_rounded : Icons.cloud_off_outlined;
+    return Semantics(
+      label: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 11, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

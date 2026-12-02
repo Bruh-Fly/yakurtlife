@@ -2146,4 +2146,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'ASSIETTE DU JOUR';
+
+  @override
+  String get syncPendingBadge => 'En attente de synchro';
+
+  @override
+  String get syncFailedBadge => 'Échec de synchro';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count modifications en attente de synchro';
+  }
+
+  @override
+  String get syncBannerSyncing => 'Synchronisation en cours...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count éléments n\'ont pas pu être synchronisés';
+  }
+
+  @override
+  String get syncBannerPausedAuth =>
+      'Reconnectez-vous pour reprendre la synchronisation';
+
+  @override
+  String get syncNowAction => 'Synchroniser';
+
+  @override
+  String get syncReviewAction => 'Voir';
+
+  @override
+  String get syncFailedSheetTitle => 'Éléments non synchronisés';
+
+  @override
+  String get syncDiscardAction => 'Ignorer';
+
+  @override
+  String get syncFailedItemHint =>
+      'Le serveur a refusé cet élément. Vous pouvez réessayer ou l\'ignorer.';
 }

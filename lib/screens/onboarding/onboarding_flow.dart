@@ -8,6 +8,7 @@ import '../../models/user_profile.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/sync_queue_service.dart';
 import '../../theme/app_theme.dart';
 import '../main_screen.dart';
 import 'onboarding_header.dart';
@@ -286,6 +287,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final auth = context.read<AuthService>();
     final provider = context.read<AppProvider>();
     final lifestyle = context.read<LifestyleProvider>();
+    final syncQueue = context.read<SyncQueueService?>();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -307,7 +309,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     try {
       final existing = await auth.loadProfile();
       if (existing != null) {
-        await _applyProfile(existing, provider, lifestyle);
+        await _applyProfile(existing, provider, lifestyle, syncQueue);
       } else {
         final profile = UserProfile(
           uid: account.id,
@@ -333,7 +335,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           createdAt: DateTime.now(),
         );
         await auth.saveProfile(profile);
-        await _applyProfile(profile, provider, lifestyle);
+        await _applyProfile(profile, provider, lifestyle, syncQueue);
       }
       if (!mounted) {
         return;
@@ -356,7 +358,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     UserProfile profile,
     AppProvider provider,
     LifestyleProvider lifestyle,
+    SyncQueueService? syncQueue,
   ) async {
+    await provider.setAccountUid(profile.uid);
+    await lifestyle.setAccountUid(profile.uid);
+    await syncQueue?.setActiveAccount(profile.uid);
     await lifestyle.configureMeasurements(
       weight: profile.weight,
       targetWeight: profile.targetWeight,
@@ -367,12 +373,17 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       goal: profile.goal,
       rate: profile.rate,
     );
-    await provider.updateCalorieGoal(profile.dailyCalories);
+    await provider.updateCalorieGoal(
+      profile.dailyCalories,
+      syncToBackend: false,
+    );
     await provider.updateMacroGoals(
       protein: profile.proteinGoal,
       carbs: profile.carbsGoal,
       fat: profile.fatGoal,
+      syncToBackend: false,
     );
     await provider.loadAccountDataFromBackend();
+    await lifestyle.refreshWeightsFromBackend();
   }
 }

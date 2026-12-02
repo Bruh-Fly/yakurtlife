@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../models/user_profile.dart';
 import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
+import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/meal_card.dart';
 import 'day_summary_screen.dart';
@@ -12,6 +13,7 @@ import 'today/today_dialogs.dart';
 import 'today/today_lifestyle_section.dart';
 import 'today/today_nutrition_section.dart';
 import 'today/today_summary_section.dart';
+import 'today/today_sync_banner.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -47,7 +49,7 @@ class _TodayScreenState extends State<TodayScreen> {
           child: RefreshIndicator(
             color: p.brand,
             backgroundColor: p.surface,
-            onRefresh: () => _refreshToday(provider),
+            onRefresh: () => _refreshToday(context, provider, life),
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
@@ -62,6 +64,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     onPickDate: _pickDate,
                   ),
                 ),
+                const SliverToBoxAdapter(child: TodaySyncBanner()),
                 SliverToBoxAdapter(
                   child: TodaySummaryCard(
                     selectedDate: _selectedDate,
@@ -134,10 +137,19 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Future<void> _refreshToday(AppProvider provider) async {
+  Future<void> _refreshToday(
+    BuildContext context,
+    AppProvider provider,
+    LifestyleProvider life,
+  ) async {
+    final queue = context.read<SyncQueueService?>();
+    if (queue != null) {
+      await queue.flush(forceDue: true);
+    }
     await Future.wait([
       provider.refreshMealsFromBackend(),
       provider.refreshRewards(),
+      life.refreshWeightsFromBackend(),
     ]);
   }
 

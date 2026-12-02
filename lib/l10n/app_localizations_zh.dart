@@ -2047,4 +2047,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => '今日餐盘';
+
+  @override
+  String get syncPendingBadge => '待同步';
+
+  @override
+  String get syncFailedBadge => '同步失败';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count 项更改待同步';
+  }
+
+  @override
+  String get syncBannerSyncing => '正在同步更改...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count 项同步失败';
+  }
+
+  @override
+  String get syncBannerPausedAuth => '请重新登录以继续同步';
+
+  @override
+  String get syncNowAction => '立即同步';
+
+  @override
+  String get syncReviewAction => '查看';
+
+  @override
+  String get syncFailedSheetTitle => '同步失败的项目';
+
+  @override
+  String get syncDiscardAction => '丢弃';
+
+  @override
+  String get syncFailedItemHint => '服务器拒绝了此项目。您可以重试或丢弃它。';
 }

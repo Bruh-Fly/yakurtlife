@@ -2112,4 +2112,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'आज की थाली';
+
+  @override
+  String get syncPendingBadge => 'सिंक लंबित';
+
+  @override
+  String get syncFailedBadge => 'सिंक विफल';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count बदलाव सिंक के लिए लंबित हैं';
+  }
+
+  @override
+  String get syncBannerSyncing => 'बदलाव सिंक हो रहे हैं...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count आइटम सिंक नहीं हो सके';
+  }
+
+  @override
+  String get syncBannerPausedAuth =>
+      'सिंक जारी रखने के लिए फिर से साइन इन करें';
+
+  @override
+  String get syncNowAction => 'अभी सिंक करें';
+
+  @override
+  String get syncReviewAction => 'देखें';
+
+  @override
+  String get syncFailedSheetTitle => 'सिंक न हो सके आइटम';
+
+  @override
+  String get syncDiscardAction => 'हटाएं';
+
+  @override
+  String get syncFailedItemHint =>
+      'सर्वर ने इस आइटम को अस्वीकार कर दिया। आप पुनः प्रयास कर सकते हैं या इसे हटा सकते हैं।';
 }

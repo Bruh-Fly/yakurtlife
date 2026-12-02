@@ -149,6 +149,41 @@ class _NutritionMealGroup extends StatelessWidget {
                             meal.serving,
                             style: TextStyle(color: palette.textSecondary),
                           ),
+                          if (meal.isPendingSync || meal.isSyncFailed) ...[
+                            const SizedBox(height: 4),
+                            Semantics(
+                              label: meal.isSyncFailed
+                                  ? l10n.syncFailedBadge
+                                  : l10n.syncPendingBadge,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    meal.isSyncFailed
+                                        ? Icons.error_outline_rounded
+                                        : Icons.cloud_off_outlined,
+                                    size: 13,
+                                    color: meal.isSyncFailed
+                                        ? palette.error
+                                        : palette.textSecondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    meal.isSyncFailed
+                                        ? l10n.syncFailedBadge
+                                        : l10n.syncPendingBadge,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: meal.isSyncFailed
+                                          ? palette.error
+                                          : palette.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

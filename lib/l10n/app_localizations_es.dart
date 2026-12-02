@@ -2139,4 +2139,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'PLATO DE HOY';
+
+  @override
+  String get syncPendingBadge => 'Pendiente de sincronizar';
+
+  @override
+  String get syncFailedBadge => 'Error al sincronizar';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count cambios pendientes de sincronizar';
+  }
+
+  @override
+  String get syncBannerSyncing => 'Sincronizando cambios...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return '$count elementos no se pudieron sincronizar';
+  }
+
+  @override
+  String get syncBannerPausedAuth =>
+      'Inicia sesión de nuevo para reanudar la sincronización';
+
+  @override
+  String get syncNowAction => 'Sincronizar ahora';
+
+  @override
+  String get syncReviewAction => 'Revisar';
+
+  @override
+  String get syncFailedSheetTitle => 'Elementos que no se sincronizaron';
+
+  @override
+  String get syncDiscardAction => 'Descartar';
+
+  @override
+  String get syncFailedItemHint =>
+      'El servidor rechazó este elemento. Puedes reintentarlo o descartarlo.';
 }

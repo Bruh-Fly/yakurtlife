@@ -658,5 +658,16 @@
   "shareKcalGoal": "kcal / लक्ष्य {goal} kcal",
   "shareAboveGoal": "{diff} kcal अधिक",
   "shareToGoal": "लक्ष्य से {diff} kcal कम",
-  "shareTodaysPlate": "आज की थाली"
+  "shareTodaysPlate": "आज की थाली",
+  "syncPendingBadge": "सिंक लंबित",
+  "syncFailedBadge": "सिंक विफल",
+  "syncBannerPending": "{count} बदलाव सिंक के लिए लंबित हैं",
+  "syncBannerSyncing": "बदलाव सिंक हो रहे हैं...",
+  "syncBannerFailed": "{count} आइटम सिंक नहीं हो सके",
+  "syncBannerPausedAuth": "सिंक जारी रखने के लिए फिर से साइन इन करें",
+  "syncNowAction": "अभी सिंक करें",
+  "syncReviewAction": "देखें",
+  "syncFailedSheetTitle": "सिंक न हो सके आइटम",
+  "syncDiscardAction": "हटाएं",
+  "syncFailedItemHint": "सर्वर ने इस आइटम को अस्वीकार कर दिया। आप पुनः प्रयास कर सकते हैं या इसे हटा सकते हैं।"
 }

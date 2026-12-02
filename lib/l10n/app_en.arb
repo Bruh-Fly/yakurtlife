@@ -901,5 +901,30 @@
       }
     }
   },
-  "shareTodaysPlate": "TODAY’S PLATE"
+  "shareTodaysPlate": "TODAY’S PLATE",
+  "syncPendingBadge": "Pending sync",
+  "syncFailedBadge": "Sync failed",
+  "syncBannerPending": "{count} changes pending sync",
+  "@syncBannerPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncBannerSyncing": "Syncing changes...",
+  "syncBannerFailed": "{count} items failed to sync",
+  "@syncBannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncBannerPausedAuth": "Sign in again to resume syncing",
+  "syncNowAction": "Sync now",
+  "syncReviewAction": "Review",
+  "syncFailedSheetTitle": "Items that failed to sync",
+  "syncDiscardAction": "Discard",
+  "syncFailedItemHint": "The server rejected this item. You can retry or discard it."
 }

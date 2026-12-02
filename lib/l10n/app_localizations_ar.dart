@@ -2099,4 +2099,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareTodaysPlate => 'طبق اليوم';
+
+  @override
+  String get syncPendingBadge => 'بانتظار المزامنة';
+
+  @override
+  String get syncFailedBadge => 'فشلت المزامنة';
+
+  @override
+  String syncBannerPending(int count) {
+    return '$count تغييرات بانتظار المزامنة';
+  }
+
+  @override
+  String get syncBannerSyncing => 'جارٍ مزامنة التغييرات...';
+
+  @override
+  String syncBannerFailed(int count) {
+    return 'فشلت مزامنة $count عناصر';
+  }
+
+  @override
+  String get syncBannerPausedAuth => 'سجّل الدخول مجددًا لاستئناف المزامنة';
+
+  @override
+  String get syncNowAction => 'مزامنة الآن';
+
+  @override
+  String get syncReviewAction => 'مراجعة';
+
+  @override
+  String get syncFailedSheetTitle => 'العناصر التي فشلت مزامنتها';
+
+  @override
+  String get syncDiscardAction => 'تجاهل';
+
+  @override
+  String get syncFailedItemHint =>
+      'رفض الخادم هذا العنصر. يمكنك إعادة المحاولة أو تجاهله.';
 }
