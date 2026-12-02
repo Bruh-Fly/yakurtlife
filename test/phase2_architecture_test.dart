@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:calo_ai/l10n/l10n.dart';
 import 'package:calo_ai/models/meal_entry.dart';
 import 'package:calo_ai/models/recipe.dart';
 import 'package:calo_ai/providers/app_provider.dart';
@@ -246,8 +247,9 @@ void main() {
           child: MaterialApp(
             theme: AppTheme.light,
             locale: const Locale('vi'),
-            supportedLocales: const [Locale('vi'), Locale('en')],
+            supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
+              AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,

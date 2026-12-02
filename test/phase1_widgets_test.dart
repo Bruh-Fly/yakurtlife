@@ -1,3 +1,4 @@
+import 'package:calo_ai/l10n/l10n.dart';
 import 'package:calo_ai/providers/app_provider.dart';
 import 'package:calo_ai/providers/language_provider.dart';
 import 'package:calo_ai/providers/lifestyle_provider.dart';
@@ -77,8 +78,9 @@ Widget _wrapWithProviders(
     child: MaterialApp(
       theme: AppTheme.light,
       locale: const Locale('vi'),
-      supportedLocales: const [Locale('vi'), Locale('en')],
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
