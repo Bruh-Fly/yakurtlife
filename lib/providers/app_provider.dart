@@ -54,6 +54,8 @@ class AppProvider extends ChangeNotifier {
 
   // ── Getters ────────────────────────────────────────────────────
   List<MealEntry> get allMeals => _meals;
+  int get mealsRevision => _mealsRevision;
+  String get accountUid => _storage.accountUid;
   int get calorieGoal => _calorieGoal;
   double get proteinGoal => _proteinGoal;
   double get carbsGoal => _carbsGoal;

@@ -33,17 +33,67 @@ class AppDatabase extends _$AppDatabase {
   static const int maxRecipeTranslationEntries = 300;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _createAnalyticsIndexes();
         },
         onUpgrade: (m, from, to) async {
-          // Future schema upgrades must add explicit migration steps here.
+          if (from < 2) {
+            await _createAnalyticsIndexes();
+          }
         },
       );
+
+  Future<void> _createAnalyticsIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_meal_records_account_timestamp '
+      'ON meal_records (account_uid, timestamp DESC)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_weight_records_account_dated '
+      'ON weight_records (account_uid, is_legacy, recorded_on)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_sync_queue_account_status '
+      'ON sync_queue_records (account_uid, status)',
+    );
+  }
+
+  Future<List<MealRecord>> queryMealsInRange({
+    required String accountUid,
+    required DateTime startInclusive,
+    required DateTime endExclusive,
+  }) =>
+      (select(mealRecords)
+            ..where(
+              (t) =>
+                  t.accountUid.equals(accountUid) &
+                  t.syncStatus.isNotValue('pending_delete') &
+                  t.timestamp.isBiggerOrEqualValue(startInclusive) &
+                  t.timestamp.isSmallerThanValue(endExclusive),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
+          .get();
+
+  Future<List<WeightRecord>> queryDatedWeights({
+    required String accountUid,
+  }) =>
+      (select(weightRecords)
+            ..where(
+              (t) =>
+                  t.accountUid.equals(accountUid) &
+                  t.isLegacy.equals(false) &
+                  t.recordedOn.isNotNull(),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.recordedOn),
+              (t) => OrderingTerm.asc(t.createdAt),
+            ]))
+          .get();
 
   static QueryExecutor _openConnection() {
     return LazyDatabase(() async {

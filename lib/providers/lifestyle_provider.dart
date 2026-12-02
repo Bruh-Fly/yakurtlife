@@ -137,6 +137,7 @@ class LifestyleProvider extends ChangeNotifier {
   String recipeCookingTime = 'Any time';
 
   bool get usesDrift => _driftStore != null;
+  String get accountUid => _driftStore?.accountUid ?? 'default';
   List<double> get weightHistory =>
       weightEntries.map((entry) => entry.weightKg).toList(growable: false);
 

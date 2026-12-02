@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/share_card_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/charts/progress_charts_section.dart';
 import 'day_summary_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -188,6 +189,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 22),
+              const ProgressChartsSection(),
               const SizedBox(height: 22),
               OutlinedButton.icon(
                 onPressed: () => ShareCardService.shareSuccess(
