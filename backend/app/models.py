@@ -7,12 +7,14 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -202,9 +204,20 @@ class RewardShieldUsage(Base):
 
 class Meal(Base):
     __tablename__ = "meals"
+    __table_args__ = (
+        Index(
+            "uq_meals_user_client_id",
+            "user_id",
+            "client_id",
+            unique=True,
+            postgresql_where=text("client_id IS NOT NULL"),
+            sqlite_where=text("client_id IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    client_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     consumed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     nutrition_date: Mapped[date] = mapped_column(Date, index=True)
     meal_type: Mapped[str] = mapped_column(String(24), default="other")
@@ -264,9 +277,20 @@ class DailyNutrition(Base):
 
 class WeightEntry(Base):
     __tablename__ = "weight_entries"
+    __table_args__ = (
+        Index(
+            "uq_weight_entries_user_client_id",
+            "user_id",
+            "client_id",
+            unique=True,
+            postgresql_where=text("client_id IS NOT NULL"),
+            sqlite_where=text("client_id IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    client_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     recorded_on: Mapped[date] = mapped_column(Date, index=True)
     weight_kg: Mapped[Decimal] = mapped_column(Numeric(6, 2))
     note: Mapped[str | None] = mapped_column(Text)

@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile, status
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
@@ -1158,35 +1159,86 @@ async def analyze_food(
     )
 
 
+def _resolve_client_id(
+    body_client_id: UUID | None,
+    idempotency_key: str | None,
+) -> UUID | None:
+    if body_client_id is not None:
+        return body_client_id
+    if idempotency_key is None or not idempotency_key.strip():
+        return None
+    try:
+        return UUID(idempotency_key.strip())
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="Idempotency-Key header must be a valid UUID",
+        ) from exc
+
+
+async def _meal_payload_by_client_id(
+    db: AsyncSession,
+    user_id: UUID,
+    client_id: UUID,
+) -> dict | None:
+    existing = await db.scalar(
+        select(Meal).where(Meal.user_id == user_id, Meal.client_id == client_id)
+    )
+    if existing is None:
+        return None
+    items = (
+        await db.scalars(select(MealItem).where(MealItem.meal_id == existing.id))
+    ).all()
+    return {
+        "id": str(existing.id),
+        "item_ids": [str(item.id) for item in items],
+        "consumed_at": existing.consumed_at.isoformat(),
+        "status": existing.status,
+    }
+
+
 @router.post("/me/meals", status_code=status.HTTP_201_CREATED)
 async def log_meal(
     body: MealCreate,
+    response: Response,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
+    user_id = user.id
     if any(item.analysis_id not in (None, body.analysis_id) for item in body.items):
         raise HTTPException(status_code=422, detail="Meal items must reference the submitted analysis")
+    client_id = _resolve_client_id(body.client_id, idempotency_key)
+    if client_id is not None:
+        existing_payload = await _meal_payload_by_client_id(db, user_id, client_id)
+        if existing_payload is not None:
+            response.status_code = status.HTTP_200_OK
+            return existing_payload
+
     analysis = None
     if body.analysis_id:
         analysis = await db.scalar(
             select(FoodAnalysisRow).where(
                 FoodAnalysisRow.id == body.analysis_id,
-                FoodAnalysisRow.user_id == user.id,
+                FoodAnalysisRow.user_id == user_id,
             )
         )
         if analysis is None:
             raise HTTPException(status_code=404, detail="Analysis result was not found")
+
     meal = Meal(
-        user_id=user.id,
+        user_id=user_id,
+        client_id=client_id,
         consumed_at=body.consumed_at,
         nutrition_date=body.nutrition_date,
         meal_type=body.meal_type,
     )
-    db.add(meal)
-    await db.flush()
-    item_rows = []
-    for item in body.items:
-        row = MealItem(
+    try:
+        db.add(meal)
+        await db.flush()
+        item_rows = []
+        for item in body.items:
+            row = MealItem(
                 meal_id=meal.id,
                 analysis_id=item.analysis_id or body.analysis_id,
                 name=item.name,
@@ -1198,50 +1250,65 @@ async def log_meal(
                 fat_g=item.fat,
                 source="ai" if (item.analysis_id or body.analysis_id) else "manual",
             )
-        item_rows.append(row)
-        db.add(row)
-    if analysis is not None:
-        analysis.meal_id = meal.id
-        analysis.status = "confirmed"
-    reward_state = await _ensure_reward_state(db, user.id)
-    meal_timestamp = body.consumed_at.astimezone(BUSINESS_TIMEZONE)
-    meal_type = body.meal_type.lower()
-    if meal_type == "breakfast":
-        period = "morning"
-    elif meal_type in {"lunch", "snack"}:
-        period = "midday"
-    elif meal_type == "dinner":
-        period = "evening"
-    elif meal_timestamp.hour < 12:
-        period = "morning"
-    elif meal_timestamp.hour < 18:
-        period = "midday"
-    else:
-        period = "evening"
-    await db.execute(
-        pg_insert(RewardActivityDay)
-        .values(user_id=user.id, activity_date=body.nutrition_date, meal_periods=[])
-        .on_conflict_do_nothing(index_elements=[RewardActivityDay.user_id, RewardActivityDay.activity_date])
-    )
-    activity_day = await db.scalar(select(RewardActivityDay).where(
-        RewardActivityDay.user_id == user.id,
-        RewardActivityDay.activity_date == body.nutrition_date,
-    ).with_for_update())
-    if period not in (activity_day.meal_periods or []):
-        activity_day.meal_periods = [*(activity_day.meal_periods or []), period]
-    active_days, protected_days = await _reward_dates(db, user.id)
-    active_days.add(body.nutrition_date)
-    await _maybe_protect_missed_day(db, user.id, reward_state, active_days, protected_days)
-    await _award_milestones(db, user.id, reward_state, active_days, protected_days)
-    await db.flush()
-    item_ids = [str(item.id) for item in item_rows]
-    await db.commit()
-    await _refresh_daily_nutrition(db, user.id, body.nutrition_date)
+            item_rows.append(row)
+            db.add(row)
+        if analysis is not None:
+            analysis.meal_id = meal.id
+            analysis.status = "confirmed"
+        reward_state = await _ensure_reward_state(db, user_id)
+        meal_timestamp = body.consumed_at.astimezone(BUSINESS_TIMEZONE)
+        meal_type = body.meal_type.lower()
+        if meal_type == "breakfast":
+            period = "morning"
+        elif meal_type in {"lunch", "snack"}:
+            period = "midday"
+        elif meal_type == "dinner":
+            period = "evening"
+        elif meal_timestamp.hour < 12:
+            period = "morning"
+        elif meal_timestamp.hour < 18:
+            period = "midday"
+        else:
+            period = "evening"
+        await db.execute(
+            pg_insert(RewardActivityDay)
+            .values(user_id=user_id, activity_date=body.nutrition_date, meal_periods=[])
+            .on_conflict_do_nothing(
+                index_elements=[RewardActivityDay.user_id, RewardActivityDay.activity_date]
+            )
+        )
+        activity_day = await db.scalar(
+            select(RewardActivityDay)
+            .where(
+                RewardActivityDay.user_id == user_id,
+                RewardActivityDay.activity_date == body.nutrition_date,
+            )
+            .with_for_update()
+        )
+        if period not in (activity_day.meal_periods or []):
+            activity_day.meal_periods = [*(activity_day.meal_periods or []), period]
+        active_days, protected_days = await _reward_dates(db, user_id)
+        active_days.add(body.nutrition_date)
+        await _maybe_protect_missed_day(db, user_id, reward_state, active_days, protected_days)
+        await _award_milestones(db, user_id, reward_state, active_days, protected_days)
+        await db.flush()
+        item_ids = [str(item.id) for item in item_rows]
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        if client_id is not None:
+            existing_payload = await _meal_payload_by_client_id(db, user_id, client_id)
+            if existing_payload is not None:
+                response.status_code = status.HTTP_200_OK
+                return existing_payload
+        raise
+
+    await _refresh_daily_nutrition(db, user_id, body.nutrition_date)
     return {
         "id": str(meal.id),
         "item_ids": item_ids,
-        "consumed_at": body.consumed_at.isoformat(),
-        "status": "logged",
+        "consumed_at": meal.consumed_at.isoformat(),
+        "status": meal.status,
     }
 
 
@@ -1375,15 +1442,66 @@ async def translate_recipe_titles(
 @router.post("/me/weight", response_model=WeightEntryOut, status_code=status.HTTP_201_CREATED)
 async def add_weight_entry(
     body: WeightEntryIn,
+    response: Response,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: User = Depends(current_user),
     db: AsyncSession = Depends(get_db),
 ) -> WeightEntryOut:
-    entry = WeightEntry(user_id=user.id, **body.model_dump())
-    db.add(entry)
-    user.weight_kg = body.weight_kg
-    await db.commit()
+    user_id = user.id
+    client_id = _resolve_client_id(body.client_id, idempotency_key)
+    if client_id is not None:
+        existing = await db.scalar(
+            select(WeightEntry).where(
+                WeightEntry.user_id == user_id,
+                WeightEntry.client_id == client_id,
+            )
+        )
+        if existing is not None:
+            response.status_code = status.HTTP_200_OK
+            return WeightEntryOut(
+                id=existing.id,
+                recorded_on=existing.recorded_on,
+                weight_kg=existing.weight_kg,
+                note=existing.note,
+            )
+
+    entry = WeightEntry(
+        user_id=user_id,
+        client_id=client_id,
+        recorded_on=body.recorded_on,
+        weight_kg=body.weight_kg,
+        note=body.note,
+    )
+    try:
+        db.add(entry)
+        user.weight_kg = body.weight_kg
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        if client_id is not None:
+            existing = await db.scalar(
+                select(WeightEntry).where(
+                    WeightEntry.user_id == user_id,
+                    WeightEntry.client_id == client_id,
+                )
+            )
+            if existing is not None:
+                response.status_code = status.HTTP_200_OK
+                return WeightEntryOut(
+                    id=existing.id,
+                    recorded_on=existing.recorded_on,
+                    weight_kg=existing.weight_kg,
+                    note=existing.note,
+                )
+        raise
+
     await db.refresh(entry)
-    return WeightEntryOut(id=entry.id, recorded_on=entry.recorded_on, weight_kg=entry.weight_kg, note=entry.note)
+    return WeightEntryOut(
+        id=entry.id,
+        recorded_on=entry.recorded_on,
+        weight_kg=entry.weight_kg,
+        note=entry.note,
+    )
 
 
 @router.get("/me/weight", response_model=list[WeightEntryOut])

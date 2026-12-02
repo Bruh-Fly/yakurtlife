@@ -139,6 +139,7 @@ class MealCreate(BaseModel):
     nutrition_date: date
     meal_type: str = Field(default="other", max_length=24)
     analysis_id: UUID | None = None
+    client_id: UUID | None = None
     items: list[MealItemIn] = Field(min_length=1, max_length=50)
 
 
@@ -203,10 +204,14 @@ class WeightEntryIn(BaseModel):
     recorded_on: date
     weight_kg: Decimal = Field(gt=0, le=700)
     note: str | None = Field(default=None, max_length=1000)
+    client_id: UUID | None = None
 
 
-class WeightEntryOut(WeightEntryIn):
+class WeightEntryOut(BaseModel):
     id: UUID
+    recorded_on: date
+    weight_kg: Decimal = Field(gt=0, le=700)
+    note: str | None = Field(default=None, max_length=1000)
 
 
 class DailyNutritionOut(BaseModel):
