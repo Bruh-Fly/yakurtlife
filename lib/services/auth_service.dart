@@ -76,11 +76,15 @@ class AuthService {
   }
 
   // ── Profile Storage (local) ────────────────────────────────────
-  Future<void> saveProfile(UserProfile profile) async {
-    await _api.saveProfile(profile);
+  Future<void> cacheProfileLocally(UserProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_profileKey, jsonEncode(profile.toJson()));
     await prefs.setBool(_onboardedKey, true);
+  }
+
+  Future<void> saveProfile(UserProfile profile) async {
+    await _api.saveProfile(profile);
+    await cacheProfileLocally(profile);
   }
 
   Future<UserProfile?> loadProfile() async {

@@ -286,7 +286,10 @@ class LifestyleDriftStore {
         .go();
   }
 
-  Future<void> insertWeight(WeightRecordEntry entry) async {
+  Future<void> insertWeight(
+    WeightRecordEntry entry, {
+    String? syncStatus,
+  }) async {
     await _db.into(_db.weightRecords).insertOnConflictUpdate(
           WeightRecordsCompanion(
             id: Value(entry.id),
@@ -297,16 +300,52 @@ class LifestyleDriftStore {
             isLegacy: Value(entry.isLegacy),
             note: Value(entry.note),
             syncStatus: Value(
-              entry.isLegacy
-                  ? 'local_only'
-                  : (entry.remoteId != null ? 'synced' : 'local_only'),
+              syncStatus ??
+                  (entry.isLegacy
+                      ? 'local_only'
+                      : (entry.remoteId != null ? 'synced' : 'local_only')),
             ),
             createdAt: Value(DateTime.now()),
           ),
         );
   }
 
-  Future<void> clearAccountData() async {
+  Future<void> mergeRemoteWeights(
+    List<({String id, DateTime recordedOn, double weightKg, String? note})>
+        remoteEntries,
+  ) async {
+    await _db.transaction(() async {
+      final existing = await (_db.select(_db.weightRecords)
+            ..where((t) => t.accountUid.equals(_accountUid)))
+          .get();
+      final byRemoteId = {
+        for (final row in existing)
+          if (row.remoteId != null) row.remoteId!: row,
+      };
+      for (var i = 0; i < remoteEntries.length; i++) {
+        final remote = remoteEntries[i];
+        final existingRow = byRemoteId[remote.id];
+        await _db.into(_db.weightRecords).insertOnConflictUpdate(
+              WeightRecordsCompanion(
+                id: Value(existingRow?.id ?? remote.id),
+                accountUid: Value(_accountUid),
+                remoteId: Value(remote.id),
+                weightKg: Value(remote.weightKg),
+                recordedOn: Value(remote.recordedOn),
+                isLegacy: const Value(false),
+                note: Value(remote.note),
+                syncStatus: const Value('synced'),
+                createdAt: Value(
+                  existingRow?.createdAt ??
+                      remote.recordedOn.subtract(Duration(seconds: i)),
+                ),
+              ),
+            );
+      }
+    });
+  }
+
+  Future<void> clearAccountData({bool preservePendingWeights = false}) async {
     await _db.transaction(() async {
       await (_db.delete(_db.dailyLifestyleRecords)
             ..where((t) => t.accountUid.equals(_accountUid)))
@@ -318,7 +357,16 @@ class LifestyleDriftStore {
             ..where((t) => t.accountUid.equals(_accountUid)))
           .go();
       await (_db.delete(_db.weightRecords)
-            ..where((t) => t.accountUid.equals(_accountUid)))
+            ..where((t) {
+              final byAccount = t.accountUid.equals(_accountUid);
+              return preservePendingWeights
+                  ? byAccount &
+                      t.syncStatus.isNotIn(const [
+                        'pending_create',
+                        'failed_permanent',
+                      ])
+                  : byAccount;
+            }))
           .go();
       await (_db.delete(_db.favoriteRecipeRecords)
             ..where((t) => t.accountUid.equals(_accountUid)))

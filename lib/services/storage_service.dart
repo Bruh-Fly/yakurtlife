@@ -57,7 +57,11 @@ class StorageService {
     final db = _db;
     if (db != null) {
       final rows = await (db.select(db.mealRecords)
-            ..where((t) => t.accountUid.equals(_accountUid))
+            ..where(
+              (t) =>
+                  t.accountUid.equals(_accountUid) &
+                  t.syncStatus.isNotValue('pending_delete'),
+            )
             ..orderBy([(t) => OrderingTerm.desc(t.timestamp)]))
           .get();
       return rows.map(_fromRecord).toList();
@@ -67,8 +71,11 @@ class StorageService {
     final entries = <MealEntry>[];
     for (final raw in jsonList) {
       try {
-        entries
-            .add(MealEntry.fromJson(jsonDecode(raw) as Map<String, dynamic>));
+        final meal =
+            MealEntry.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        if (meal.syncStatus != 'pending_delete') {
+          entries.add(meal);
+        }
       } catch (_) {
         // Ignore corrupted legacy JSON items during fallback reads.
       }
@@ -88,13 +95,31 @@ class StorageService {
     await prefs.setStringList(_mealsKey, jsonList);
   }
 
-  Future<void> replaceMeals(List<MealEntry> meals) async {
+  Future<void> replaceMeals(
+    List<MealEntry> meals, {
+    bool preservePendingDelete = true,
+    bool preserveAllPending = false,
+  }) async {
     final db = _db;
     if (db != null) {
       await db.transaction(() async {
-        await (db.delete(db.mealRecords)
-              ..where((t) => t.accountUid.equals(_accountUid)))
-            .go();
+        final query = db.delete(db.mealRecords)
+          ..where((t) {
+            final byAccount = t.accountUid.equals(_accountUid);
+            if (preserveAllPending) {
+              return byAccount &
+                  t.syncStatus.isNotIn(const [
+                    'pending_create',
+                    'pending_update',
+                    'pending_delete',
+                    'failed_permanent',
+                  ]);
+            }
+            return preservePendingDelete
+                ? byAccount & t.syncStatus.isNotValue('pending_delete')
+                : byAccount;
+          });
+        await query.go();
         for (final meal in meals) {
           await db
               .into(db.mealRecords)
@@ -147,6 +172,7 @@ class StorageService {
         mealType: row.mealType,
         mealId: row.remoteMealId,
         itemId: row.remoteItemId,
+        syncStatus: row.syncStatus,
       );
 
   MealRecordsCompanion _toCompanion(MealEntry meal) => MealRecordsCompanion(
@@ -164,7 +190,7 @@ class StorageService {
         mealType: Value(meal.mealType),
         imagePath: Value(meal.imagePath),
         timestamp: Value(meal.timestamp),
-        syncStatus: Value(meal.mealId != null ? 'synced' : 'local_only'),
+        syncStatus: Value(meal.syncStatus),
         updatedAt: Value(DateTime.now()),
       );
 

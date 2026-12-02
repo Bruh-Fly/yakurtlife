@@ -232,6 +232,98 @@ class StorageMigrationService {
     return true;
   }
 
+  /// Idempotently re-homes any Drift rows stored under the legacy `'default'`
+  /// scope (e.g. from Phase 3B-1 upgrade installs) to the signed-in user's
+  /// account UID so no local data is lost when per-account scoping activates.
+  static Future<void> adoptDefaultAccountRows({
+    required AppDatabase db,
+    required String targetUid,
+  }) async {
+    final normalized = targetUid.trim();
+    if (normalized.isEmpty ||
+        normalized == 'default' ||
+        normalized == 'guest') {
+      return;
+    }
+    await db.transaction(() async {
+      await (db.update(db.mealRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .write(MealRecordsCompanion(accountUid: Value(normalized)));
+      await (db.update(db.activityRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .write(ActivityRecordsCompanion(accountUid: Value(normalized)));
+      await (db.update(db.fastRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .write(FastRecordsCompanion(accountUid: Value(normalized)));
+      await (db.update(db.weightRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .write(WeightRecordsCompanion(accountUid: Value(normalized)));
+
+      // Composite-PK tables: move non-colliding rows and drop duplicates.
+      final defaultFavs = await (db.select(db.favoriteRecipeRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .get();
+      for (final row in defaultFavs) {
+        await db.into(db.favoriteRecipeRecords).insert(
+              FavoriteRecipeRecordsCompanion(
+                accountUid: Value(normalized),
+                recipeId: Value(row.recipeId),
+                createdAt: Value(row.createdAt),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      if (defaultFavs.isNotEmpty) {
+        await (db.delete(db.favoriteRecipeRecords)
+              ..where((t) => t.accountUid.equals('default')))
+            .go();
+      }
+
+      final defaultShop = await (db.select(db.shoppingItemRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .get();
+      for (final row in defaultShop) {
+        await db.into(db.shoppingItemRecords).insert(
+              ShoppingItemRecordsCompanion(
+                accountUid: Value(normalized),
+                item: Value(row.item),
+                checked: Value(row.checked),
+                createdAt: Value(row.createdAt),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      if (defaultShop.isNotEmpty) {
+        await (db.delete(db.shoppingItemRecords)
+              ..where((t) => t.accountUid.equals('default')))
+            .go();
+      }
+
+      final defaultDaily = await (db.select(db.dailyLifestyleRecords)
+            ..where((t) => t.accountUid.equals('default')))
+          .get();
+      for (final row in defaultDaily) {
+        await db.into(db.dailyLifestyleRecords).insert(
+              DailyLifestyleRecordsCompanion(
+                accountUid: Value(normalized),
+                dateKey: Value(row.dateKey),
+                waterMl: Value(row.waterMl),
+                steps: Value(row.steps),
+                mood: Value(row.mood),
+                note: Value(row.note),
+                updatedAt: Value(row.updatedAt),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      if (defaultDaily.isNotEmpty) {
+        await (db.delete(db.dailyLifestyleRecords)
+              ..where((t) => t.accountUid.equals('default')))
+            .go();
+      }
+    });
+  }
+
   static _ParsedLegacyData _parseLegacyData(
     SharedPreferences prefs,
     String accountUid,

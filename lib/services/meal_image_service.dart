@@ -140,6 +140,8 @@ class MealImageService {
     return const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext) ? ext : 'jpg';
   }
 
-  static String _normalizePath(String path) =>
-      path.replaceAll('\\', Platform.pathSeparator).toLowerCase();
+  static String _normalizePath(String path) => path
+      .replaceAll('\\', Platform.pathSeparator)
+      .replaceAll('/', Platform.pathSeparator)
+      .toLowerCase();
 }
