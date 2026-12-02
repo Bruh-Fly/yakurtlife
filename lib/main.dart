@@ -21,6 +21,7 @@ import 'services/gemini_service.dart';
 import 'services/health_connect_service.dart';
 import 'services/open_food_facts_service.dart';
 import 'services/recipe_service.dart';
+import 'services/reminder_service.dart';
 import 'services/storage_migration_service.dart';
 import 'services/storage_service.dart';
 import 'services/sync_queue_service.dart';
@@ -107,6 +108,17 @@ void main() async {
   await languageProvider.init();
   final themeProvider = ThemeProvider();
   await themeProvider.init();
+  final reminderService = ReminderService();
+  try {
+    await reminderService.init();
+    unawaited(
+      reminderService.rescheduleIfNeeded(languageCode: languageProvider.code),
+    );
+  } catch (error) {
+    if (kDebugMode) {
+      debugPrint('[YakurtLife] Reminder init skipped: $error');
+    }
+  }
 
   apiClient.onSessionExpired = () {
     syncQueue?.pauseForAuthExpired();
@@ -166,6 +178,7 @@ void main() async {
         Provider<HealthConnectService>(
           create: (_) => HealthConnectService(),
         ),
+        Provider<ReminderService>.value(value: reminderService),
         ChangeNotifierProvider.value(value: appProvider),
         ChangeNotifierProvider.value(value: lifestyleProvider),
         ChangeNotifierProvider.value(value: languageProvider),
@@ -202,6 +215,12 @@ class _YakurtLifeAppState extends State<YakurtLifeApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       unawaited(context.read<SyncQueueService?>()?.flush());
+      final lang = context.read<LanguageProvider>().code;
+      unawaited(
+        context
+            .read<ReminderService?>()
+            ?.rescheduleIfNeeded(languageCode: lang),
+      );
     }
   }
 

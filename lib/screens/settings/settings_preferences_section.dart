@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
@@ -6,6 +7,8 @@ import '../../providers/app_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../services/reminder_schedule.dart';
+import '../../services/reminder_service.dart';
 import '../../theme/app_theme.dart';
 import 'settings_widgets.dart';
 
@@ -68,6 +71,7 @@ class SettingsRemindersSection extends StatelessWidget {
     required this.breakfast,
     required this.lunch,
     required this.dinner,
+    required this.permissionStatus,
     required this.onToggleAll,
     required this.onToggleMeal,
   });
@@ -76,12 +80,17 @@ class SettingsRemindersSection extends StatelessWidget {
   final bool breakfast;
   final bool lunch;
   final bool dinner;
+  final ReminderPermissionStatus? permissionStatus;
   final ValueChanged<bool> onToggleAll;
   final void Function(String mealKey, String prefKey, bool value) onToggleMeal;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final p = context.palette;
+    final denied = permissionStatus == ReminderPermissionStatus.denied;
+    final permanent =
+        permissionStatus == ReminderPermissionStatus.permanentlyDenied;
     return Column(
       children: [
         SwitchListTile(
@@ -90,27 +99,65 @@ class SettingsRemindersSection extends StatelessWidget {
           value: reminders,
           onChanged: onToggleAll,
         ),
+        if (denied || permanent) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.error.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: p.error.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  permanent
+                      ? l10n.reminderPermissionPermanentlyDenied
+                      : l10n.reminderPermissionDenied,
+                  style: TextStyle(color: p.textPrimary, fontSize: 13),
+                ),
+                if (permanent) ...[
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: openAppSettings,
+                    icon: const Icon(Icons.settings_outlined, size: 18),
+                    label: Text(l10n.openSettingsAction),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         for (final entry in [
           (
             'Breakfast',
             l10n.breakfast,
+            ReminderMealSlot.breakfast,
             breakfast,
-            'yakurtlife_reminder_breakfast'
           ),
-          ('Lunch', l10n.lunch, lunch, 'yakurtlife_reminder_lunch'),
-          ('Dinner', l10n.dinner, dinner, 'yakurtlife_reminder_dinner'),
+          ('Lunch', l10n.lunch, ReminderMealSlot.lunch, lunch),
+          ('Dinner', l10n.dinner, ReminderMealSlot.dinner, dinner),
         ])
           CheckboxListTile(
             title: Text(entry.$2),
-            value: entry.$3,
+            subtitle: Text(l10n.reminderTimeLabel(entry.$3.formattedTime)),
+            value: entry.$4,
             onChanged: !reminders
                 ? null
-                : (value) => onToggleMeal(entry.$1, entry.$4, value ?? true),
+                : (value) =>
+                    onToggleMeal(entry.$1, entry.$3.prefKey, value ?? true),
           ),
+        const SizedBox(height: 8),
         SettingsInfoCard(
-          icon: Icons.notifications_none,
+          icon: reminders
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_none,
           title: l10n.reminderSchedule,
-          subtitle: l10n.reminderNotEnabled,
+          subtitle:
+              reminders ? l10n.reminderActiveSummary : l10n.reminderNotEnabled,
         ),
       ],
     );
@@ -205,9 +252,14 @@ class SettingsLanguageSection extends StatelessWidget {
   Widget build(BuildContext context) => Consumer<LanguageProvider>(
         builder: (context, language, _) => RadioGroup<String>(
           groupValue: language.code,
-          onChanged: (value) {
+          onChanged: (value) async {
             if (value != null) {
-              language.setLanguage(value);
+              final reminders = context.read<ReminderService?>();
+              await language.setLanguage(value);
+              await reminders?.rescheduleIfNeeded(
+                languageCode: value,
+                force: true,
+              );
             }
           },
           child: Column(

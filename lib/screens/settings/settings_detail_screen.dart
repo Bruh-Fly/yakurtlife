@@ -7,6 +7,8 @@ import '../../l10n/l10n.dart';
 import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/recipe_service.dart';
+import '../../services/reminder_schedule.dart';
+import '../../services/reminder_service.dart';
 import '../../theme/app_theme.dart';
 import 'settings_account_section.dart';
 import 'settings_preferences_section.dart';
@@ -28,10 +30,11 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   UserProfile? _profile;
   bool _loading = true;
   bool _saving = false;
-  bool _reminders = true;
+  bool _reminders = false;
   bool _breakfastReminder = true;
   bool _lunchReminder = true;
   bool _dinnerReminder = true;
+  ReminderPermissionStatus? _reminderPermission;
   String _units = 'metric';
   String _country = 'Vietnamese';
   List<String> _countries = [];
@@ -106,11 +109,21 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   Future<void> _load() async {
     final recipeService = _needsAreas ? context.read<RecipeService>() : null;
     final authService = _needsProfile ? context.read<AuthService>() : null;
+    final reminderService =
+        widget.section == 'Reminders' ? context.read<ReminderService?>() : null;
     final prefs = await SharedPreferences.getInstance();
-    _reminders = prefs.getBool('yakurtlife_reminders') ?? true;
+    _reminders = prefs.getBool('yakurtlife_reminders') ?? false;
     _breakfastReminder = prefs.getBool('yakurtlife_reminder_breakfast') ?? true;
     _lunchReminder = prefs.getBool('yakurtlife_reminder_lunch') ?? true;
     _dinnerReminder = prefs.getBool('yakurtlife_reminder_dinner') ?? true;
+    if (reminderService != null) {
+      final perm = await reminderService.checkPermission();
+      _reminderPermission = perm;
+      if (_reminders && perm != ReminderPermissionStatus.granted) {
+        _reminders = false;
+        await prefs.setBool('yakurtlife_reminders', false);
+      }
+    }
     _units = prefs.getString('yakurtlife_unit_system') ?? 'metric';
     _country = prefs.getString('yakurtlife_recipe_country') ?? 'Vietnamese';
     if (recipeService != null) {
@@ -232,6 +245,7 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
           breakfast: _breakfastReminder,
           lunch: _lunchReminder,
           dinner: _dinnerReminder,
+          permissionStatus: _reminderPermission,
           onToggleAll: _toggleAllReminders,
           onToggleMeal: _toggleMealReminder,
         );
@@ -278,9 +292,44 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
   }
 
   Future<void> _toggleAllReminders(bool value) async {
+    final reminderService = context.read<ReminderService?>();
+    final l10n = context.l10n;
+    if (value && reminderService != null) {
+      final status = await reminderService.requestPermission();
+      if (!mounted) {
+        return;
+      }
+      if (status != ReminderPermissionStatus.granted) {
+        setState(() {
+          _reminders = false;
+          _reminderPermission = status;
+        });
+        await reminderService.saveSettings(
+          ReminderSettings(
+            enabled: false,
+            breakfast: _breakfastReminder,
+            lunch: _lunchReminder,
+            dinner: _dinnerReminder,
+          ),
+        );
+        return;
+      }
+      _reminderPermission = status;
+    }
+
     setState(() => _reminders = value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('yakurtlife_reminders', value);
+    final settings = ReminderSettings(
+      enabled: value,
+      breakfast: _breakfastReminder,
+      lunch: _lunchReminder,
+      dinner: _dinnerReminder,
+    );
+    if (reminderService != null) {
+      await reminderService.applySchedule(settings: settings, l10n: l10n);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(ReminderSettings.masterPrefKey, value);
+    }
   }
 
   Future<void> _toggleMealReminder(
@@ -288,11 +337,8 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
     String prefKey,
     bool value,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(prefKey, value);
-    if (!mounted) {
-      return;
-    }
+    final reminderService = context.read<ReminderService?>();
+    final l10n = context.l10n;
     setState(() {
       if (mealKey == 'Breakfast') {
         _breakfastReminder = value;
@@ -302,6 +348,18 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
         _dinnerReminder = value;
       }
     });
+    final settings = ReminderSettings(
+      enabled: _reminders,
+      breakfast: _breakfastReminder,
+      lunch: _lunchReminder,
+      dinner: _dinnerReminder,
+    );
+    if (reminderService != null) {
+      await reminderService.applySchedule(settings: settings, l10n: l10n);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(prefKey, value);
+    }
   }
 
   Future<void> _changeUnits(BuildContext context, String value) async {
