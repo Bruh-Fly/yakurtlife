@@ -222,6 +222,8 @@ class _SettingsDetailScreenState extends State<SettingsDetailScreen> {
         );
       case 'Language':
         return const SettingsLanguageSection();
+      case 'Appearance':
+        return const SettingsAppearanceSection();
       case 'Help & FAQ':
         return SettingsInfoCard(
           icon: Icons.help_outline,

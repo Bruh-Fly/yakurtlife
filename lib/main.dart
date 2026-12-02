@@ -6,6 +6,7 @@ import 'l10n/l10n.dart';
 import 'providers/app_provider.dart';
 import 'providers/lifestyle_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/api_client.dart';
@@ -30,6 +31,8 @@ void main() async {
   await lifestyleProvider.init();
   final languageProvider = LanguageProvider();
   await languageProvider.init();
+  final themeProvider = ThemeProvider();
+  await themeProvider.init();
 
   // Load saved user profile (update calorie goals if exists)
   final apiClient = ApiClient();
@@ -84,6 +87,7 @@ void main() async {
         ChangeNotifierProvider.value(value: appProvider),
         ChangeNotifierProvider.value(value: lifestyleProvider),
         ChangeNotifierProvider.value(value: languageProvider),
+        ChangeNotifierProvider.value(value: themeProvider),
       ],
       child: YakurtLifeApp(skipOnboarding: onboarded),
     ),
@@ -97,12 +101,13 @@ class YakurtLifeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final language = context.watch<LanguageProvider>();
+    final theme = context.watch<ThemeProvider>();
     return MaterialApp(
       title: 'YakurtLife',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
+      themeMode: theme.mode,
       locale: language.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -115,23 +120,24 @@ class YakurtLifeApp extends StatelessWidget {
       builder: (context, child) {
         final brightness = Theme.of(context).brightness;
         final dark = brightness == Brightness.dark;
-        SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-          statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-          systemNavigationBarColor: Theme.of(context).scaffoldBackgroundColor,
-          systemNavigationBarIconBrightness:
-              dark ? Brightness.light : Brightness.dark,
-        ));
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(
-              (MediaQuery.of(context).textScaler.scale(1.0) * 1.08)
-                  .clamp(1.0, 1.25)
-                  .toDouble(),
-            ),
+        final media = MediaQuery.of(context);
+        final scaler = media.textScaler.clamp(
+          minScaleFactor: 0.85,
+          maxScaleFactor: 2.0,
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: Theme.of(context).scaffoldBackgroundColor,
+            systemNavigationBarIconBrightness:
+                dark ? Brightness.light : Brightness.dark,
           ),
-          child: child!,
+          child: MediaQuery(
+            data: media.copyWith(textScaler: scaler),
+            child: child!,
+          ),
         );
       },
     );

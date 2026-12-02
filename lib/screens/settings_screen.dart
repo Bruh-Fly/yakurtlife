@@ -17,6 +17,7 @@ class SettingsScreen extends StatelessWidget {
     ('Units', Icons.straighten_rounded),
     ('Food Database Country', Icons.public_rounded),
     ('Language', Icons.language_rounded),
+    ('Appearance', Icons.brightness_6_rounded),
     ('Help & FAQ', Icons.help_rounded),
     ('About YakurtLife', Icons.info_rounded),
   ];

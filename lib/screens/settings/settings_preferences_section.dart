@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/lifestyle_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../theme/app_theme.dart';
 import 'settings_widgets.dart';
 
@@ -221,6 +222,44 @@ class SettingsLanguageSection extends StatelessWidget {
           ),
         ),
       );
+}
+
+class SettingsAppearanceSection extends StatelessWidget {
+  const SettingsAppearanceSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Consumer<ThemeProvider>(
+      builder: (context, theme, _) => RadioGroup<ThemeMode>(
+        groupValue: theme.mode,
+        onChanged: (value) {
+          if (value != null) {
+            theme.setMode(value);
+          }
+        },
+        child: Column(
+          children: [
+            RadioListTile<ThemeMode>(
+              title: Text(l10n.themeSystem),
+              secondary: const Icon(Icons.brightness_auto_rounded),
+              value: ThemeMode.system,
+            ),
+            RadioListTile<ThemeMode>(
+              title: Text(l10n.themeLight),
+              secondary: const Icon(Icons.light_mode_rounded),
+              value: ThemeMode.light,
+            ),
+            RadioListTile<ThemeMode>(
+              title: Text(l10n.themeDark),
+              secondary: const Icon(Icons.dark_mode_rounded),
+              value: ThemeMode.dark,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> showSettingsWaterGoalDialog(
