@@ -2084,4 +2084,166 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncFailedItemHint => '服务器拒绝了此项目。您可以重试或丢弃它。';
+
+  @override
+  String get barcodeScannerTitle => '扫描条形码';
+
+  @override
+  String get barcodeScannerHint => '将相机对准食品条形码';
+
+  @override
+  String get barcodeEnterManually => '手动输入条码';
+
+  @override
+  String get barcodeToggleFlash => '切换闪光灯';
+
+  @override
+  String get barcodeCameraDenied => '扫描条形码需要相机权限。您仍可手动输入条码。';
+
+  @override
+  String get barcodeCameraPermanentlyDenied => '相机权限已被永久拒绝。请前往设置开启，或手动输入条形码。';
+
+  @override
+  String get openSettingsAction => '打开设置';
+
+  @override
+  String get barcodeMissingNutrition =>
+      '已找到该产品，但 OpenFoodFacts 缺少营养数据。您可以手动输入。';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return '未找到条码 $code 对应的产品。您可以手动输入该食物。';
+  }
+
+  @override
+  String get enterFoodManually => '手动输入食物';
+
+  @override
+  String get manualFoodTitle => '手动添加食物';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return '每份 ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => '每 100 克';
+
+  @override
+  String get nutritionUnitPerServing => '按份计算';
+
+  @override
+  String get servingsCountLabel => '份数';
+
+  @override
+  String get nutritionMissingValue => '未提供';
+
+  @override
+  String get reminderPermissionDenied => '通知权限已关闭。请允许通知以接收每日用餐提醒。';
+
+  @override
+  String get reminderPermissionPermanentlyDenied => '系统设置中已阻止通知权限。请打开设置以允许提醒。';
+
+  @override
+  String get reminderActiveSummary => '已安排每日用餐提醒（近似时间送达以节省电量）。';
+
+  @override
+  String get reminderChannelName => '用餐提醒';
+
+  @override
+  String get reminderChannelDesc => '每日提醒您在 YakurtLife 记录餐食';
+
+  @override
+  String get reminderBreakfastTitle => '早餐时间到了';
+
+  @override
+  String get reminderBreakfastBody => '在 YakurtLife 记录您的早餐，保持今日营养达标。';
+
+  @override
+  String get reminderLunchTitle => '午餐时间到了';
+
+  @override
+  String get reminderLunchBody => '别忘了在 YakurtLife 记录您的午餐。';
+
+  @override
+  String get reminderDinnerTitle => '晚餐时间到了';
+
+  @override
+  String get reminderDinnerBody => '在 YakurtLife 记录晚餐，完成今日饮食日记。';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String get voiceListening => '正在聆听…请说出食物名称';
+
+  @override
+  String get voiceStopAction => '停止';
+
+  @override
+  String get voiceUnavailable => '您的设备不支持当前语言的语音搜索。';
+
+  @override
+  String get voiceMicDenied => '语音搜索需要麦克风权限。';
+
+  @override
+  String get voiceMicPermanentlyDenied => '麦克风权限已被永久拒绝。请前往设置开启语音搜索。';
+
+  @override
+  String get voiceTimeout => '未检测到语音。请靠近麦克风重试。';
+
+  @override
+  String get voiceError => '语音识别意外中断，请重试。';
+
+  @override
+  String get chartsProgressTitle => '进度图表';
+
+  @override
+  String get chartRange7Days => '7 天';
+
+  @override
+  String get chartRange30Days => '30 天';
+
+  @override
+  String get chartWeightTrendTitle => '体重趋势';
+
+  @override
+  String get chartWeightEmptyTitle => '带日期的体重记录不足';
+
+  @override
+  String get chartWeightEmptyBody => '至少记录 2 条带日期的体重数据以查看趋势，不含日期的旧记录不会显示。';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return '体重趋势图，共 $count 条带日期记录，最新 $latest 千克。';
+  }
+
+  @override
+  String get chartCaloriesTitle => '热量与宏量营养素';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return '目标：$kcal 千卡';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle => '该时间段内暂无营养记录';
+
+  @override
+  String get chartCaloriesEmptyBody => '记录餐食后即可在此查看每日热量和营养素分布。';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return '最近 $days 天热量图。有记录日期日均 $avg 千卡，目标 $goal 千卡。';
+  }
+
+  @override
+  String get chartMacrosBreakdown => '日均营养素（有记录日）';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return '目标：$weight 千克';
+  }
 }

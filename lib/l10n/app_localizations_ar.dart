@@ -2137,4 +2137,178 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get syncFailedItemHint =>
       'رفض الخادم هذا العنصر. يمكنك إعادة المحاولة أو تجاهله.';
+
+  @override
+  String get barcodeScannerTitle => 'مسح الباركود';
+
+  @override
+  String get barcodeScannerHint => 'وجّه الكاميرا نحو باركود المنتج الغذائي';
+
+  @override
+  String get barcodeEnterManually => 'إدخال الرمز يدوياً';
+
+  @override
+  String get barcodeToggleFlash => 'تبديل الفلاش';
+
+  @override
+  String get barcodeCameraDenied =>
+      'يلزم إذن الكاميرا لمسح الباركود. لا يزال بإمكانك إدخال الرمز يدوياً.';
+
+  @override
+  String get barcodeCameraPermanentlyDenied =>
+      'تم رفض إذن الكاميرا نهائياً. افتح الإعدادات لتفعيله أو أدخل الباركود يدوياً.';
+
+  @override
+  String get openSettingsAction => 'فتح الإعدادات';
+
+  @override
+  String get barcodeMissingNutrition =>
+      'تم العثور على المنتج لكن بياناته الغذائية غير مكتملة على OpenFoodFacts. يمكنك إدخال القيم يدوياً.';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return 'لم يتم العثور على منتج للرمز $code. يمكنك إدخال هذا الطعام يدوياً.';
+  }
+
+  @override
+  String get enterFoodManually => 'إدخال الطعام يدوياً';
+
+  @override
+  String get manualFoodTitle => 'إضافة طعام يدوياً';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return 'لكل حصة ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => 'لكل 100 غ';
+
+  @override
+  String get nutritionUnitPerServing => 'لكل حصة';
+
+  @override
+  String get servingsCountLabel => 'عدد الحصص';
+
+  @override
+  String get nutritionMissingValue => 'غير متوفر';
+
+  @override
+  String get reminderPermissionDenied =>
+      'إذن الإشعارات متوقف. اسمح بالإشعارات لتلقي تذكيرات الوجبات اليومية.';
+
+  @override
+  String get reminderPermissionPermanentlyDenied =>
+      'الإشعارات محظورة في إعدادات النظام. افتح الإعدادات للسماح بالتذكيرات.';
+
+  @override
+  String get reminderActiveSummary =>
+      'تمت جدولة تذكيرات الوجبات اليومية (وقت تسليم تقريبي).';
+
+  @override
+  String get reminderChannelName => 'تذكيرات الوجبات';
+
+  @override
+  String get reminderChannelDesc => 'تذكيرات يومية لتسجيل وجباتك في YakurtLife';
+
+  @override
+  String get reminderBreakfastTitle => 'حان وقت الإفطار';
+
+  @override
+  String get reminderBreakfastBody =>
+      'سجّل إفطارك في YakurtLife للحفاظ على أهدافك الغذائية.';
+
+  @override
+  String get reminderLunchTitle => 'حان وقت الغداء';
+
+  @override
+  String get reminderLunchBody => 'لا تنسَ تسجيل غدائك في YakurtLife.';
+
+  @override
+  String get reminderDinnerTitle => 'حان وقت العشاء';
+
+  @override
+  String get reminderDinnerBody =>
+      'سجّل عشاءك في YakurtLife لإكمال يومياتك اليوم.';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return 'يومياً الساعة $time';
+  }
+
+  @override
+  String get voiceListening => 'جاري الاستماع… انطق اسم الطعام';
+
+  @override
+  String get voiceStopAction => 'إيقاف';
+
+  @override
+  String get voiceUnavailable => 'البحث الصوتي غير متوفر لهذه اللغة على جهازك.';
+
+  @override
+  String get voiceMicDenied => 'يلزم إذن الميكروفون للبحث الصوتي.';
+
+  @override
+  String get voiceMicPermanentlyDenied =>
+      'تم رفض إذن الميكروفون نهائياً. افتح الإعدادات لتفعيل البحث الصوتي.';
+
+  @override
+  String get voiceTimeout =>
+      'لم يتم التقاط أي صوت. حاول التحدث بالقرب من الميكروفون.';
+
+  @override
+  String get voiceError =>
+      'توقف البحث الصوتي بشكل غير متوقع. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get chartsProgressTitle => 'رسوم التقدم';
+
+  @override
+  String get chartRange7Days => '7 أيام';
+
+  @override
+  String get chartRange30Days => '30 يوماً';
+
+  @override
+  String get chartWeightTrendTitle => 'اتجاه الوزن';
+
+  @override
+  String get chartWeightEmptyTitle => 'لا توجد قياسات وزن مؤرخة كافية';
+
+  @override
+  String get chartWeightEmptyBody =>
+      'سجّل قياسين مؤرخين على الأقل لعرض المنحنى. يتم استبعاد السجلات القديمة دون تاريخ.';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return 'مخطط اتجاه الوزن يضم $count قياسات مؤرخة، الأحدث $latest كغ.';
+  }
+
+  @override
+  String get chartCaloriesTitle => 'السعرات والماكروز';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return 'الهدف: $kcal سعرة';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle => 'لا توجد بيانات غذائية في هذه الفترة';
+
+  @override
+  String get chartCaloriesEmptyBody =>
+      'سجّل وجباتك لعرض السعرات اليومية وتوزيع الماكروز هنا.';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return 'مخطط السعرات لآخر $days يوماً. المتوسط $avg سعرة لليوم المسجل مقابل هدف $goal سعرة.';
+  }
+
+  @override
+  String get chartMacrosBreakdown => 'متوسط الماكروز (الأيام المسجلة)';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return 'الهدف: $weight كغ';
+  }
 }

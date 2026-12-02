@@ -2185,4 +2185,184 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get syncFailedItemHint =>
       'Le serveur a refusé cet élément. Vous pouvez réessayer ou l\'ignorer.';
+
+  @override
+  String get barcodeScannerTitle => 'Scanner le code-barres';
+
+  @override
+  String get barcodeScannerHint =>
+      'Pointez votre caméra vers le code-barres du produit';
+
+  @override
+  String get barcodeEnterManually => 'Saisir le code manuellement';
+
+  @override
+  String get barcodeToggleFlash => 'Activer/désactiver le flash';
+
+  @override
+  String get barcodeCameraDenied =>
+      'L\'autorisation de la caméra est requise pour scanner. Vous pouvez toujours saisir le code manuellement.';
+
+  @override
+  String get barcodeCameraPermanentlyDenied =>
+      'L\'accès à la caméra a été refusé de façon permanente. Ouvrez les Réglages ou saisissez le code manuellement.';
+
+  @override
+  String get openSettingsAction => 'Ouvrir les Réglages';
+
+  @override
+  String get barcodeMissingNutrition =>
+      'Produit trouvé, mais ses données nutritionnelles sont incomplètes sur OpenFoodFacts. Vous pouvez les saisir manuellement.';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return 'Aucun produit ne correspond au code $code. Vous pouvez saisir cet aliment manuellement.';
+  }
+
+  @override
+  String get enterFoodManually => 'Saisir l\'aliment manuellement';
+
+  @override
+  String get manualFoodTitle => 'Ajouter un aliment manuellement';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return 'Par portion ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => 'Pour 100 g';
+
+  @override
+  String get nutritionUnitPerServing => 'Par portion';
+
+  @override
+  String get servingsCountLabel => 'Nombre de portions';
+
+  @override
+  String get nutritionMissingValue => 'Non renseigné';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Les notifications sont désactivées. Autorisez-les pour recevoir vos rappels de repas.';
+
+  @override
+  String get reminderPermissionPermanentlyDenied =>
+      'Les notifications sont bloquées dans les réglages système. Ouvrez les Réglages pour les autoriser.';
+
+  @override
+  String get reminderActiveSummary =>
+      'Rappels de repas quotidiens programmés (heure d\'envoi approximative).';
+
+  @override
+  String get reminderChannelName => 'Rappels de repas';
+
+  @override
+  String get reminderChannelDesc =>
+      'Rappels quotidiens pour enregistrer vos repas dans YakurtLife';
+
+  @override
+  String get reminderBreakfastTitle => 'L\'heure du petit-déjeuner';
+
+  @override
+  String get reminderBreakfastBody =>
+      'Enregistrez votre petit-déjeuner dans YakurtLife pour suivre vos objectifs.';
+
+  @override
+  String get reminderLunchTitle => 'L\'heure du déjeuner';
+
+  @override
+  String get reminderLunchBody =>
+      'N\'oubliez pas d\'enregistrer votre déjeuner dans YakurtLife.';
+
+  @override
+  String get reminderDinnerTitle => 'L\'heure du dîner';
+
+  @override
+  String get reminderDinnerBody =>
+      'Enregistrez votre dîner dans YakurtLife pour compléter votre journal du jour.';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return 'Chaque jour à $time';
+  }
+
+  @override
+  String get voiceListening => 'Écoute en cours… dites le nom d\'un aliment';
+
+  @override
+  String get voiceStopAction => 'Arrêter';
+
+  @override
+  String get voiceUnavailable =>
+      'La recherche vocale n\'est pas disponible pour cette langue sur cet appareil.';
+
+  @override
+  String get voiceMicDenied =>
+      'L\'autorisation du microphone est requise pour la recherche vocale.';
+
+  @override
+  String get voiceMicPermanentlyDenied =>
+      'L\'accès au microphone a été refusé de façon permanente. Ouvrez les Réglages pour l\'activer.';
+
+  @override
+  String get voiceTimeout =>
+      'Aucune voix détectée. Essayez de parler plus près du microphone.';
+
+  @override
+  String get voiceError =>
+      'La recherche vocale s\'est arrêtée brusquement. Veuillez réessayer.';
+
+  @override
+  String get chartsProgressTitle => 'Graphiques de progression';
+
+  @override
+  String get chartRange7Days => '7 jours';
+
+  @override
+  String get chartRange30Days => '30 jours';
+
+  @override
+  String get chartWeightTrendTitle => 'Évolution du poids';
+
+  @override
+  String get chartWeightEmptyTitle => 'Pas assez de pesées datées';
+
+  @override
+  String get chartWeightEmptyBody =>
+      'Enregistrez au moins 2 pesées datées pour voir votre courbe. Les anciennes entrées sans date sont exclues.';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return 'Graphique de poids avec $count entrées datées, dernier poids $latest kg.';
+  }
+
+  @override
+  String get chartCaloriesTitle => 'Calories et macros';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return 'Objectif : $kcal kcal';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle =>
+      'Aucune donnée nutritionnelle sur cette période';
+
+  @override
+  String get chartCaloriesEmptyBody =>
+      'Enregistrez vos repas pour voir vos calories quotidiennes et vos macros ici.';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return 'Graphique des calories sur les $days derniers jours. Moyenne $avg kcal par jour saisi pour un objectif de $goal kcal.';
+  }
+
+  @override
+  String get chartMacrosBreakdown => 'Macros moyens (jours enregistrés)';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return 'Objectif : $weight kg';
+  }
 }

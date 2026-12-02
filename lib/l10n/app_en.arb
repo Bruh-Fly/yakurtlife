@@ -926,5 +926,112 @@
   "syncReviewAction": "Review",
   "syncFailedSheetTitle": "Items that failed to sync",
   "syncDiscardAction": "Discard",
-  "syncFailedItemHint": "The server rejected this item. You can retry or discard it."
+  "syncFailedItemHint": "The server rejected this item. You can retry or discard it.",
+  "barcodeScannerTitle": "Scan barcode",
+  "barcodeScannerHint": "Point your camera at a food barcode",
+  "barcodeEnterManually": "Enter code manually",
+  "barcodeToggleFlash": "Toggle flash",
+  "barcodeCameraDenied": "Camera permission is required to scan barcodes. You can still enter the code manually.",
+  "barcodeCameraPermanentlyDenied": "Camera permission was permanently denied. Open Settings to enable it, or enter the barcode manually.",
+  "openSettingsAction": "Open Settings",
+  "barcodeMissingNutrition": "This product was found, but its nutrition data is incomplete on OpenFoodFacts. You can enter the values manually.",
+  "barcodeNotFoundManualHint": "No product matched code {code}. You can enter this food manually.",
+  "@barcodeNotFoundManualHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "enterFoodManually": "Enter food manually",
+  "manualFoodTitle": "Add food manually",
+  "nutritionPerServing": "Per serving ({serving})",
+  "@nutritionPerServing": {
+    "placeholders": {
+      "serving": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionUnitPer100g": "Per 100 g",
+  "nutritionUnitPerServing": "Per serving",
+  "servingsCountLabel": "Number of servings",
+  "nutritionMissingValue": "Not listed",
+  "reminderPermissionDenied": "Notification permission is off. Allow notifications to receive daily meal reminders.",
+  "reminderPermissionPermanentlyDenied": "Notification permission is blocked in system settings. Open Settings to allow reminders.",
+  "reminderActiveSummary": "Daily meal reminders are scheduled (approximate delivery time).",
+  "reminderChannelName": "Meal reminders",
+  "reminderChannelDesc": "Daily reminders to log your meals in YakurtLife",
+  "reminderBreakfastTitle": "Time for breakfast",
+  "reminderBreakfastBody": "Log your breakfast in YakurtLife to keep your nutrition on track.",
+  "reminderLunchTitle": "Time for lunch",
+  "reminderLunchBody": "Don't forget to log your lunch in YakurtLife.",
+  "reminderDinnerTitle": "Time for dinner",
+  "reminderDinnerBody": "Log your dinner in YakurtLife to finish today's diary.",
+  "reminderTimeLabel": "Daily at {time}",
+  "@reminderTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceListening": "Listening… speak a food name",
+  "voiceStopAction": "Stop",
+  "voiceUnavailable": "Voice search is not available for this language on your device.",
+  "voiceMicDenied": "Microphone permission is required for voice search.",
+  "voiceMicPermanentlyDenied": "Microphone permission was permanently denied. Open Settings to enable voice search.",
+  "voiceTimeout": "Didn't catch anything. Try speaking closer to the microphone.",
+  "voiceError": "Voice search stopped unexpectedly. Please try again.",
+  "chartsProgressTitle": "Progress charts",
+  "chartRange7Days": "7 days",
+  "chartRange30Days": "30 days",
+  "chartWeightTrendTitle": "Weight trend",
+  "chartWeightEmptyTitle": "Not enough dated weight entries",
+  "chartWeightEmptyBody": "Log at least 2 weigh-ins with dates to view your trend. Legacy entries without dates are excluded.",
+  "chartWeightSemantics": "Weight trend chart with {count} dated entries, latest {latest} kg.",
+  "@chartWeightSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCaloriesTitle": "Calories & macros",
+  "chartGoalLineLabel": "Goal: {kcal} kcal",
+  "@chartGoalLineLabel": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCaloriesEmptyTitle": "No nutrition data in this period",
+  "chartCaloriesEmptyBody": "Log meals to see your daily calories and macro breakdown here.",
+  "chartCaloriesSemantics": "Calorie chart for the last {days} days. Average {avg} kcal per logged day versus your {goal} kcal goal.",
+  "@chartCaloriesSemantics": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "chartMacrosBreakdown": "Average macros (logged days)",
+  "chartTargetWeightLabel": "Target: {weight} kg",
+  "@chartTargetWeightLabel": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

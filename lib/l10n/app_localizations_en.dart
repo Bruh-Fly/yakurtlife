@@ -2155,4 +2155,182 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncFailedItemHint =>
       'The server rejected this item. You can retry or discard it.';
+
+  @override
+  String get barcodeScannerTitle => 'Scan barcode';
+
+  @override
+  String get barcodeScannerHint => 'Point your camera at a food barcode';
+
+  @override
+  String get barcodeEnterManually => 'Enter code manually';
+
+  @override
+  String get barcodeToggleFlash => 'Toggle flash';
+
+  @override
+  String get barcodeCameraDenied =>
+      'Camera permission is required to scan barcodes. You can still enter the code manually.';
+
+  @override
+  String get barcodeCameraPermanentlyDenied =>
+      'Camera permission was permanently denied. Open Settings to enable it, or enter the barcode manually.';
+
+  @override
+  String get openSettingsAction => 'Open Settings';
+
+  @override
+  String get barcodeMissingNutrition =>
+      'This product was found, but its nutrition data is incomplete on OpenFoodFacts. You can enter the values manually.';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return 'No product matched code $code. You can enter this food manually.';
+  }
+
+  @override
+  String get enterFoodManually => 'Enter food manually';
+
+  @override
+  String get manualFoodTitle => 'Add food manually';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return 'Per serving ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => 'Per 100 g';
+
+  @override
+  String get nutritionUnitPerServing => 'Per serving';
+
+  @override
+  String get servingsCountLabel => 'Number of servings';
+
+  @override
+  String get nutritionMissingValue => 'Not listed';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Notification permission is off. Allow notifications to receive daily meal reminders.';
+
+  @override
+  String get reminderPermissionPermanentlyDenied =>
+      'Notification permission is blocked in system settings. Open Settings to allow reminders.';
+
+  @override
+  String get reminderActiveSummary =>
+      'Daily meal reminders are scheduled (approximate delivery time).';
+
+  @override
+  String get reminderChannelName => 'Meal reminders';
+
+  @override
+  String get reminderChannelDesc =>
+      'Daily reminders to log your meals in YakurtLife';
+
+  @override
+  String get reminderBreakfastTitle => 'Time for breakfast';
+
+  @override
+  String get reminderBreakfastBody =>
+      'Log your breakfast in YakurtLife to keep your nutrition on track.';
+
+  @override
+  String get reminderLunchTitle => 'Time for lunch';
+
+  @override
+  String get reminderLunchBody =>
+      'Don\'t forget to log your lunch in YakurtLife.';
+
+  @override
+  String get reminderDinnerTitle => 'Time for dinner';
+
+  @override
+  String get reminderDinnerBody =>
+      'Log your dinner in YakurtLife to finish today\'s diary.';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return 'Daily at $time';
+  }
+
+  @override
+  String get voiceListening => 'Listening… speak a food name';
+
+  @override
+  String get voiceStopAction => 'Stop';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice search is not available for this language on your device.';
+
+  @override
+  String get voiceMicDenied =>
+      'Microphone permission is required for voice search.';
+
+  @override
+  String get voiceMicPermanentlyDenied =>
+      'Microphone permission was permanently denied. Open Settings to enable voice search.';
+
+  @override
+  String get voiceTimeout =>
+      'Didn\'t catch anything. Try speaking closer to the microphone.';
+
+  @override
+  String get voiceError =>
+      'Voice search stopped unexpectedly. Please try again.';
+
+  @override
+  String get chartsProgressTitle => 'Progress charts';
+
+  @override
+  String get chartRange7Days => '7 days';
+
+  @override
+  String get chartRange30Days => '30 days';
+
+  @override
+  String get chartWeightTrendTitle => 'Weight trend';
+
+  @override
+  String get chartWeightEmptyTitle => 'Not enough dated weight entries';
+
+  @override
+  String get chartWeightEmptyBody =>
+      'Log at least 2 weigh-ins with dates to view your trend. Legacy entries without dates are excluded.';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return 'Weight trend chart with $count dated entries, latest $latest kg.';
+  }
+
+  @override
+  String get chartCaloriesTitle => 'Calories & macros';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return 'Goal: $kcal kcal';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle => 'No nutrition data in this period';
+
+  @override
+  String get chartCaloriesEmptyBody =>
+      'Log meals to see your daily calories and macro breakdown here.';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return 'Calorie chart for the last $days days. Average $avg kcal per logged day versus your $goal kcal goal.';
+  }
+
+  @override
+  String get chartMacrosBreakdown => 'Average macros (logged days)';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return 'Target: $weight kg';
+  }
 }

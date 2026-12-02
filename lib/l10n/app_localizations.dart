@@ -4127,6 +4127,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server rejected this item. You can retry or discard it.'**
   String get syncFailedItemHint;
+
+  /// No description provided for @barcodeScannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get barcodeScannerTitle;
+
+  /// No description provided for @barcodeScannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at a food barcode'**
+  String get barcodeScannerHint;
+
+  /// No description provided for @barcodeEnterManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code manually'**
+  String get barcodeEnterManually;
+
+  /// No description provided for @barcodeToggleFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle flash'**
+  String get barcodeToggleFlash;
+
+  /// No description provided for @barcodeCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is required to scan barcodes. You can still enter the code manually.'**
+  String get barcodeCameraDenied;
+
+  /// No description provided for @barcodeCameraPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission was permanently denied. Open Settings to enable it, or enter the barcode manually.'**
+  String get barcodeCameraPermanentlyDenied;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @barcodeMissingNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'This product was found, but its nutrition data is incomplete on OpenFoodFacts. You can enter the values manually.'**
+  String get barcodeMissingNutrition;
+
+  /// No description provided for @barcodeNotFoundManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No product matched code {code}. You can enter this food manually.'**
+  String barcodeNotFoundManualHint(String code);
+
+  /// No description provided for @enterFoodManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter food manually'**
+  String get enterFoodManually;
+
+  /// No description provided for @manualFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food manually'**
+  String get manualFoodTitle;
+
+  /// No description provided for @nutritionPerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving ({serving})'**
+  String nutritionPerServing(String serving);
+
+  /// No description provided for @nutritionUnitPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'Per 100 g'**
+  String get nutritionUnitPer100g;
+
+  /// No description provided for @nutritionUnitPerServing.
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving'**
+  String get nutritionUnitPerServing;
+
+  /// No description provided for @servingsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of servings'**
+  String get servingsCountLabel;
+
+  /// No description provided for @nutritionMissingValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get nutritionMissingValue;
+
+  /// No description provided for @reminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is off. Allow notifications to receive daily meal reminders.'**
+  String get reminderPermissionDenied;
+
+  /// No description provided for @reminderPermissionPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is blocked in system settings. Open Settings to allow reminders.'**
+  String get reminderPermissionPermanentlyDenied;
+
+  /// No description provided for @reminderActiveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily meal reminders are scheduled (approximate delivery time).'**
+  String get reminderActiveSummary;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminders'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminders to log your meals in YakurtLife'**
+  String get reminderChannelDesc;
+
+  /// No description provided for @reminderBreakfastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for breakfast'**
+  String get reminderBreakfastTitle;
+
+  /// No description provided for @reminderBreakfastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your breakfast in YakurtLife to keep your nutrition on track.'**
+  String get reminderBreakfastBody;
+
+  /// No description provided for @reminderLunchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for lunch'**
+  String get reminderLunchTitle;
+
+  /// No description provided for @reminderLunchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t forget to log your lunch in YakurtLife.'**
+  String get reminderLunchBody;
+
+  /// No description provided for @reminderDinnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for dinner'**
+  String get reminderDinnerTitle;
+
+  /// No description provided for @reminderDinnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your dinner in YakurtLife to finish today\'s diary.'**
+  String get reminderDinnerBody;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily at {time}'**
+  String reminderTimeLabel(String time);
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… speak a food name'**
+  String get voiceListening;
+
+  /// No description provided for @voiceStopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStopAction;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search is not available for this language on your device.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required for voice search.'**
+  String get voiceMicDenied;
+
+  /// No description provided for @voiceMicPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission was permanently denied. Open Settings to enable voice search.'**
+  String get voiceMicPermanentlyDenied;
+
+  /// No description provided for @voiceTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch anything. Try speaking closer to the microphone.'**
+  String get voiceTimeout;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search stopped unexpectedly. Please try again.'**
+  String get voiceError;
+
+  /// No description provided for @chartsProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress charts'**
+  String get chartsProgressTitle;
+
+  /// No description provided for @chartRange7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get chartRange7Days;
+
+  /// No description provided for @chartRange30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get chartRange30Days;
+
+  /// No description provided for @chartWeightTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight trend'**
+  String get chartWeightTrendTitle;
+
+  /// No description provided for @chartWeightEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough dated weight entries'**
+  String get chartWeightEmptyTitle;
+
+  /// No description provided for @chartWeightEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least 2 weigh-ins with dates to view your trend. Legacy entries without dates are excluded.'**
+  String get chartWeightEmptyBody;
+
+  /// No description provided for @chartWeightSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight trend chart with {count} dated entries, latest {latest} kg.'**
+  String chartWeightSemantics(int count, String latest);
+
+  /// No description provided for @chartCaloriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories & macros'**
+  String get chartCaloriesTitle;
+
+  /// No description provided for @chartGoalLineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {kcal} kcal'**
+  String chartGoalLineLabel(String kcal);
+
+  /// No description provided for @chartCaloriesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition data in this period'**
+  String get chartCaloriesEmptyTitle;
+
+  /// No description provided for @chartCaloriesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meals to see your daily calories and macro breakdown here.'**
+  String get chartCaloriesEmptyBody;
+
+  /// No description provided for @chartCaloriesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Calorie chart for the last {days} days. Average {avg} kcal per logged day versus your {goal} kcal goal.'**
+  String chartCaloriesSemantics(int days, String avg, String goal);
+
+  /// No description provided for @chartMacrosBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Average macros (logged days)'**
+  String get chartMacrosBreakdown;
+
+  /// No description provided for @chartTargetWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {weight} kg'**
+  String chartTargetWeightLabel(String weight);
 }
 
 class _AppLocalizationsDelegate

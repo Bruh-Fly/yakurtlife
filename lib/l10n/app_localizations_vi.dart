@@ -2156,4 +2156,184 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get syncFailedItemHint =>
       'Máy chủ từ chối mục này. Bạn có thể thử lại hoặc loại bỏ.';
+
+  @override
+  String get barcodeScannerTitle => 'Quét mã vạch';
+
+  @override
+  String get barcodeScannerHint =>
+      'Đưa camera vào mã vạch trên bao bì thực phẩm';
+
+  @override
+  String get barcodeEnterManually => 'Nhập mã thủ công';
+
+  @override
+  String get barcodeToggleFlash => 'Bật/tắt đèn flash';
+
+  @override
+  String get barcodeCameraDenied =>
+      'Cần quyền camera để quét mã vạch. Bạn vẫn có thể nhập mã thủ công.';
+
+  @override
+  String get barcodeCameraPermanentlyDenied =>
+      'Quyền camera đã bị từ chối vĩnh viễn. Mở Cài đặt để bật lại hoặc nhập mã vạch thủ công.';
+
+  @override
+  String get openSettingsAction => 'Mở Cài đặt';
+
+  @override
+  String get barcodeMissingNutrition =>
+      'Đã tìm thấy sản phẩm nhưng thiếu dữ liệu dinh dưỡng trên OpenFoodFacts. Bạn có thể tự nhập thông tin thật.';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return 'Không tìm thấy sản phẩm cho mã $code. Bạn có thể nhập món ăn thủ công.';
+  }
+
+  @override
+  String get enterFoodManually => 'Nhập món ăn thủ công';
+
+  @override
+  String get manualFoodTitle => 'Thêm món ăn thủ công';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return 'Trên 1 khẩu phần ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => 'Theo 100 g';
+
+  @override
+  String get nutritionUnitPerServing => 'Theo khẩu phần';
+
+  @override
+  String get servingsCountLabel => 'Số khẩu phần';
+
+  @override
+  String get nutritionMissingValue => 'Không có dữ liệu';
+
+  @override
+  String get reminderPermissionDenied =>
+      'Quyền thông báo đang tắt. Hãy cấp quyền để nhận nhắc nhở bữa ăn hằng ngày.';
+
+  @override
+  String get reminderPermissionPermanentlyDenied =>
+      'Quyền thông báo đã bị chặn trong cài đặt hệ thống. Mở Cài đặt để cho phép nhắc nhở.';
+
+  @override
+  String get reminderActiveSummary =>
+      'Đã lên lịch nhắc bữa ăn hằng ngày (thời gian gửi gần đúng để tiết kiệm pin).';
+
+  @override
+  String get reminderChannelName => 'Nhắc bữa ăn';
+
+  @override
+  String get reminderChannelDesc =>
+      'Nhắc nhở hằng ngày ghi nhật ký bữa ăn trên YakurtLife';
+
+  @override
+  String get reminderBreakfastTitle => 'Đến giờ ghi bữa sáng';
+
+  @override
+  String get reminderBreakfastBody =>
+      'Ghi lại bữa sáng trên YakurtLife để giữ mục tiêu dinh dưỡng hôm nay.';
+
+  @override
+  String get reminderLunchTitle => 'Đến giờ ghi bữa trưa';
+
+  @override
+  String get reminderLunchBody =>
+      'Đừng quên ghi lại bữa trưa trên YakurtLife nhé.';
+
+  @override
+  String get reminderDinnerTitle => 'Đến giờ ghi bữa tối';
+
+  @override
+  String get reminderDinnerBody =>
+      'Ghi lại bữa tối trên YakurtLife để hoàn tất nhật ký hôm nay.';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return 'Hằng ngày lúc $time';
+  }
+
+  @override
+  String get voiceListening => 'Đang nghe… hãy nói tên món ăn';
+
+  @override
+  String get voiceStopAction => 'Dừng';
+
+  @override
+  String get voiceUnavailable =>
+      'Thiết bị chưa hỗ trợ tìm kiếm bằng giọng nói cho ngôn ngữ này.';
+
+  @override
+  String get voiceMicDenied =>
+      'Cần quyền micro để tìm kiếm món ăn bằng giọng nói.';
+
+  @override
+  String get voiceMicPermanentlyDenied =>
+      'Quyền micro đã bị từ chối vĩnh viễn. Mở Cài đặt để bật tìm bằng giọng nói.';
+
+  @override
+  String get voiceTimeout =>
+      'Không nhận được giọng nói. Hãy thử nói rõ và gần micro hơn.';
+
+  @override
+  String get voiceError =>
+      'Nhận diện giọng nói gặp lỗi giữa chừng. Vui lòng thử lại.';
+
+  @override
+  String get chartsProgressTitle => 'Biểu đồ tiến trình';
+
+  @override
+  String get chartRange7Days => '7 ngày';
+
+  @override
+  String get chartRange30Days => '30 ngày';
+
+  @override
+  String get chartWeightTrendTitle => 'Xu hướng cân nặng';
+
+  @override
+  String get chartWeightEmptyTitle => 'Chưa đủ dữ liệu cân nặng có ngày';
+
+  @override
+  String get chartWeightEmptyBody =>
+      'Ghi ít nhất 2 lần cân có ngày để xem biểu đồ. Bản ghi cũ không có ngày không được vẽ.';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return 'Biểu đồ xu hướng cân nặng gồm $count mốc có ngày, gần nhất $latest kg.';
+  }
+
+  @override
+  String get chartCaloriesTitle => 'Calo & nhóm chất';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return 'Mục tiêu: $kcal kcal';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle =>
+      'Chưa có dữ liệu dinh dưỡng trong giai đoạn này';
+
+  @override
+  String get chartCaloriesEmptyBody =>
+      'Hãy ghi bữa ăn để xem biểu đồ calo hằng ngày và tỷ lệ macro tại đây.';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return 'Biểu đồ calo $days ngày gần nhất. Trung bình $avg kcal mỗi ngày có ghi so với mục tiêu $goal kcal.';
+  }
+
+  @override
+  String get chartMacrosBreakdown => 'Macro trung bình (ngày có ghi)';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return 'Mục tiêu: $weight kg';
+  }
 }

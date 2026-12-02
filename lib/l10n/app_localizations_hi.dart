@@ -2151,4 +2151,181 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get syncFailedItemHint =>
       'सर्वर ने इस आइटम को अस्वीकार कर दिया। आप पुनः प्रयास कर सकते हैं या इसे हटा सकते हैं।';
+
+  @override
+  String get barcodeScannerTitle => 'बारकोड स्कैन करें';
+
+  @override
+  String get barcodeScannerHint => 'कैमरे को खाद्य बारकोड की ओर रखें';
+
+  @override
+  String get barcodeEnterManually => 'कोड मैन्युअल दर्ज करें';
+
+  @override
+  String get barcodeToggleFlash => 'फ्लैश चालू/बंद करें';
+
+  @override
+  String get barcodeCameraDenied =>
+      'बारकोड स्कैन करने के लिए कैमरा अनुमति आवश्यक है। आप कोड मैन्युअल भी दर्ज कर सकते हैं।';
+
+  @override
+  String get barcodeCameraPermanentlyDenied =>
+      'कैमरा अनुमति स्थायी रूप से अस्वीकार की गई है। इसे चालू करने के लिए सेटिंग्स खोलें या कोड मैन्युअल दर्ज करें।';
+
+  @override
+  String get openSettingsAction => 'सेटिंग्स खोलें';
+
+  @override
+  String get barcodeMissingNutrition =>
+      'यह उत्पाद मिला, लेकिन OpenFoodFacts पर पोषण जानकारी अधूरी है। आप मान मैन्युअल दर्ज कर सकते हैं।';
+
+  @override
+  String barcodeNotFoundManualHint(String code) {
+    return 'कोड $code के लिए कोई उत्पाद नहीं मिला। आप इसे मैन्युअल दर्ज कर सकते हैं।';
+  }
+
+  @override
+  String get enterFoodManually => 'भोजन मैन्युअल दर्ज करें';
+
+  @override
+  String get manualFoodTitle => 'मैन्युअल भोजन जोड़ें';
+
+  @override
+  String nutritionPerServing(String serving) {
+    return 'प्रति सर्विंग ($serving)';
+  }
+
+  @override
+  String get nutritionUnitPer100g => 'प्रति 100 ग्राम';
+
+  @override
+  String get nutritionUnitPerServing => 'प्रति सर्विंग';
+
+  @override
+  String get servingsCountLabel => 'सर्विंग की संख्या';
+
+  @override
+  String get nutritionMissingValue => 'उपलब्ध नहीं';
+
+  @override
+  String get reminderPermissionDenied =>
+      'सूचना अनुमति बंद है। दैनिक भोजन रिमाइंडर पाने के लिए इसे चालू करें।';
+
+  @override
+  String get reminderPermissionPermanentlyDenied =>
+      'सिस्टम सेटिंग्स में सूचनाएं अवरुद्ध हैं। रिमाइंडर की अनुमति के लिए सेटिंग्स खोलें।';
+
+  @override
+  String get reminderActiveSummary =>
+      'दैनिक भोजन रिमाइंडर शेड्यूल किए गए हैं (अनुमानित समय पर)।';
+
+  @override
+  String get reminderChannelName => 'भोजन रिमाइंडर';
+
+  @override
+  String get reminderChannelDesc =>
+      'YakurtLife में अपने भोजन दर्ज करने के लिए दैनिक रिमाइंडर';
+
+  @override
+  String get reminderBreakfastTitle => 'नाश्ते का समय हो गया';
+
+  @override
+  String get reminderBreakfastBody =>
+      'अपने पोषण लक्ष्य पर बने रहने के लिए YakurtLife में नाश्ता दर्ज करें।';
+
+  @override
+  String get reminderLunchTitle => 'दोपहर के भोजन का समय';
+
+  @override
+  String get reminderLunchBody =>
+      'YakurtLife में अपना दोपहर का भोजन दर्ज करना न भूलें।';
+
+  @override
+  String get reminderDinnerTitle => 'रात के खाने का समय';
+
+  @override
+  String get reminderDinnerBody =>
+      'आज की डायरी पूरी करने के लिए YakurtLife में रात का भोजन दर्ज करें।';
+
+  @override
+  String reminderTimeLabel(String time) {
+    return 'प्रतिदिन $time बजे';
+  }
+
+  @override
+  String get voiceListening => 'सुन रहे हैं… भोजन का नाम बोलें';
+
+  @override
+  String get voiceStopAction => 'रोकें';
+
+  @override
+  String get voiceUnavailable =>
+      'आपके डिवाइस पर इस भाषा के लिए वॉइस खोज उपलब्ध नहीं है।';
+
+  @override
+  String get voiceMicDenied => 'वॉइस खोज के लिए माइक्रोफ़ोन अनुमति आवश्यक है।';
+
+  @override
+  String get voiceMicPermanentlyDenied =>
+      'माइक्रोफ़ोन अनुमति स्थायी रूप से अस्वीकार की गई है। इसे चालू करने के लिए सेटिंग्स खोलें।';
+
+  @override
+  String get voiceTimeout =>
+      'कोई आवाज़ नहीं मिली। माइक्रोफ़ोन के पास बोलकर पुनः प्रयास करें।';
+
+  @override
+  String get voiceError => 'वॉइस खोज अचानक रुक गई। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get chartsProgressTitle => 'प्रगति चार्ट';
+
+  @override
+  String get chartRange7Days => '7 दिन';
+
+  @override
+  String get chartRange30Days => '30 दिन';
+
+  @override
+  String get chartWeightTrendTitle => 'वज़न का रुझान';
+
+  @override
+  String get chartWeightEmptyTitle =>
+      'दिनांक सहित पर्याप्त वज़न प्रविष्टियाँ नहीं हैं';
+
+  @override
+  String get chartWeightEmptyBody =>
+      'रुझान देखने के लिए दिनांक सहित कम से कम 2 वज़न दर्ज करें। बिना दिनांक वाली पुरानी प्रविष्टियाँ शामिल नहीं हैं।';
+
+  @override
+  String chartWeightSemantics(int count, String latest) {
+    return '$count दिनांकित प्रविष्टियों वाला वज़न चार्ट, नवीनतम $latest किग्रा।';
+  }
+
+  @override
+  String get chartCaloriesTitle => 'कैलोरी और मैक्रोज़';
+
+  @override
+  String chartGoalLineLabel(String kcal) {
+    return 'लक्ष्य: $kcal kcal';
+  }
+
+  @override
+  String get chartCaloriesEmptyTitle => 'इस अवधि में कोई पोषण डेटा नहीं है';
+
+  @override
+  String get chartCaloriesEmptyBody =>
+      'दैनिक कैलोरी और मैक्रो विवरण देखने के लिए भोजन दर्ज करें।';
+
+  @override
+  String chartCaloriesSemantics(int days, String avg, String goal) {
+    return 'पिछले $days दिनों का कैलोरी चार्ट। दर्ज दिनों का औसत $avg kcal बनाम लक्ष्य $goal kcal।';
+  }
+
+  @override
+  String get chartMacrosBreakdown => 'औसत मैक्रोज़ (दर्ज दिन)';
+
+  @override
+  String chartTargetWeightLabel(String weight) {
+    return 'लक्ष्य: $weight किग्रा';
+  }
 }
