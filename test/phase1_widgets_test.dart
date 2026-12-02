@@ -153,42 +153,47 @@ void main() {
       await tester.pumpWidget(_wrapWithProviders(const OnboardingFlow()));
       await tester.pumpAndSettle();
 
-      // Step 1: Goal
-      await tester.ensureVisible(find.text('Giảm cân'));
-      await tester.pumpAndSettle();
+      // Step 1: Goal + inline Pace (scroll on 320x568 small screen)
+      final listScroll = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Giảm cân'),
+        120,
+        scrollable: listScroll,
+      );
       await tester.tap(find.text('Giảm cân'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-
-      // Step 2: Rate
-      await tester.ensureVisible(find.text('Từ từ'));
-      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Từ từ'),
+        120,
+        scrollable: listScroll,
+      );
       await tester.tap(find.text('Từ từ'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
 
-      // Step 3: Sex
-      await tester.ensureVisible(find.text('Nam'));
-      await tester.pumpAndSettle();
+      // Step 2: Sex + Age slider (formerly had Spacer() overflow on small screens)
+      await tester.scrollUntilVisible(
+        find.text('Nam'),
+        120,
+        scrollable: listScroll,
+      );
       await tester.tap(find.text('Nam'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-
-      // Step 4: Name
-      await tester.enterText(find.byType(TextField), 'Minh');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-
-      // Step 5: Welcome greeting
-      await tester.tap(find.text('Tiếp tục'));
-      await tester.pumpAndSettle();
-
-      // Step 6: Age slider (formerly had Spacer() overflow on small screens)
+      await tester.scrollUntilVisible(
+        find.byType(Slider),
+        120,
+        scrollable: listScroll,
+      );
       expect(find.byType(Slider), findsOneWidget);
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+
+      // Step 3: Height + Weight sliders on small screen (320x568)
+      expect(find.byType(Slider), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });
