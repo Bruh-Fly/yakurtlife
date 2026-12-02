@@ -137,14 +137,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Future<void> _signInExisting() async {
+    final authService = context.read<AuthService>();
+    final life = context.read<LifestyleProvider>();
+    final app = context.read<AppProvider>();
     setState(() => _loading = true);
-    final profile = await AuthService().signInExisting();
+    final profile = await authService.signInExisting();
     if (!mounted) return;
     setState(() => _loading = false);
 
     if (profile != null) {
-      final life = context.read<LifestyleProvider>();
-      final app = context.read<AppProvider>();
       await life.configureMeasurements(
         weight: profile.weight,
         targetWeight: profile.targetWeight,
@@ -168,7 +169,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return;
     }
 
-    final error = AuthService().lastSignInError;
+    final error = authService.lastSignInError;
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error), duration: const Duration(seconds: 8)));

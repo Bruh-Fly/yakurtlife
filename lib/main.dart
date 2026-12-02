@@ -9,6 +9,10 @@ import 'screens/welcome_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/gemini_service.dart';
+import 'services/health_connect_service.dart';
+import 'services/open_food_facts_service.dart';
+import 'services/recipe_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -27,8 +31,9 @@ void main() async {
   await languageProvider.init();
 
   // Load saved user profile (update calorie goals if exists)
+  final apiClient = ApiClient();
   final authService = AuthService();
-  ApiClient().onSessionExpired = () {
+  apiClient.onSessionExpired = () {
     appProvider.clearForSignOut();
     lifestyleProvider.clearForSignOut();
     authService.clearCachedProfile();
@@ -59,6 +64,22 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<ApiClient>.value(value: apiClient),
+        Provider<AuthService>.value(value: authService),
+        Provider<RecipeService>(
+          create: (context) => RecipeService(api: context.read<ApiClient>()),
+          dispose: (_, service) => service.close(),
+        ),
+        Provider<OpenFoodFactsService>(
+          create: (_) => OpenFoodFactsService(),
+          dispose: (_, service) => service.close(),
+        ),
+        Provider<GeminiService>(
+          create: (context) => GeminiService(api: context.read<ApiClient>()),
+        ),
+        Provider<HealthConnectService>(
+          create: (_) => HealthConnectService(),
+        ),
         ChangeNotifierProvider.value(value: appProvider),
         ChangeNotifierProvider.value(value: lifestyleProvider),
         ChangeNotifierProvider.value(value: languageProvider),

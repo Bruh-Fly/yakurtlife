@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/api_exception.dart';
@@ -28,7 +29,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     defaultValue: 'monthly',
   );
 
-  final _api = ApiClient();
+  late final ApiClient _api;
   final _store = InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _purchaseStream;
   Map<String, dynamic>? _subscription;
@@ -41,6 +42,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   void initState() {
     super.initState();
+    _api = context.read<ApiClient>();
     _purchaseStream = _store.purchaseStream.listen(
       _handlePurchaseUpdates,
       onError: (Object error) {

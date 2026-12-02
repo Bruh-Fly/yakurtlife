@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/api_client.dart';
 import '../services/api_exception.dart';
 import '../services/app_text.dart';
@@ -12,13 +13,14 @@ class AdminCenterScreen extends StatefulWidget {
 }
 
 class _AdminCenterScreenState extends State<AdminCenterScreen> {
-  final _api = ApiClient();
+  late final ApiClient _api;
   late Future<Map<String, dynamic>> _capabilities;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    _api = context.read<ApiClient>();
     _capabilities = _api.getAdminCapabilities();
   }
 

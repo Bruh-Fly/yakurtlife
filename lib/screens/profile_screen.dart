@@ -44,7 +44,7 @@ class ProfileScreen extends StatelessWidget {
                           builder: (_) => const SettingsScreen()))),
             ]),
             const SizedBox(height: 21),
-            _AccountCard(),
+            const _AccountCard(),
             const SizedBox(height: 16),
             _BuddyCard(),
             const SizedBox(height: 22),
@@ -320,9 +320,10 @@ class ProfileScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
     final app = context.read<AppProvider>();
     final life = context.read<LifestyleProvider>();
+    final authService = context.read<AuthService>();
     await app.clearForSignOut();
     await life.clearForSignOut();
-    await AuthService().signOut();
+    await authService.signOut();
     if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
@@ -338,8 +339,13 @@ class _AdminCenterEntry extends StatefulWidget {
 }
 
 class _AdminCenterEntryState extends State<_AdminCenterEntry> {
-  late final Future<Map<String, dynamic>> _capabilities =
-      ApiClient().getAdminCapabilities();
+  late final Future<Map<String, dynamic>> _capabilities;
+
+  @override
+  void initState() {
+    super.initState();
+    _capabilities = context.read<ApiClient>().getAdminCapabilities();
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
@@ -403,67 +409,105 @@ class _BuddyCard extends StatelessWidget {
   }
 }
 
-class _AccountCard extends StatelessWidget {
+class _AccountCard extends StatefulWidget {
+  const _AccountCard();
+
+  @override
+  State<_AccountCard> createState() => _AccountCardState();
+}
+
+class _AccountCardState extends State<_AccountCard> {
+  late final Future<({String name, String email, String? photo})>
+      _accountFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final authService = context.read<AuthService>();
+    _accountFuture = _loadAccount(authService);
+  }
+
+  Future<({String name, String email, String? photo})> _loadAccount(
+    AuthService authService,
+  ) async {
+    final user = await authService.currentUser;
+    final profile = await authService.loadCachedProfileForSession();
+    final name = profile?.name.trim().isNotEmpty == true
+        ? profile!.name
+        : (user?.displayName?.trim().isNotEmpty == true
+            ? user!.displayName!
+            : '');
+    final email = user?.email ?? '';
+    final photo = profile?.photoUrl ?? user?.photoUrl;
+    return (name: name, email: email, photo: photo);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: p.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
-      child: FutureBuilder(
-        future: AuthService().currentUser,
+        color: p.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: FutureBuilder<({String name, String email, String? photo})>(
+        future: _accountFuture,
         builder: (context, snapshot) {
-          final user = snapshot.data;
-          final name = user?.displayName?.trim().isNotEmpty == true
-              ? user!.displayName!
+          final data = snapshot.data;
+          final name = data != null && data.name.isNotEmpty
+              ? data.name
               : context.tr('YakurtLife account', 'Tài khoản YakurtLife');
-          final email = user?.email ??
-              context.tr('Google connected', 'Google đã kết nối');
-          return FutureBuilder(
-            future: AuthService().loadCachedProfileForSession(),
-            builder: (context, profileSnapshot) {
-              final photo = profileSnapshot.data?.photoUrl ?? user?.photoUrl;
-              ImageProvider? image;
-              if (photo?.startsWith('data:image/') == true) {
-                try {
-                  image = MemoryImage(
-                      base64Decode(photo!.substring(photo.indexOf(',') + 1)));
-                } catch (_) {}
-              } else if (photo != null && photo.isNotEmpty) {
-                image = NetworkImage(photo);
-              }
-              return Row(children: [
-                CircleAvatar(
-                    radius: 24,
-                    backgroundColor: p.brandSoft,
-                    backgroundImage: image,
-                    child: image == null
-                        ? Icon(Icons.person_outline, color: p.brand)
-                        : null),
-                const SizedBox(width: 13),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(profileSnapshot.data?.name ?? name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: p.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 3),
-                      Text(email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(color: p.textSecondary, fontSize: 11)),
-                    ])),
-                Icon(Icons.verified_rounded, color: p.success, size: 18),
-              ]);
-            },
-          );
+          final email = data != null && data.email.isNotEmpty
+              ? data.email
+              : context.tr('Google connected', 'Google đã kết nối');
+          final photo = data?.photo;
+          ImageProvider? image;
+          if (photo?.startsWith('data:image/') == true) {
+            try {
+              image = MemoryImage(
+                base64Decode(photo!.substring(photo.indexOf(',') + 1)),
+              );
+            } catch (_) {}
+          } else if (photo != null && photo.isNotEmpty) {
+            image = NetworkImage(photo);
+          }
+          return Row(children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: p.brandSoft,
+              backgroundImage: image,
+              child: image == null
+                  ? Icon(Icons.person_outline, color: p.brand)
+                  : null,
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.textSecondary, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.verified_rounded, color: p.success, size: 18),
+          ]);
         },
       ),
     );

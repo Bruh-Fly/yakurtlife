@@ -25,7 +25,6 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   final _picker = ImagePicker();
-  final _gemini = GeminiService();
   CameraController? _cameraController;
   String? _cameraError;
   bool _initializingCamera = false;
@@ -432,6 +431,7 @@ class _CameraScreenState extends State<CameraScreen>
   Future<void> _analyzeImage(File source) async {
     if (!mounted) return;
     final language = context.read<LanguageProvider>().code;
+    final gemini = context.read<GeminiService>();
 
     setState(() {
       _analyzing = true;
@@ -443,7 +443,7 @@ class _CameraScreenState extends State<CameraScreen>
       if (!mounted) return;
       setState(() => _status = 'Đang tính calo và dinh dưỡng...');
 
-      final result = await _gemini.analyzeFood(jpeg, language: language);
+      final result = await gemini.analyzeFood(jpeg, language: language);
 
       if (!mounted) return;
       setState(() => _analyzing = false);

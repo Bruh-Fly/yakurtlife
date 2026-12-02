@@ -375,9 +375,10 @@ class _ResultScreenState extends State<ResultScreen>
       if (reason == null || !mounted) return;
     }
 
+    final api = context.read<ApiClient>();
     setState(() => _feedbackSaving = true);
     try {
-      await ApiClient().submitFoodAnalysisFeedback(
+      await api.submitFoodAnalysisFeedback(
         analysisId: _result.analysisId!,
         accurate: accurate,
         reason: reason,

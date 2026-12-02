@@ -10,9 +10,11 @@ import 'device_features_service.dart';
 class RecipeService {
   static const _base = 'https://www.themealdb.com/api/json/v1/1';
   final http.Client _client;
-  final ApiClient _api = ApiClient();
+  final ApiClient _api;
   final Map<String, Future<Recipe>> _pendingTranslations = {};
-  RecipeService({http.Client? client}) : _client = client ?? http.Client();
+  RecipeService({http.Client? client, ApiClient? api})
+      : _client = client ?? http.Client(),
+        _api = api ?? ApiClient();
 
   void close() => _client.close();
 
