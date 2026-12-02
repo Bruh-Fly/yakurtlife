@@ -51,15 +51,15 @@ class RewardsScreen extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: 18),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.diamond_rounded,
-                        color: Color(0xFF278CE8),
+                        color: p.diamond,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         L10nHelpers.formatInt(context, app.diamonds),
-                        style: const TextStyle(
-                          color: Color(0xFF278CE8),
+                        style: TextStyle(
+                          color: p.diamond,
                           fontWeight: FontWeight.w800,
                           fontSize: 17,
                         ),
@@ -199,8 +199,8 @@ class _StreakHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 15),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFF0D8), Color(0xFFFFE3C5)],
+        gradient: LinearGradient(
+          colors: [p.streakSurfaceStart, p.streakSurfaceEnd],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -216,31 +216,35 @@ class _StreakHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      L10nHelpers.formatInt(context, streak),
-                      style: const TextStyle(
-                        fontSize: 55,
-                        height: 1,
-                        color: Color(0xFFEC782C),
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -2,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        L10nHelpers.formatInt(context, streak),
+                        style: TextStyle(
+                          fontSize: 55,
+                          height: 1,
+                          color: p.streak,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -2,
+                        ),
                       ),
                     ),
                     Text(
                       l10n.dayStreak,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
-                        color: Color(0xFF69432F),
+                        color: p.streakInk,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.local_fire_department_rounded,
-                size: 84,
-                color: Color(0xFFFFA43A),
+                size: 80,
+                color: p.streakAccent,
               ),
             ],
           ),
@@ -281,8 +285,8 @@ class _StreakHero extends StatelessWidget {
           const SizedBox(height: 11),
           Text(
             '${l10n.longestStreak}  ·  ${L10nHelpers.formatInt(context, longest)} ${l10n.daysUnit}',
-            style: const TextStyle(
-              color: Color(0xFF69432F),
+            style: TextStyle(
+              color: p.streakInk,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -327,76 +331,79 @@ class _MilestoneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: p.outline, width: 1.4),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.milestoneDays(target),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+    return Semantics(
+      label: '${l10n.milestoneDays(target)}: $streak / $target',
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(23),
+          border: Border.all(color: p.outline, width: 1.4),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.milestoneDays(target),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              Text('$streak/$target'),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 12,
-              color: const Color(0xFFFF9A34),
-              backgroundColor: p.surfaceRaised,
+                Text('$streak/$target'),
+              ],
             ),
-          ),
-          const SizedBox(height: 7),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final day in [0, (target / 2).round(), target])
-                Text(
-                  '$day',
-                  style: TextStyle(
-                    color: p.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 12,
+                color: p.streakAccent,
+                backgroundColor: p.surfaceRaised,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final day in [0, (target / 2).round(), target])
+                  Text(
+                    '$day',
+                    style: TextStyle(
+                      color: p.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.diamond_rounded,
+                  color: p.diamond,
+                  size: 17,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    l10n.reachTargetEarn(target, reward),
+                    style: TextStyle(
+                      color: p.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(
-                Icons.diamond_rounded,
-                color: Color(0xFF278CE8),
-                size: 17,
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  l10n.reachTargetEarn(target, reward),
-                  style: TextStyle(
-                    color: p.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -445,7 +452,7 @@ class _WeekActivity extends StatelessWidget {
                     Icons.local_fire_department_rounded,
                     size: 26,
                     color: loggedDays.contains(monday.add(Duration(days: i)))
-                        ? const Color(0xFFFF8D2C)
+                        ? p.streak
                         : p.outline,
                   ),
                   const SizedBox(height: 3),
@@ -457,7 +464,7 @@ class _WeekActivity extends StatelessWidget {
                         monday.add(Duration(days: i)),
                         today,
                       )
-                          ? const Color(0xFFEC782C)
+                          ? p.streak
                           : p.textSecondary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -497,14 +504,14 @@ class _ChestCard extends StatelessWidget {
         color: p.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: ready ? const Color(0xFF8CC5F1) : p.outline,
+          color: ready ? p.diamondBorder : p.outline,
           width: 1.4,
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x12000000),
+            color: p.scrim.withValues(alpha: 0.07),
             blurRadius: 4,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -514,12 +521,12 @@ class _ChestCard extends StatelessWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: ready ? const Color(0xFFE1F1FF) : p.surfaceRaised,
+              color: ready ? p.diamondSoft : p.surfaceRaised,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
               ready ? Icons.card_giftcard_rounded : Icons.lock_rounded,
-              color: ready ? const Color(0xFF268DEB) : p.textSecondary,
+              color: ready ? p.diamond : p.textSecondary,
               size: 30,
             ),
           ),
@@ -548,27 +555,31 @@ class _ChestCard extends StatelessWidget {
                 if (ready)
                   InkWell(
                     onTap: onClaim,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.diamond_rounded,
-                            size: 18,
-                            color: Color(0xFF278CE8),
-                          ),
-                          const SizedBox(width: 3),
-                          Flexible(
-                            child: Text(
-                              l10n.claim5Diamonds,
-                              style: const TextStyle(
-                                color: Color(0xFF1684E8),
-                                fontWeight: FontWeight.w800,
+                    borderRadius: BorderRadius.circular(8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.diamond_rounded,
+                              size: 18,
+                              color: p.diamond,
+                            ),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                l10n.claim5Diamonds,
+                                style: TextStyle(
+                                  color: p.diamond,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   )
@@ -576,8 +587,7 @@ class _ChestCard extends StatelessWidget {
                   Text(
                     claimed ? l10n.collected : l10n.locked,
                     style: TextStyle(
-                      color:
-                          claimed ? const Color(0xFF2790E8) : p.textSecondary,
+                      color: claimed ? p.diamond : p.textSecondary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -618,12 +628,12 @@ class _ShopCard extends StatelessWidget {
             width: 58,
             height: 58,
             decoration: BoxDecoration(
-              color: const Color(0xFFE3F0FF),
+              color: p.diamondSoft,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.shield_moon_rounded,
-              color: Color(0xFF348DE5),
+              color: p.diamond,
               size: 34,
             ),
           ),
@@ -652,15 +662,15 @@ class _ShopCard extends StatelessWidget {
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.diamond_rounded,
                       size: 18,
-                      color: Color(0xFF278CE8),
+                      color: p.diamond,
                     ),
                     Text(
                       ' 60 · ${l10n.owned} $inventory/2',
-                      style: const TextStyle(
-                        color: Color(0xFF1684E8),
+                      style: TextStyle(
+                        color: p.diamond,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -674,7 +684,8 @@ class _ShopCard extends StatelessWidget {
             onPressed: balance >= 60 && inventory < 2 ? onBuy : null,
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              backgroundColor: const Color(0xFF288FE8),
+              backgroundColor: p.diamond,
+              foregroundColor: p.onDiamond,
             ),
             child: Text(l10n.getAction),
           ),

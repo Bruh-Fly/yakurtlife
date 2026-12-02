@@ -127,7 +127,7 @@ class _CameraScreenState extends State<CameraScreen>
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
-      backgroundColor: p.textPrimary,
+      backgroundColor: p.cameraBackground,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -144,7 +144,7 @@ class _CameraScreenState extends State<CameraScreen>
           gradient: RadialGradient(
             center: Alignment.center,
             radius: 1.4,
-            colors: [p.brand.withValues(alpha: 0.22), Colors.black],
+            colors: [p.brand.withValues(alpha: 0.22), p.cameraBackground],
           ),
         ),
       );
@@ -152,6 +152,9 @@ class _CameraScreenState extends State<CameraScreen>
   Widget _buildBody(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
+    final onDark = p.cameraOnDark;
+    final onDarkMuted = onDark.withValues(alpha: 0.72);
+    final onDarkSubtle = onDark.withValues(alpha: 0.56);
     return Column(
       children: [
         Padding(
@@ -160,9 +163,13 @@ class _CameraScreenState extends State<CameraScreen>
             children: [
               IconButton(
                 tooltip: l10n.back,
-                icon: const Icon(
+                style: IconButton.styleFrom(
+                  backgroundColor: onDark.withValues(alpha: 0.12),
+                  foregroundColor: onDark,
+                ),
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white,
+                  color: onDark,
                 ),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -170,8 +177,8 @@ class _CameraScreenState extends State<CameraScreen>
                 child: Text(
                   l10n.cameraTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: onDark,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -223,7 +230,7 @@ class _CameraScreenState extends State<CameraScreen>
                           height: previewHeight,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: .06),
+                              color: onDark.withValues(alpha: .06),
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(
                                 color: p.brand.withValues(alpha: .55),
@@ -235,9 +242,9 @@ class _CameraScreenState extends State<CameraScreen>
                                 if (_cameraErrorKey == null)
                                   CircularProgressIndicator(color: p.brand)
                                 else
-                                  const Icon(
+                                  Icon(
                                     Icons.no_photography_outlined,
-                                    color: Colors.white54,
+                                    color: onDarkSubtle,
                                     size: 42,
                                   ),
                                 const SizedBox(height: 14),
@@ -253,8 +260,8 @@ class _CameraScreenState extends State<CameraScreen>
                                             _cameraErrorKey!,
                                           ),
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: onDarkMuted,
                                       fontSize: 13,
                                     ),
                                   ),
@@ -274,8 +281,8 @@ class _CameraScreenState extends State<CameraScreen>
                         child: Text(
                           l10n.cameraFrameHint,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white70,
+                          style: TextStyle(
+                            color: onDarkMuted,
                             fontSize: 13,
                           ),
                         ),
@@ -286,8 +293,8 @@ class _CameraScreenState extends State<CameraScreen>
                         child: Text(
                           l10n.cameraAiNote,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white54,
+                          style: TextStyle(
+                            color: onDarkSubtle,
                             fontSize: 11,
                           ),
                         ),
@@ -305,12 +312,14 @@ class _CameraScreenState extends State<CameraScreen>
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _sideBtn(
+                p,
                 Icons.photo_library_rounded,
                 l10n.cameraGallery,
                 _pickGallery,
               ),
               _captureBtn(p, l10n),
               _sideBtn(
+                p,
                 Icons.lightbulb_outline_rounded,
                 l10n.cameraTips,
                 _showTips,
@@ -346,39 +355,48 @@ class _CameraScreenState extends State<CameraScreen>
         ),
       );
 
-  Widget _sideBtn(IconData icon, String label, VoidCallback onTap) => Semantics(
-        button: true,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Column(
-            children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.09),
-                  shape: BoxShape.circle,
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.18)),
-                ),
-                child: Icon(icon, color: Colors.white70, size: 24),
+  Widget _sideBtn(
+    AppPalette p,
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) {
+    final onDark = p.cameraOnDark;
+    final onDarkMuted = onDark.withValues(alpha: 0.72);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: onDark.withValues(alpha: 0.09),
+                shape: BoxShape.circle,
+                border: Border.all(color: onDark.withValues(alpha: 0.18)),
               ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
-              ),
-            ],
-          ),
+              child: Icon(icon, color: onDarkMuted, size: 24),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(color: onDarkMuted, fontSize: 11),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _buildOverlay(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
+    final onDark = p.cameraOnDark;
     return Container(
-      color: Colors.black.withValues(alpha: 0.88),
+      color: p.scrim.withValues(alpha: 0.88),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -394,8 +412,8 @@ class _CameraScreenState extends State<CameraScreen>
           const SizedBox(height: 28),
           Text(
             l10n.cameraAnalyzing,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: onDark,
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
@@ -405,7 +423,10 @@ class _CameraScreenState extends State<CameraScreen>
             _calculatingStage
                 ? l10n.cameraCalculating
                 : l10n.cameraPreparingImage,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: TextStyle(
+              color: onDark.withValues(alpha: 0.72),
+              fontSize: 14,
+            ),
           ),
         ],
       ),

@@ -52,10 +52,16 @@ class TodayHeader extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          L10nHelpers.formatShortDate(context, selectedDate),
-                          style:
-                              TextStyle(color: p.textSecondary, fontSize: 12),
+                        Flexible(
+                          child: Text(
+                            L10nHelpers.formatShortDate(context, selectedDate),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: p.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 2),
                         Icon(
@@ -72,7 +78,7 @@ class TodayHeader extends StatelessWidget {
           ),
           _HeaderBadge(
             icon: Icons.local_fire_department_rounded,
-            color: const Color(0xFFFF8D2C),
+            color: p.streak,
             value: '$currentStreak',
             semanticLabel: '${l10n.dayStreak}: $currentStreak',
             onTap: () => Navigator.push(
@@ -83,9 +89,9 @@ class TodayHeader extends StatelessWidget {
           const SizedBox(width: 4),
           _HeaderBadge(
             icon: Icons.diamond_rounded,
-            color: const Color(0xFF278CE8),
+            color: p.diamond,
             value: '$diamonds',
-            valueColor: const Color(0xFF278CE8),
+            valueColor: p.diamond,
             semanticLabel: '${l10n.streakAndDiamonds}: $diamonds',
             onTap: () => Navigator.push(
               context,

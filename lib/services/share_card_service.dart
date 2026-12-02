@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/l10n.dart';
 import '../models/food_result.dart';
 import '../models/meal_entry.dart';
+import '../theme/app_theme.dart';
 import 'meal_image_service.dart';
 
 class ShareCardService {
@@ -18,11 +19,13 @@ class ShareCardService {
     required String imagePath,
   }) async {
     final l10n = context.l10n;
+    final palette = context.palette;
     final direction = Directionality.of(context);
     final serving = result.servingGrams == null
         ? result.serving
         : '${result.serving} · ${result.servingGrams!.round()} g';
     final file = await _render(
+      palette: palette,
       heading: result.name,
       subheading: serving,
       calories: result.calories,
@@ -58,12 +61,14 @@ class ShareCardService {
     String? imagePath,
   }) async {
     final l10n = context.l10n;
+    final palette = context.palette;
     final direction = Directionality.of(context);
     final calories = meals.fold<int>(0, (sum, meal) => sum + meal.calories);
     final protein = meals.fold<double>(0, (sum, meal) => sum + meal.protein);
     final carbs = meals.fold<double>(0, (sum, meal) => sum + meal.carbs);
     final fat = meals.fold<double>(0, (sum, meal) => sum + meal.fat);
     final file = await _render(
+      palette: palette,
       heading: title,
       subheading: meals.isEmpty
           ? l10n.shareFreshStart
@@ -100,12 +105,14 @@ class ShareCardService {
     required double weightChange,
   }) async {
     final l10n = context.l10n;
+    final palette = context.palette;
     final direction = Directionality.of(context);
     final dateStr = L10nHelpers.formatShortDate(context, date);
     final signedWeight =
         '${weightChange >= 0 ? '+' : ''}${L10nHelpers.formatDecimal(context, weightChange)}';
     final diff = (calories - goal).abs();
     final file = await _render(
+      palette: palette,
       heading: l10n.shareCelebrateHeading,
       subheading: l10n.shareSuccessSub(dateStr, activeDays),
       calories: calories,
@@ -133,6 +140,7 @@ class ShareCardService {
   }
 
   static Future<File> _render({
+    required AppPalette palette,
     required String heading,
     required String subheading,
     required int calories,
@@ -163,10 +171,14 @@ class ShareCardService {
     canvas.drawRect(
       bounds,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE3FFF7), Color(0xFFF8F7FF), Color(0xFFE6F6EE)],
+          colors: [
+            palette.shareGradientStart,
+            palette.shareGradientMid,
+            palette.shareGradientEnd,
+          ],
         ).createShader(bounds),
     );
     final card = RRect.fromRectAndRadius(
@@ -175,7 +187,7 @@ class ShareCardService {
     );
     canvas.drawRRect(
       card,
-      Paint()..color = Colors.white.withValues(alpha: .94),
+      Paint()..color = palette.surface.withValues(alpha: .94),
     );
 
     if (imagePath != null) {
@@ -214,6 +226,7 @@ class ShareCardService {
         '🥗',
         const Offset(465, 170),
         130,
+        color: palette.textPrimary,
         direction: direction,
       );
       _text(
@@ -221,7 +234,7 @@ class ShareCardService {
         defaultQuote,
         const Offset(130, 375),
         32,
-        color: const Color(0xFF64746F),
+        color: palette.textSecondary,
         maxWidth: 820,
         align: TextAlign.center,
         direction: direction,
@@ -234,6 +247,7 @@ class ShareCardService {
       heading,
       Offset(100, titleY),
       54,
+      color: palette.textPrimary,
       weight: FontWeight.w800,
       maxWidth: 880,
       align: startAlign,
@@ -244,7 +258,7 @@ class ShareCardService {
       subheading,
       Offset(100, titleY + 78),
       27,
-      color: const Color(0xFF65716E),
+      color: palette.textSecondary,
       maxWidth: 880,
       align: startAlign,
       direction: direction,
@@ -255,14 +269,14 @@ class ShareCardService {
         Rect.fromLTWH(94, kcalY, 892, 185),
         const Radius.circular(34),
       ),
-      Paint()..color = const Color(0xFF123D32),
+      Paint()..color = palette.shareBanner,
     );
     _text(
       canvas,
       '$calories',
       Offset(135, kcalY + 30),
       72,
-      color: Colors.white,
+      color: palette.shareOnBanner,
       weight: FontWeight.w800,
       maxWidth: 810,
       align: startAlign,
@@ -273,7 +287,7 @@ class ShareCardService {
       goal == null ? kcalLabel : (goalLine ?? kcalLabel),
       Offset(140, kcalY + 118),
       28,
-      color: const Color(0xFFC7E5DC),
+      color: palette.shareOnBannerMuted,
       maxWidth: 800,
       align: startAlign,
       direction: direction,
@@ -285,7 +299,7 @@ class ShareCardService {
         goalDiffLine,
         Offset(140, kcalY + 150),
         22,
-        color: const Color(0xFFC7E5DC),
+        color: palette.shareOnBannerMuted,
         maxWidth: 800,
         align: startAlign,
         direction: direction,
@@ -294,6 +308,7 @@ class ShareCardService {
       final macroY = kcalY + 220;
       _macro(
         canvas,
+        palette,
         proteinLabel.toUpperCase(),
         '${protein.toStringAsFixed(1)} g',
         Offset(110, macroY),
@@ -301,6 +316,7 @@ class ShareCardService {
       );
       _macro(
         canvas,
+        palette,
         carbsLabel.toUpperCase(),
         '${carbs.toStringAsFixed(1)} g',
         Offset(408, macroY),
@@ -308,6 +324,7 @@ class ShareCardService {
       );
       _macro(
         canvas,
+        palette,
         fatLabel.toUpperCase(),
         '${fat.toStringAsFixed(1)} g',
         Offset(706, macroY),
@@ -319,7 +336,7 @@ class ShareCardService {
           todaysPlateLabel,
           const Offset(110, 1110),
           22,
-          color: const Color(0xFF138E72),
+          color: palette.shareAccent,
           weight: FontWeight.w700,
           maxWidth: 850,
           align: startAlign,
@@ -331,7 +348,7 @@ class ShareCardService {
             '•  ${mealNames[i]}',
             Offset(112, 1148 + i * 40),
             24,
-            color: const Color(0xFF263A35),
+            color: palette.textPrimary,
             maxWidth: 820,
             align: startAlign,
             direction: direction,
@@ -344,7 +361,7 @@ class ShareCardService {
       footer,
       Offset(110, mealNames.isEmpty ? 1180 : 1280),
       21,
-      color: const Color(0xFF72817D),
+      color: palette.textSecondary,
       maxWidth: 850,
       align: startAlign,
       direction: direction,
@@ -381,6 +398,7 @@ class ShareCardService {
 
   static void _macro(
     Canvas canvas,
+    AppPalette palette,
     String label,
     String value,
     Offset origin,
@@ -393,7 +411,7 @@ class ShareCardService {
       value,
       origin,
       35,
-      color: const Color(0xFF123D32),
+      color: palette.textPrimary,
       weight: FontWeight.w700,
       maxWidth: 260,
       align: align,
@@ -404,7 +422,7 @@ class ShareCardService {
       label,
       origin.translate(0, 47),
       18,
-      color: const Color(0xFF72817D),
+      color: palette.textSecondary,
       weight: FontWeight.w600,
       maxWidth: 260,
       align: align,
@@ -417,7 +435,7 @@ class ShareCardService {
     String text,
     Offset offset,
     double fontSize, {
-    Color color = const Color(0xFF17221F),
+    required Color color,
     FontWeight weight = FontWeight.w500,
     double? maxWidth,
     TextAlign align = TextAlign.left,
@@ -428,17 +446,17 @@ class ShareCardService {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontSize: fontSize,
           color: color,
+          fontSize: fontSize,
           fontWeight: weight,
-          height: 1.2,
+          fontFamily: 'Inter',
         ),
       ),
       textDirection: direction,
       textAlign: align,
-      maxLines: 3,
+      maxLines: 2,
       ellipsis: '…',
-    )..layout(minWidth: align == TextAlign.left ? 0 : width, maxWidth: width);
+    )..layout(maxWidth: width);
     painter.paint(canvas, offset);
   }
 }

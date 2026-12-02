@@ -76,10 +76,13 @@ Future<Map<String, Set<String>>?> showRecipeFilterSheet(
                               avatar: Icon(
                                 RecipeConstants.filterIcon(option),
                                 size: 18,
-                                color: draft[group.key]?.contains(option) ??
-                                        false
-                                    ? sheet.palette.onBrand
-                                    : RecipeConstants.filterIconColor(option),
+                                color:
+                                    draft[group.key]?.contains(option) ?? false
+                                        ? sheet.palette.onBrand
+                                        : RecipeConstants.filterIconColor(
+                                            option,
+                                            sheet.palette,
+                                          ),
                               ),
                               label: Text(
                                 L10nHelpers.recipeTerm(l10n, option),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class RecipeConstants {
   RecipeConstants._();
 
@@ -84,35 +86,28 @@ class RecipeConstants {
         _ => Icons.restaurant_rounded,
       };
 
-  static Color filterIconColor(String option) => switch (option) {
-        'Breakfast' ||
-        'Dessert' ||
-        'Sweet' ||
-        'Christmas' =>
-          const Color(0xFFE59A22),
+  static Color filterIconColor(String option, AppPalette p) => switch (option) {
+        'Breakfast' || 'Dessert' || 'Sweet' || 'Christmas' => p.categoryWarm,
         'Lunch' ||
         'Dinner' ||
         'Meat' ||
         'Fish' ||
         'Pescatarian' =>
-          const Color(0xFFEF6C5B),
+          p.categoryCoral,
         'Vegan' ||
         'Vegetarian' ||
         'Vegetables' ||
         'Salad' ||
         'Clean Eating' ||
         'Detox' =>
-          const Color(0xFF42A879),
+          p.categoryGreen,
         'Low Carb' ||
         'Low Fat' ||
         'Sugar Free' ||
         'Gluten Free' ||
         'Lactose Free' =>
-          const Color(0xFF4B9DC7),
-        'High Protein' ||
-        'High Fiber' ||
-        'Ketogenic' =>
-          const Color(0xFF9270C9),
-        _ => const Color(0xFF68858B),
+          p.categoryBlue,
+        'High Protein' || 'High Fiber' || 'Ketogenic' => p.categoryPurple,
+        _ => p.categoryNeutral,
       };
 }

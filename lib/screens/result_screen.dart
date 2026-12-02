@@ -108,7 +108,7 @@ class _ResultScreenState extends State<ResultScreen>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black.withValues(alpha: .12),
+                          p.scrim.withValues(alpha: .12),
                           Colors.transparent,
                           p.background.withValues(alpha: .97),
                         ],
