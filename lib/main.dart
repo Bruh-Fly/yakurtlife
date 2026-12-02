@@ -1,20 +1,26 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'l10n/l10n.dart';
 import 'providers/app_provider.dart';
-import 'providers/lifestyle_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/lifestyle_provider.dart';
 import 'providers/theme_provider.dart';
-import 'screens/welcome_screen.dart';
 import 'screens/main_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/api_client.dart';
+import 'services/app_database.dart';
 import 'services/auth_service.dart';
 import 'services/gemini_service.dart';
 import 'services/health_connect_service.dart';
 import 'services/open_food_facts_service.dart';
 import 'services/recipe_service.dart';
+import 'services/storage_migration_service.dart';
+import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -25,9 +31,33 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  final appProvider = AppProvider();
+  AppDatabase? activeDb;
+  if (!kIsWeb) {
+    try {
+      final db = AppDatabase();
+      final prefs = await SharedPreferences.getInstance();
+      final migration = await StorageMigrationService.migrateIfNeeded(
+        db: db,
+        prefs: prefs,
+      );
+      if (migration.succeeded && !migration.fallbackToLegacy) {
+        activeDb = db;
+      } else {
+        await db.close();
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+            '[YakurtLife] Drift unavailable, falling back to legacy storage: $error');
+      }
+      activeDb = null;
+    }
+  }
+
+  final storageService = StorageService(db: activeDb);
+  final appProvider = AppProvider(storage: storageService);
   await appProvider.init();
-  final lifestyleProvider = LifestyleProvider();
+  final lifestyleProvider = LifestyleProvider(db: activeDb);
   await lifestyleProvider.init();
   final languageProvider = LanguageProvider();
   await languageProvider.init();
@@ -68,10 +98,14 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<AppDatabase?>.value(value: activeDb),
         Provider<ApiClient>.value(value: apiClient),
         Provider<AuthService>.value(value: authService),
         Provider<RecipeService>(
-          create: (context) => RecipeService(api: context.read<ApiClient>()),
+          create: (context) => RecipeService(
+            api: context.read<ApiClient>(),
+            db: activeDb,
+          ),
           dispose: (_, service) => service.close(),
         ),
         Provider<OpenFoodFactsService>(

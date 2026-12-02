@@ -5,6 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/user_profile.dart';
+import '../services/app_database.dart';
+import '../services/lifestyle_storage.dart';
+
+export '../services/lifestyle_storage.dart' show WeightRecordEntry;
 
 class ActivityEntry {
   const ActivityEntry({
@@ -64,6 +68,10 @@ class FastEntry {
 }
 
 class LifestyleProvider extends ChangeNotifier {
+  LifestyleProvider({AppDatabase? db, String accountUid = 'default'})
+      : _driftStore =
+            db == null ? null : LifestyleDriftStore(db, accountUid: accountUid);
+
   static const _waterGoalKey = 'caloai_life_water_goal';
   static const _waterDateKey = 'caloai_life_water_date';
   static const _waterAmountKey = 'caloai_life_water_amount';
@@ -87,6 +95,9 @@ class LifestyleProvider extends ChangeNotifier {
   static const _recipeTimeKey = 'caloai_life_recipe_time';
   static const _uuid = Uuid();
 
+  final LifestyleDriftStore? _driftStore;
+  String? _activeFastId;
+
   int waterGoalMl = 2000;
   int waterMl = 0;
   int stepGoal = 10000;
@@ -100,7 +111,7 @@ class LifestyleProvider extends ChangeNotifier {
   Set<String> favoriteRecipes = {};
   List<String> shoppingList = [];
   Set<String> checkedShoppingItems = {};
-  List<double> weightHistory = [];
+  List<WeightRecordEntry> weightEntries = [];
   double currentWeightKg = 70;
   double goalWeightKg = 65;
   double heightCm = 170;
@@ -114,6 +125,16 @@ class LifestyleProvider extends ChangeNotifier {
   String cookingLevel = 'beginner';
   String recipeDiet = 'No preference';
   String recipeCookingTime = 'Any time';
+
+  bool get usesDrift => _driftStore != null;
+  List<double> get weightHistory =>
+      weightEntries.map((entry) => entry.weightKg).toList(growable: false);
+
+  /// Only non-legacy weight entries with a known date are eligible for charts
+  /// and backend weight sync.
+  List<WeightRecordEntry> get datedWeightEntries => weightEntries
+      .where((entry) => !entry.isLegacy && entry.recordedOn != null)
+      .toList(growable: false);
 
   String get todayKey => _dateKey(DateTime.now());
   int get waterCups => (waterMl / 250).floor();
@@ -146,6 +167,38 @@ class LifestyleProvider extends ChangeNotifier {
     recipeDiet = prefs.getString(_recipeDietKey) ?? 'No preference';
     recipeCookingTime = prefs.getString(_recipeTimeKey) ?? 'Any time';
 
+    final drift = _driftStore;
+    if (drift != null) {
+      final snap = await drift.loadToday(todayKey);
+      waterMl = snap.waterMl;
+      steps = snap.steps;
+      mood = snap.mood;
+      note = snap.note;
+      fastStartedAt = snap.fastStartedAt;
+      _activeFastId = snap.activeFastId;
+      fastHistory = [
+        for (final f in snap.fastHistory)
+          FastEntry(startedAt: f.startedAt, endedAt: f.endedAt!),
+      ];
+      activities = [
+        for (final a in snap.activities)
+          ActivityEntry(
+            id: a.id,
+            name: a.name,
+            minutes: a.minutes,
+            calories: a.calories,
+            createdAt: a.createdAt,
+            distanceKm: a.distanceKm,
+            note: a.note,
+          ),
+      ];
+      weightEntries = snap.weightEntries;
+      favoriteRecipes = snap.favoriteRecipes;
+      shoppingList = snap.shoppingList;
+      checkedShoppingItems = snap.checkedShoppingItems;
+      return;
+    }
+
     final today = todayKey;
     waterMl = prefs.getString(_waterDateKey) == today
         ? (prefs.getInt(_waterAmountKey) ?? 0)
@@ -156,9 +209,11 @@ class LifestyleProvider extends ChangeNotifier {
 
     final noteJson = prefs.getString('caloai_life_note_$today');
     if (noteJson != null) {
-      final decoded = jsonDecode(noteJson) as Map<String, dynamic>;
-      mood = (decoded['mood'] as num?)?.toInt() ?? 0;
-      note = decoded['note'] as String? ?? '';
+      try {
+        final decoded = jsonDecode(noteJson) as Map<String, dynamic>;
+        mood = (decoded['mood'] as num?)?.toInt() ?? 0;
+        note = decoded['note'] as String? ?? '';
+      } catch (_) {}
     }
     final fastStart = prefs.getString(_fastStartKey);
     fastStartedAt = fastStart == null ? null : DateTime.tryParse(fastStart);
@@ -167,18 +222,53 @@ class LifestyleProvider extends ChangeNotifier {
     checkedShoppingItems =
         (prefs.getStringList(_shoppingCheckedKey) ?? []).toSet();
     activities = _readJsonList(
-        prefs.getStringList(_activitiesKey), ActivityEntry.fromJson);
-    fastHistory =
-        _readJsonList(prefs.getStringList(_fastHistoryKey), FastEntry.fromJson);
+      prefs.getStringList(_activitiesKey),
+      ActivityEntry.fromJson,
+    );
+    fastHistory = _readJsonList(
+      prefs.getStringList(_fastHistoryKey),
+      FastEntry.fromJson,
+    );
     final weights = prefs.getStringList(_weightsKey) ?? [];
-    weightHistory = weights.map(double.tryParse).whereType<double>().toList();
+    weightEntries = [
+      for (var i = 0; i < weights.length; i++)
+        if (double.tryParse(weights[i]) != null)
+          WeightRecordEntry(
+            id: 'legacy_weight_$i',
+            weightKg: double.parse(weights[i]),
+            recordedOn: null,
+            isLegacy: true,
+          ),
+    ];
   }
 
   Future<void> clearForSignOut() async {
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.clearAccountData();
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in prefs.getKeys().where(
+            (key) =>
+                key.startsWith('caloai_life_') ||
+                key.startsWith('caloai_life_note_'),
+          )) {
+        await prefs.remove(key);
+      }
+    }
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where((key) =>
-        key.startsWith('caloai_life_') ||
-        key.startsWith('caloai_life_note_'))) {
+    for (final key in const [
+      _waterGoalKey,
+      _stepGoalKey,
+      _fastGoalKey,
+      _weightNowKey,
+      _weightGoalKey,
+      _customActivitiesKey,
+      _recipeWelcomeKey,
+      _recipeLevelKey,
+      _recipeDietKey,
+      _recipeTimeKey,
+    ]) {
       await prefs.remove(key);
     }
     waterGoalMl = 2000;
@@ -187,6 +277,7 @@ class LifestyleProvider extends ChangeNotifier {
     steps = 0;
     fastGoalHours = 16;
     fastStartedAt = null;
+    _activeFastId = null;
     mood = 0;
     note = '';
     activities = [];
@@ -194,7 +285,7 @@ class LifestyleProvider extends ChangeNotifier {
     favoriteRecipes = {};
     shoppingList = [];
     checkedShoppingItems = {};
-    weightHistory = [];
+    weightEntries = [];
     currentWeightKg = 70;
     goalWeightKg = 65;
     customActivities = [];
@@ -205,19 +296,38 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addWater([int amountMl = 250]) async {
-    waterMl = (waterMl + amountMl.clamp(50, 1000)).clamp(0, 10000);
+  Future<void> _persistDaily() async {
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.upsertDaily(
+        dateKey: todayKey,
+        waterMl: waterMl,
+        steps: steps,
+        mood: mood,
+        note: note,
+      );
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_waterDateKey, todayKey);
     await prefs.setInt(_waterAmountKey, waterMl);
+    await prefs.setString(_stepsDateKey, todayKey);
+    await prefs.setInt(_stepsAmountKey, steps);
+    await prefs.setString(
+      'caloai_life_note_$todayKey',
+      jsonEncode({'mood': mood, 'note': note}),
+    );
+  }
+
+  Future<void> addWater([int amountMl = 250]) async {
+    waterMl = (waterMl + amountMl.clamp(50, 1000)).clamp(0, 10000);
+    await _persistDaily();
     notifyListeners();
   }
 
   Future<void> undoWater([int amountMl = 250]) async {
     waterMl = (waterMl - amountMl).clamp(0, 10000);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_waterDateKey, todayKey);
-    await prefs.setInt(_waterAmountKey, waterMl);
+    await _persistDaily();
     notifyListeners();
   }
 
@@ -230,17 +340,13 @@ class LifestyleProvider extends ChangeNotifier {
 
   Future<void> addSteps(int amount) async {
     steps = (steps + amount).clamp(0, 100000);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_stepsDateKey, todayKey);
-    await prefs.setInt(_stepsAmountKey, steps);
+    await _persistDaily();
     notifyListeners();
   }
 
   Future<void> setSteps(int amount) async {
     steps = amount.clamp(0, 100000);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_stepsDateKey, todayKey);
-    await prefs.setInt(_stepsAmountKey, steps);
+    await _persistDaily();
     notifyListeners();
   }
 
@@ -259,37 +365,49 @@ class LifestyleProvider extends ChangeNotifier {
     double? distanceKm,
     String note = '',
   }) async {
-    activities.insert(
-      0,
-      ActivityEntry(
-        id: _uuid.v4(),
-        name: name,
-        minutes: minutes,
-        calories: calories,
-        createdAt: DateTime.now(),
-        distanceKm: distanceKm,
-        note: note.trim(),
-      ),
+    final entry = ActivityEntry(
+      id: _uuid.v4(),
+      name: name,
+      minutes: minutes,
+      calories: calories,
+      createdAt: DateTime.now(),
+      distanceKm: distanceKm,
+      note: note.trim(),
     );
-    if (stepsToAdd > 0) steps += stepsToAdd;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      _activitiesKey,
-      activities.take(100).map((entry) => jsonEncode(entry.toJson())).toList(),
-    );
-    await prefs.setString(_stepsDateKey, todayKey);
-    await prefs.setInt(_stepsAmountKey, steps);
+    activities.insert(0, entry);
+    if (stepsToAdd > 0) {
+      steps = (steps + stepsToAdd).clamp(0, 100000);
+    }
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.insertActivity(
+        id: entry.id,
+        name: entry.name,
+        minutes: entry.minutes,
+        calories: entry.calories,
+        createdAt: entry.createdAt,
+        distanceKm: entry.distanceKm,
+        note: entry.note,
+      );
+      await _persistDaily();
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _activitiesKey,
+        activities
+            .take(100)
+            .map((value) => jsonEncode(value.toJson()))
+            .toList(),
+      );
+      await _persistDaily();
+    }
     notifyListeners();
   }
 
   Future<void> saveNote({required int mood, required String note}) async {
     this.mood = mood;
     this.note = note.trim();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'caloai_life_note_$todayKey',
-      jsonEncode({'mood': mood, 'note': this.note}),
-    );
+    await _persistDaily();
     notifyListeners();
   }
 
@@ -301,44 +419,90 @@ class LifestyleProvider extends ChangeNotifier {
   }
 
   Future<void> startFast({int? hours}) async {
-    if (hours != null) fastGoalHours = hours.clamp(8, 20);
-    fastStartedAt = DateTime.now();
+    if (hours != null) {
+      fastGoalHours = hours.clamp(8, 20);
+    }
+    final started = DateTime.now();
+    fastStartedAt = started;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_fastGoalKey, fastGoalHours);
-    await prefs.setString(_fastStartKey, fastStartedAt!.toIso8601String());
+    final drift = _driftStore;
+    if (drift != null) {
+      _activeFastId = 'fast_${started.toUtc().millisecondsSinceEpoch}';
+      await drift.startFast(
+        id: _activeFastId!,
+        startedAt: started,
+        goalHours: fastGoalHours,
+      );
+    } else {
+      await prefs.setString(_fastStartKey, started.toIso8601String());
+    }
     notifyListeners();
   }
 
   Future<FastEntry?> endFast() async {
     final started = fastStartedAt;
-    if (started == null) return null;
-    final entry = FastEntry(startedAt: started, endedAt: DateTime.now());
+    if (started == null) {
+      return null;
+    }
+    final ended = DateTime.now();
+    final entry = FastEntry(startedAt: started, endedAt: ended);
     fastHistory.insert(0, entry);
-    fastHistory = fastHistory.take(30).toList();
     fastStartedAt = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_fastStartKey);
-    await prefs.setStringList(
-      _fastHistoryKey,
-      fastHistory.map((value) => jsonEncode(value.toJson())).toList(),
-    );
+    final drift = _driftStore;
+    if (drift != null) {
+      final id =
+          _activeFastId ?? 'fast_${started.toUtc().millisecondsSinceEpoch}';
+      _activeFastId = null;
+      await drift.endFast(
+        id: id,
+        startedAt: started,
+        endedAt: ended,
+        goalHours: fastGoalHours,
+      );
+    } else {
+      fastHistory = fastHistory.take(30).toList();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_fastStartKey);
+      await prefs.setStringList(
+        _fastHistoryKey,
+        fastHistory.map((value) => jsonEncode(value.toJson())).toList(),
+      );
+    }
     notifyListeners();
     return entry;
   }
 
   Future<void> toggleFavorite(String recipeId) async {
-    if (!favoriteRecipes.add(recipeId)) favoriteRecipes.remove(recipeId);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_favoritesKey, favoriteRecipes.toList());
+    final added = favoriteRecipes.add(recipeId);
+    if (!added) {
+      favoriteRecipes.remove(recipeId);
+    }
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.setFavorite(recipeId, added);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_favoritesKey, favoriteRecipes.toList());
+    }
     notifyListeners();
   }
 
   Future<void> addShoppingItems(Iterable<String> items) async {
+    final added = <String>[];
     for (final item in items) {
-      if (!shoppingList.contains(item)) shoppingList.add(item);
+      if (!shoppingList.contains(item)) {
+        shoppingList.add(item);
+        added.add(item);
+      }
     }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_shoppingKey, shoppingList);
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.addShoppingItems(added);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_shoppingKey, shoppingList);
+    }
     notifyListeners();
   }
 
@@ -348,48 +512,87 @@ class LifestyleProvider extends ChangeNotifier {
     } else {
       checkedShoppingItems.remove(item);
     }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-        _shoppingCheckedKey, checkedShoppingItems.toList());
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.setShoppingChecked(item, checked);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _shoppingCheckedKey,
+        checkedShoppingItems.toList(),
+      );
+    }
     notifyListeners();
   }
 
   Future<void> removeCheckedShoppingItems() async {
     shoppingList.removeWhere(checkedShoppingItems.contains);
     checkedShoppingItems.clear();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_shoppingKey, shoppingList);
-    await prefs.remove(_shoppingCheckedKey);
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.removeCheckedShoppingItems();
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_shoppingKey, shoppingList);
+      await prefs.remove(_shoppingCheckedKey);
+    }
     notifyListeners();
   }
 
   Future<void> removeShoppingItem(String item) async {
     shoppingList.remove(item);
     checkedShoppingItems.remove(item);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_shoppingKey, shoppingList);
-    await prefs.setStringList(
-        _shoppingCheckedKey, checkedShoppingItems.toList());
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.removeShoppingItem(item);
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_shoppingKey, shoppingList);
+      await prefs.setStringList(
+        _shoppingCheckedKey,
+        checkedShoppingItems.toList(),
+      );
+    }
     notifyListeners();
   }
 
   Future<void> clearShoppingList() async {
     shoppingList.clear();
     checkedShoppingItems.clear();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_shoppingKey);
-    await prefs.remove(_shoppingCheckedKey);
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.clearShoppingList();
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_shoppingKey);
+      await prefs.remove(_shoppingCheckedKey);
+    }
     notifyListeners();
   }
 
-  Future<void> addWeight(double value) async {
-    weightHistory.insert(0, value);
-    weightHistory = weightHistory.take(60).toList();
+  Future<void> addWeight(double value, {String? note}) async {
+    final now = DateTime.now();
+    final entry = WeightRecordEntry(
+      id: _uuid.v4(),
+      weightKg: value,
+      recordedOn: DateTime(now.year, now.month, now.day),
+      isLegacy: false,
+      note: note,
+    );
+    weightEntries.insert(0, entry);
     currentWeightKg = value;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-        _weightsKey, weightHistory.map((v) => '$v').toList());
     await prefs.setDouble(_weightNowKey, currentWeightKg);
+    final drift = _driftStore;
+    if (drift != null) {
+      await drift.insertWeight(entry);
+    } else {
+      weightEntries = weightEntries.take(60).toList();
+      await prefs.setStringList(
+        _weightsKey,
+        weightEntries.map((v) => '${v.weightKg}').toList(),
+      );
+    }
     notifyListeners();
   }
 
@@ -403,15 +606,16 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> configureMeasurements(
-      {required double weight,
-      required double targetWeight,
-      required double height,
-      required int age,
-      required String sex,
-      required String activity,
-      required String goal,
-      required String rate}) async {
+  Future<void> configureMeasurements({
+    required double weight,
+    required double targetWeight,
+    required double height,
+    required int age,
+    required String sex,
+    required String activity,
+    required String goal,
+    required String rate,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     currentWeightKg = prefs.getDouble(_weightNowKey) ?? weight;
     goalWeightKg = prefs.getDouble(_weightGoalKey) ?? targetWeight;
@@ -450,8 +654,11 @@ class LifestyleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> finishRecipeOnboarding(String level,
-      {String diet = 'No preference', String time = 'Any time'}) async {
+  Future<void> finishRecipeOnboarding(
+    String level, {
+    String diet = 'No preference',
+    String time = 'Any time',
+  }) async {
     cookingLevel = level;
     recipeDiet = diet;
     recipeCookingTime = time;
@@ -471,7 +678,9 @@ class LifestyleProvider extends ChangeNotifier {
     List<String>? values,
     T Function(Map<String, dynamic>) parse,
   ) {
-    if (values == null) return [];
+    if (values == null) {
+      return [];
+    }
     return values
         .map((value) {
           try {

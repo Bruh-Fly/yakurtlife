@@ -1,8 +1,11 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/recipe.dart';
 import 'api_client.dart';
+import 'app_database.dart';
 import 'device_features_service.dart';
 
 /// Uses TheMealDB's free development key. Keep this service replaceable so a
@@ -11,10 +14,13 @@ class RecipeService {
   static const _base = 'https://www.themealdb.com/api/json/v1/1';
   final http.Client _client;
   final ApiClient _api;
+  final AppDatabase? _db;
   final Map<String, Future<Recipe>> _pendingTranslations = {};
-  RecipeService({http.Client? client, ApiClient? api})
+
+  RecipeService({http.Client? client, ApiClient? api, AppDatabase? db})
       : _client = client ?? http.Client(),
-        _api = api ?? ApiClient();
+        _api = api ?? ApiClient(),
+        _db = db;
 
   void close() => _client.close();
 
@@ -38,8 +44,10 @@ class RecipeService {
     return _recipes(json);
   }
 
-  Future<List<Recipe>> byCategory(String category,
-      {bool forceRefresh = false}) async {
+  Future<List<Recipe>> byCategory(
+    String category, {
+    bool forceRefresh = false,
+  }) async {
     final json =
         await _get('/filter.php', {'c': category}, forceRefresh: forceRefresh);
     return _recipes(json);
@@ -57,30 +65,25 @@ class RecipeService {
     List<Recipe> recipes,
     String language,
   ) async {
-    if (language == 'en' || recipes.isEmpty) return recipes;
-    final prefs = await SharedPreferences.getInstance();
-    final cacheKeys = {
-      for (final recipe in recipes)
-        recipe.id: 'yakurtlife_recipe_title_v2_${language}_${recipe.id}',
-    };
+    if (language == 'en' || recipes.isEmpty) {
+      return recipes;
+    }
     final translations = <String, Map<String, dynamic>>{};
     final pending = <Recipe>[];
+
     for (final recipe in recipes) {
-      final cached = prefs.getString(cacheKeys[recipe.id]!);
+      final cached = await _readTranslation(
+        recipeId: recipe.id,
+        language: language,
+        kind: 'title',
+      );
       if (cached == null) {
         pending.add(recipe);
-        continue;
-      }
-      try {
-        translations[recipe.id] = jsonDecode(cached) as Map<String, dynamic>;
-      } catch (_) {
-        await prefs.remove(cacheKeys[recipe.id]!);
-        pending.add(recipe);
+      } else {
+        translations[recipe.id] = cached;
       }
     }
 
-    // Prefer Android's on-device translator so every recipe gets the same
-    // translation behavior without a billable/network request per item.
     if (pending.isNotEmpty) {
       try {
         for (var start = 0; start < pending.length; start += 30) {
@@ -103,13 +106,16 @@ class RecipeService {
               'category': localized[i * 2 + 1],
             };
             translations[recipe.id] = translation;
-            await prefs.setString(
-                cacheKeys[recipe.id]!, jsonEncode(translation));
+            await _writeTranslation(
+              recipeId: recipe.id,
+              language: language,
+              kind: 'title',
+              payload: translation,
+            );
           }
         }
       } catch (_) {
-        // Unsupported platforms/languages and model download failures use the
-        // existing server translation as a fallback.
+        // Unsupported platforms/languages fall back to backend translation.
       }
     }
 
@@ -131,15 +137,22 @@ class RecipeService {
               },
           ],
         );
+        final batchIds = {for (final recipe in batch) recipe.id};
         for (final value in result) {
           final translation = value as Map<String, dynamic>;
           final id = translation['id'] as String?;
-          if (id == null || !cacheKeys.containsKey(id)) continue;
+          if (id == null || !batchIds.contains(id)) {
+            continue;
+          }
           translations[id] = translation;
-          await prefs.setString(cacheKeys[id]!, jsonEncode(translation));
+          await _writeTranslation(
+            recipeId: id,
+            language: language,
+            kind: 'title',
+            payload: translation,
+          );
         }
       } catch (_) {
-        // Keep source names in place when the translation service is unavailable.
         break;
       }
     }
@@ -156,28 +169,27 @@ class RecipeService {
   }
 
   Future<Recipe> localized(Recipe recipe, String language) {
-    if (language == 'en' || recipe.id.isEmpty) return Future.value(recipe);
+    if (language == 'en' || recipe.id.isEmpty) {
+      return Future.value(recipe);
+    }
     final requestKey = '$language:${recipe.id}';
     final pending = _pendingTranslations[requestKey];
-    if (pending != null) return pending;
+    if (pending != null) {
+      return pending;
+    }
     final request = _localizedUncached(recipe, language);
     _pendingTranslations[requestKey] = request;
     return request.whenComplete(() => _pendingTranslations.remove(requestKey));
   }
 
   Future<Recipe> _localizedUncached(Recipe recipe, String language) async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'yakurtlife_recipe_v2_${recipe.id}_$language';
-    final cached = prefs.getString(key);
+    final cached = await _readTranslation(
+      recipeId: recipe.id,
+      language: language,
+      kind: 'detail',
+    );
     if (cached != null) {
-      try {
-        return _translatedCopy(
-          recipe,
-          jsonDecode(cached) as Map<String, dynamic>,
-        );
-      } catch (_) {
-        await prefs.remove(key);
-      }
+      return _translatedCopy(recipe, cached);
     }
     try {
       final sourceIngredients = recipe.ingredients;
@@ -211,7 +223,12 @@ class RecipeService {
           ],
           'tags': values.sublist(offset + sourceIngredients.length * 2),
         };
-        await prefs.setString(key, jsonEncode(translated));
+        await _writeTranslation(
+          recipeId: recipe.id,
+          language: language,
+          kind: 'detail',
+          payload: translated,
+        );
         return _translatedCopy(recipe, translated);
       } catch (_) {
         // Fall back to the server for unsupported device languages/platforms.
@@ -228,12 +245,77 @@ class RecipeService {
         ],
         'tags': recipe.tags,
       });
-      await prefs.setString(key, jsonEncode(translated));
+      await _writeTranslation(
+        recipeId: recipe.id,
+        language: language,
+        kind: 'detail',
+        payload: translated,
+      );
       return _translatedCopy(recipe, translated);
     } catch (_) {
-      // Keep the source recipe readable when translation service is unavailable.
       return recipe;
     }
+  }
+
+  Future<Map<String, dynamic>?> _readTranslation({
+    required String recipeId,
+    required String language,
+    required String kind,
+  }) async {
+    final db = _db;
+    if (db != null) {
+      final raw = await db.readRecipeTranslation(
+        recipeId: recipeId,
+        language: language,
+        kind: kind,
+      );
+      if (raw == null) {
+        return null;
+      }
+      try {
+        return jsonDecode(raw) as Map<String, dynamic>;
+      } catch (_) {
+        return null;
+      }
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final key = kind == 'title'
+        ? 'yakurtlife_recipe_title_v2_${language}_$recipeId'
+        : 'yakurtlife_recipe_v2_${recipeId}_$language';
+    final raw = prefs.getString(key);
+    if (raw == null) {
+      return null;
+    }
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      await prefs.remove(key);
+      return null;
+    }
+  }
+
+  Future<void> _writeTranslation({
+    required String recipeId,
+    required String language,
+    required String kind,
+    required Map<String, dynamic> payload,
+  }) async {
+    final encoded = jsonEncode(payload);
+    final db = _db;
+    if (db != null) {
+      await db.writeRecipeTranslation(
+        recipeId: recipeId,
+        language: language,
+        kind: kind,
+        payloadJson: encoded,
+      );
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final key = kind == 'title'
+        ? 'yakurtlife_recipe_title_v2_${language}_$recipeId'
+        : 'yakurtlife_recipe_v2_${recipeId}_$language';
+    await prefs.setString(key, encoded);
   }
 
   Recipe _translatedCopy(Recipe recipe, Map<String, dynamic> json) {
@@ -256,14 +338,49 @@ class RecipeService {
     );
   }
 
-  Future<Map<String, dynamic>> _get(String path, Map<String, String> params,
-      {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> _get(
+    String path,
+    Map<String, String> params, {
+    bool forceRefresh = false,
+  }) async {
     final uri = Uri.parse('$_base$path').replace(queryParameters: params);
+    final cacheKey = Uri.encodeComponent(uri.toString());
+    final db = _db;
+
+    if (db != null) {
+      if (!forceRefresh) {
+        final valid = await db.readValidRecipeCache(cacheKey);
+        if (valid != null) {
+          try {
+            return jsonDecode(valid.payloadJson) as Map<String, dynamic>;
+          } catch (_) {}
+        }
+      }
+      try {
+        final response =
+            await _client.get(uri).timeout(const Duration(seconds: 15));
+        if (response.statusCode != 200) {
+          throw const RecipeApiException('Recipe service is unavailable.');
+        }
+        await db.writeRecipeCache(
+          cacheKey: cacheKey,
+          payloadJson: response.body,
+        );
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      } catch (_) {
+        final stale =
+            await db.readValidRecipeCache(cacheKey, allowExpired: true);
+        if (stale != null) {
+          return jsonDecode(stale.payloadJson) as Map<String, dynamic>;
+        }
+        rethrow;
+      }
+    }
+
     final prefs = await SharedPreferences.getInstance();
-    final cacheKey =
-        'caloai_recipe_cache_${Uri.encodeComponent(uri.toString())}';
-    final cached = prefs.getString(cacheKey);
-    final cachedAt = prefs.getInt('${cacheKey}_time');
+    final prefKey = 'caloai_recipe_cache_$cacheKey';
+    final cached = prefs.getString(prefKey);
+    final cachedAt = prefs.getInt('${prefKey}_time');
     if (!forceRefresh &&
         cached != null &&
         cachedAt != null &&
@@ -277,14 +394,16 @@ class RecipeService {
       if (response.statusCode != 200) {
         throw const RecipeApiException('Recipe service is unavailable.');
       }
-      await prefs.setString(cacheKey, response.body);
+      await prefs.setString(prefKey, response.body);
       await prefs.setInt(
-        '${cacheKey}_time',
+        '${prefKey}_time',
         DateTime.now().millisecondsSinceEpoch,
       );
       return jsonDecode(response.body) as Map<String, dynamic>;
     } catch (_) {
-      if (cached != null) return jsonDecode(cached) as Map<String, dynamic>;
+      if (cached != null) {
+        return jsonDecode(cached) as Map<String, dynamic>;
+      }
       rethrow;
     }
   }
