@@ -17,19 +17,45 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _index = 0;
 
-  static const _screens = <Widget>[
-    TodayScreen(),
-    RecipesScreen(),
-    ProfileScreen(),
-    ProScreen(),
+  // Lazily instantiate tabs on first visit to avoid eager network calls at startup.
+  final List<Widget?> _tabs = <Widget?>[
+    const TodayScreen(),
+    null,
+    null,
+    null,
   ];
+
+  Widget _tabAt(int index) {
+    final existing = _tabs[index];
+    if (existing != null) {
+      return existing;
+    }
+    return const SizedBox.shrink();
+  }
+
+  void _selectTab(int index) {
+    if (_tabs[index] == null) {
+      _tabs[index] = switch (index) {
+        0 => const TodayScreen(),
+        1 => const RecipesScreen(),
+        2 => const ProfileScreen(),
+        _ => const ProScreen(),
+      };
+    }
+    setState(() => _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
       backgroundColor: p.background,
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var i = 0; i < _tabs.length; i++) _tabAt(i),
+        ],
+      ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: p.surface,
@@ -53,7 +79,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (index) => setState(() => _index = index),
+          onDestinationSelected: _selectTab,
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.bookmark_border),

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -60,10 +61,23 @@ class RecipeTile extends StatelessWidget {
                                   style: TextStyle(fontSize: 36),
                                 ),
                               )
-                            : Image.network(
-                                recipe.thumbnail,
+                            : CachedNetworkImage(
+                                imageUrl: recipe.thumbnail,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Center(
+                                memCacheWidth: (imageWidth *
+                                        MediaQuery.devicePixelRatioOf(context))
+                                    .round()
+                                    .clamp(160, 480),
+                                placeholder: (_, __) => ColoredBox(
+                                  color: p.surfaceRaised,
+                                  child: const Center(
+                                    child: Text(
+                                      '🍲',
+                                      style: TextStyle(fontSize: 30),
+                                    ),
+                                  ),
+                                ),
+                                errorWidget: (_, __, ___) => const Center(
                                   child: Text(
                                     '🍲',
                                     style: TextStyle(fontSize: 34),

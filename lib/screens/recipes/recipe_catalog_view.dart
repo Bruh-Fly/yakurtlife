@@ -67,81 +67,91 @@ class RecipeCatalogView extends StatelessWidget {
           ),
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
-              sliver: SliverList.list(
-                children: [
-                  _CatalogHeader(
-                    hasActiveFilters: hasActiveFilters,
-                    shoppingCount: life.shoppingList.length,
-                    onOpenFilters: onOpenFilters,
-                    onOpenShopping: onOpenShopping,
-                  ),
-                  TextField(
-                    controller: searchController,
-                    decoration: InputDecoration(
-                      hintText: l10n.searchRecipesHint,
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: p.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        borderSide: BorderSide.none,
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _CatalogHeader(
+                      hasActiveFilters: hasActiveFilters,
+                      shoppingCount: life.shoppingList.length,
+                      onOpenFilters: onOpenFilters,
+                      onOpenShopping: onOpenShopping,
+                    ),
+                    TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: l10n.searchRecipesHint,
+                        prefixIcon: const Icon(Icons.search),
+                        filled: true,
+                        fillColor: p.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      onChanged: onSearchChanged,
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed:
+                          generatingFromPhoto ? null : onGenerateFromPhoto,
+                      icon: generatingFromPhoto
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.document_scanner_outlined),
+                      label: Text(l10n.findRecipesFromPhoto),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                     ),
-                    onChanged: onSearchChanged,
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: generatingFromPhoto ? null : onGenerateFromPhoto,
-                    icon: generatingFromPhoto
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.document_scanner_outlined),
-                    label: Text(l10n.findRecipesFromPhoto),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                    const SizedBox(height: 14),
+                    _DiscoverFavoritesTabs(
+                      favorites: favorites,
+                      onDiscover: onSelectDiscover,
+                      onFavorites: onSelectFavorites,
+                    ),
+                    if (!favorites && searchController.text.isEmpty)
+                      _DiscoverySection(
+                        area: area,
+                        onSelectCategory: onSelectCategory,
                       ),
+                    const SizedBox(height: 20),
+                    Text(
+                      favorites
+                          ? l10n.myFavorites
+                          : searchController.text.isEmpty
+                              ? l10n.recipesFromCountry(
+                                  L10nHelpers.countryName(l10n, area),
+                                )
+                              : l10n.searchResults,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  _DiscoverFavoritesTabs(
-                    favorites: favorites,
-                    onDiscover: onSelectDiscover,
-                    onFavorites: onSelectFavorites,
-                  ),
-                  if (!favorites && searchController.text.isEmpty)
-                    _DiscoverySection(
-                      area: area,
-                      onSelectCategory: onSelectCategory,
-                    ),
-                  const SizedBox(height: 20),
-                  Text(
-                    favorites
-                        ? l10n.myFavorites
-                        : searchController.text.isEmpty
-                            ? l10n.recipesFromCountry(
-                                L10nHelpers.countryName(l10n, area),
-                              )
-                            : l10n.searchResults,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 10),
-                  ..._buildBody(context),
-                  const SizedBox(height: 15),
-                  Text(
-                    l10n.themealdbFooter,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: p.textSecondary, fontSize: 10),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: _buildBodySliver(context),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 15, 20, 110),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  l10n.themealdbFooter,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: p.textSecondary, fontSize: 10),
+                ),
               ),
             ),
           ],
@@ -150,12 +160,12 @@ class RecipeCatalogView extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildBody(BuildContext context) {
+  Widget _buildBodySliver(BuildContext context) {
     final p = context.palette;
     final l10n = context.l10n;
     if (error.isNotEmpty) {
-      return [
-        Center(
+      return SliverToBoxAdapter(
+        child: Center(
           child: Column(
             children: [
               Text(error, style: TextStyle(color: p.textSecondary)),
@@ -163,19 +173,19 @@ class RecipeCatalogView extends StatelessWidget {
             ],
           ),
         ),
-      ];
+      );
     }
     if (loading) {
-      return const [
-        Padding(
+      return const SliverToBoxAdapter(
+        child: Padding(
           padding: EdgeInsets.all(28),
           child: Center(child: CircularProgressIndicator()),
         ),
-      ];
+      );
     }
     if (shown.isEmpty) {
-      return [
-        Padding(
+      return SliverToBoxAdapter(
+        child: Padding(
           padding: const EdgeInsets.all(25),
           child: Center(
             child: Text(
@@ -184,18 +194,22 @@ class RecipeCatalogView extends StatelessWidget {
             ),
           ),
         ),
-      ];
+      );
     }
-    return [
-      for (final recipe in shown)
-        RecipeTile(
+    return SliverList.builder(
+      itemCount: shown.length,
+      itemBuilder: (context, index) {
+        final recipe = shown[index];
+        return RecipeTile(
+          key: ValueKey(recipe.id),
           recipe: recipe,
           fallbackArea: area,
           isFavorite: life.favoriteRecipes.contains(recipe.id),
           onTap: () => onOpenRecipe(recipe),
           onToggleFavorite: () => life.toggleFavorite(recipe.id),
-        ),
-    ];
+        );
+      },
+    );
   }
 }
 

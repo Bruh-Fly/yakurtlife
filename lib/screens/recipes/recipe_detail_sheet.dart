@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -117,12 +118,18 @@ class _RecipeDetailBody extends StatelessWidget {
               if (recipe.thumbnail.isNotEmpty)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(18),
-                  child: Image.network(
-                    recipe.thumbnail,
+                  child: CachedNetworkImage(
+                    imageUrl: recipe.thumbnail,
                     width: double.infinity,
                     height: 210,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox(height: 70),
+                    memCacheWidth: 900,
+                    placeholder: (_, __) => Container(
+                      width: double.infinity,
+                      height: 210,
+                      color: p.surfaceRaised,
+                    ),
+                    errorWidget: (_, __, ___) => const SizedBox(height: 70),
                   ),
                 ),
               const SizedBox(height: 16),
