@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/l10n.dart';
+import '../../providers/app_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/guest_sign_in_dialog.dart';
+import '../../widgets/motion_widgets.dart';
 import '../history_screen.dart';
 import '../nutrition_screens.dart';
 import '../rewards_screen.dart';
@@ -81,10 +85,7 @@ class TodayHeader extends StatelessWidget {
             color: p.streak,
             value: '$currentStreak',
             semanticLabel: '${l10n.dayStreak}: $currentStreak',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
-            ),
+            onTap: () => _openRewards(context),
           ),
           const SizedBox(width: 4),
           _HeaderBadge(
@@ -93,10 +94,7 @@ class TodayHeader extends StatelessWidget {
             value: '$diamonds',
             valueColor: p.diamond,
             semanticLabel: '${l10n.streakAndDiamonds}: $diamonds',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
-            ),
+            onTap: () => _openRewards(context),
           ),
           IconButton(
             tooltip: l10n.history,
@@ -108,6 +106,20 @@ class TodayHeader extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _openRewards(BuildContext context) {
+    if (context.read<AppProvider>().isGuestMode) {
+      showGuestSignInDialog(
+        context,
+        featureName: context.l10n.guestFeatureRewards,
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const RewardsScreen()),
     );
   }
 }
@@ -298,7 +310,7 @@ class TodaySummaryCard extends StatelessWidget {
                 SizedBox(
                   width: 112,
                   height: 112,
-                  child: CircularProgressIndicator(
+                  child: AnimatedProgressRing(
                     value: progress,
                     strokeWidth: 9,
                     backgroundColor: p.surfaceRaised,
@@ -423,14 +435,12 @@ class _SummaryMacro extends StatelessWidget {
               style: TextStyle(color: p.textSecondary, fontSize: 11),
             ),
             const SizedBox(height: 7),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 7,
-                color: color,
-                backgroundColor: p.surfaceRaised,
-              ),
+            AnimatedProgressBar(
+              value: progress,
+              minHeight: 7,
+              borderRadius: 8,
+              color: color,
+              backgroundColor: p.surfaceRaised,
             ),
             const SizedBox(height: 5),
             FittedBox(

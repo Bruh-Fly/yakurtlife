@@ -41,6 +41,8 @@ class _ResultScreenState extends State<ResultScreen>
   bool _feedbackSubmitted = false;
   late String _mealType = widget.mealType ?? _suggestMealType();
 
+  bool _animationStarted = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +53,19 @@ class _ResultScreenState extends State<ResultScreen>
     _calorieCount = IntTween(begin: 0, end: _result.calories).animate(
       CurvedAnimation(parent: _countController, curve: Curves.easeOutCubic),
     );
-    _countController.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_animationStarted) {
+      _animationStarted = true;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _countController.value = 1.0;
+      } else {
+        _countController.forward();
+      }
+    }
   }
 
   @override

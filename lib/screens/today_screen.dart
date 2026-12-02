@@ -7,7 +7,9 @@ import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/sync_queue_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import '../widgets/meal_card.dart';
+import '../widgets/motion_widgets.dart';
 import 'day_summary_screen.dart';
 import 'today/today_dialogs.dart';
 import 'today/today_lifestyle_section.dart';
@@ -24,6 +26,7 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   late DateTime _selectedDate = _day(DateTime.now());
+  bool _guestBannerDismissed = false;
 
   static DateTime _day(DateTime date) =>
       DateTime(date.year, date.month, date.day);
@@ -43,6 +46,8 @@ class _TodayScreenState extends State<TodayScreen> {
         final remaining = (provider.calorieGoal - calories).clamp(0, 99999);
         final isToday = _selectedDate == _day(DateTime.now());
         final burned = isToday ? life.activityCaloriesToday : 0;
+        final switchDuration =
+            motionDuration(context, const Duration(milliseconds: 220));
 
         return SafeArea(
           bottom: false,
@@ -64,28 +69,41 @@ class _TodayScreenState extends State<TodayScreen> {
                     onPickDate: _pickDate,
                   ),
                 ),
+                if (provider.isGuestMode && !_guestBannerDismissed)
+                  SliverToBoxAdapter(
+                    child: GuestBackupBanner(
+                      onDismiss: () =>
+                          setState(() => _guestBannerDismissed = true),
+                    ),
+                  ),
                 const SliverToBoxAdapter(child: TodaySyncBanner()),
                 SliverToBoxAdapter(
-                  child: TodaySummaryCard(
-                    selectedDate: _selectedDate,
-                    calories: calories,
-                    calorieGoal: provider.calorieGoal,
-                    remaining: remaining,
-                    burned: burned,
-                    carbs: carbs,
-                    carbsGoal: provider.carbsGoal,
-                    protein: protein,
-                    proteinGoal: provider.proteinGoal,
-                    fat: fat,
-                    fatGoal: provider.fatGoal,
-                    onOpenSummary: () => _openDaySummary(context),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: TodayNutritionSection(
-                    selectedDate: _selectedDate,
-                    meals: meals,
-                    calorieGoal: provider.calorieGoal,
+                  child: AnimatedSwitcher(
+                    duration: switchDuration,
+                    child: Column(
+                      key: ValueKey(_selectedDate.toIso8601String()),
+                      children: [
+                        TodaySummaryCard(
+                          selectedDate: _selectedDate,
+                          calories: calories,
+                          calorieGoal: provider.calorieGoal,
+                          remaining: remaining,
+                          burned: burned,
+                          carbs: carbs,
+                          carbsGoal: provider.carbsGoal,
+                          protein: protein,
+                          proteinGoal: provider.proteinGoal,
+                          fat: fat,
+                          fatGoal: provider.fatGoal,
+                          onOpenSummary: () => _openDaySummary(context),
+                        ),
+                        TodayNutritionSection(
+                          selectedDate: _selectedDate,
+                          meals: meals,
+                          calorieGoal: provider.calorieGoal,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -142,6 +160,11 @@ class _TodayScreenState extends State<TodayScreen> {
     AppProvider provider,
     LifestyleProvider life,
   ) async {
+    if (provider.isGuestMode) {
+      await provider.reloadFromLocal();
+      await life.init();
+      return;
+    }
     final queue = context.read<SyncQueueService?>();
     if (queue != null) {
       await queue.flush(forceDue: true);

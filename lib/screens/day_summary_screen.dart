@@ -8,6 +8,7 @@ import '../providers/app_provider.dart';
 import '../providers/lifestyle_provider.dart';
 import '../services/share_card_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
 import 'camera_screen.dart';
 import 'track_food_screen.dart';
 
@@ -67,12 +68,21 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
               ),
               const SizedBox(height: 12),
               InkWell(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => CameraScreen(mealType: _meal),
-                  ),
-                ),
+                onTap: () {
+                  if (app.isGuestMode) {
+                    showGuestSignInDialog(
+                      context,
+                      featureName: l10n.guestFeatureAiScan,
+                    );
+                    return;
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => CameraScreen(mealType: _meal),
+                    ),
+                  );
+                },
                 borderRadius: BorderRadius.circular(22),
                 child: Container(
                   height: 190,
@@ -200,21 +210,23 @@ class _DaySummaryScreenState extends State<DaySummaryScreen> {
                     children: [
                       Row(
                         children: [
-                          if (m.imagePath != null)
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Image.file(
-                                File(m.imagePath!),
-                                width: 76,
-                                height: 76,
-                                fit: BoxFit.cover,
-                                cacheWidth: 200,
-                                errorBuilder: (_, __, ___) =>
-                                    _smallEmojiFallback(p, m.name),
-                              ),
-                            )
-                          else
-                            _smallEmojiFallback(p, m.name),
+                          Hero(
+                            tag: 'meal_thumb_${m.id}',
+                            child: m.imagePath != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Image.file(
+                                      File(m.imagePath!),
+                                      width: 76,
+                                      height: 76,
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 200,
+                                      errorBuilder: (_, __, ___) =>
+                                          _smallEmojiFallback(p, m.name),
+                                    ),
+                                  )
+                                : _smallEmojiFallback(p, m.name),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

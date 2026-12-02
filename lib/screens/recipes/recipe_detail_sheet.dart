@@ -116,20 +116,23 @@ class _RecipeDetailBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (recipe.thumbnail.isNotEmpty)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: CachedNetworkImage(
-                    imageUrl: recipe.thumbnail,
-                    width: double.infinity,
-                    height: 210,
-                    fit: BoxFit.cover,
-                    memCacheWidth: 900,
-                    placeholder: (_, __) => Container(
+                Hero(
+                  tag: 'recipe_thumb_${recipe.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: CachedNetworkImage(
+                      imageUrl: recipe.thumbnail,
                       width: double.infinity,
                       height: 210,
-                      color: p.surfaceRaised,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 900,
+                      placeholder: (_, __) => Container(
+                        width: double.infinity,
+                        height: 210,
+                        color: p.surfaceRaised,
+                      ),
+                      errorWidget: (_, __, ___) => const SizedBox(height: 70),
                     ),
-                    errorWidget: (_, __, ___) => const SizedBox(height: 70),
                   ),
                 ),
               const SizedBox(height: 16),

@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/skeleton_loader.dart';
 import 'recipe_tile.dart';
 
 class RecipeCatalogView extends StatelessWidget {
@@ -178,8 +179,8 @@ class RecipeCatalogView extends StatelessWidget {
     if (loading) {
       return const SliverToBoxAdapter(
         child: Padding(
-          padding: EdgeInsets.all(28),
-          child: Center(child: CircularProgressIndicator()),
+          padding: EdgeInsets.only(top: 8),
+          child: RecipeListSkeleton(),
         ),
       );
     }

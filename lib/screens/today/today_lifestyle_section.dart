@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/motion_widgets.dart';
 import '../fasting_screen.dart';
 
 export 'today_mood_card.dart';
@@ -185,10 +186,10 @@ class WaterCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LinearProgressIndicator(
+                AnimatedProgressBar(
                   value: life.waterProgress,
                   minHeight: 7,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: 8,
                   backgroundColor: p.surfaceRaised,
                   color: p.brand,
                 ),
@@ -202,7 +203,7 @@ class WaterCard extends StatelessWidget {
                         button: true,
                         selected: i < life.waterCups,
                         label: l10n.waterCupSemantic(i + 1, life.waterCupsGoal),
-                        child: InkWell(
+                        child: BounceTapScale(
                           borderRadius: BorderRadius.circular(14),
                           onTap: () => i < life.waterCups
                               ? life.undoWater()
@@ -211,7 +212,11 @@ class WaterCard extends StatelessWidget {
                             width: 48,
                             height: 48,
                             child: Center(
-                              child: Container(
+                              child: AnimatedContainer(
+                                duration: motionDuration(
+                                  context,
+                                  const Duration(milliseconds: 180),
+                                ),
                                 width: 38,
                                 height: 38,
                                 alignment: Alignment.center,
@@ -327,10 +332,10 @@ class ActivityCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 11),
-                LinearProgressIndicator(
+                AnimatedProgressBar(
                   value: life.stepProgress,
                   minHeight: 7,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: 8,
                   backgroundColor: p.surfaceRaised,
                   color: p.brand,
                 ),

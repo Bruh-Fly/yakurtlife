@@ -72,10 +72,13 @@ class MealCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child:
-                  SizedBox(width: 58, height: 58, child: _thumbnail(context)),
+            Hero(
+              tag: 'meal_thumb_${meal.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child:
+                    SizedBox(width: 58, height: 58, child: _thumbnail(context)),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

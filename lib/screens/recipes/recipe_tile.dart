@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../models/recipe.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/motion_widgets.dart';
 
 class RecipeTile extends StatelessWidget {
   const RecipeTile({
@@ -49,41 +50,46 @@ class RecipeTile extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: SizedBox(
-                        width: imageWidth,
-                        height: 132,
-                        child: recipe.thumbnail.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  '🍲',
-                                  style: TextStyle(fontSize: 36),
-                                ),
-                              )
-                            : CachedNetworkImage(
-                                imageUrl: recipe.thumbnail,
-                                fit: BoxFit.cover,
-                                memCacheWidth: (imageWidth *
-                                        MediaQuery.devicePixelRatioOf(context))
-                                    .round()
-                                    .clamp(160, 480),
-                                placeholder: (_, __) => ColoredBox(
-                                  color: p.surfaceRaised,
-                                  child: const Center(
+                    Hero(
+                      tag: 'recipe_thumb_${recipe.id}',
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: SizedBox(
+                          width: imageWidth,
+                          height: 132,
+                          child: recipe.thumbnail.isEmpty
+                              ? const Center(
+                                  child: Text(
+                                    '🍲',
+                                    style: TextStyle(fontSize: 36),
+                                  ),
+                                )
+                              : CachedNetworkImage(
+                                  imageUrl: recipe.thumbnail,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: (imageWidth *
+                                          MediaQuery.devicePixelRatioOf(
+                                            context,
+                                          ))
+                                      .round()
+                                      .clamp(160, 480),
+                                  placeholder: (_, __) => ColoredBox(
+                                    color: p.surfaceRaised,
+                                    child: const Center(
+                                      child: Text(
+                                        '🍲',
+                                        style: TextStyle(fontSize: 30),
+                                      ),
+                                    ),
+                                  ),
+                                  errorWidget: (_, __, ___) => const Center(
                                     child: Text(
                                       '🍲',
-                                      style: TextStyle(fontSize: 30),
+                                      style: TextStyle(fontSize: 34),
                                     ),
                                   ),
                                 ),
-                                errorWidget: (_, __, ___) => const Center(
-                                  child: Text(
-                                    '🍲',
-                                    style: TextStyle(fontSize: 34),
-                                  ),
-                                ),
-                              ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -106,17 +112,33 @@ class RecipeTile extends StatelessWidget {
                                       ?.copyWith(fontWeight: FontWeight.w800),
                                 ),
                               ),
-                              IconButton(
-                                tooltip: isFavorite
+                              Tooltip(
+                                message: isFavorite
                                     ? l10n.removeFavoriteTooltip
                                     : l10n.addFavoriteTooltip,
-                                onPressed: onToggleFavorite,
-                                icon: Icon(
-                                  isFavorite
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  size: 22,
-                                  color: isFavorite ? p.error : p.textSecondary,
+                                child: Semantics(
+                                  button: true,
+                                  selected: isFavorite,
+                                  label: isFavorite
+                                      ? l10n.removeFavoriteTooltip
+                                      : l10n.addFavoriteTooltip,
+                                  child: BounceTapScale(
+                                    borderRadius: BorderRadius.circular(15),
+                                    onTap: onToggleFavorite,
+                                    child: SizedBox(
+                                      width: 48,
+                                      height: 48,
+                                      child: Icon(
+                                        isFavorite
+                                            ? Icons.favorite_rounded
+                                            : Icons.favorite_border_rounded,
+                                        size: 22,
+                                        color: isFavorite
+                                            ? p.error
+                                            : p.textSecondary,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

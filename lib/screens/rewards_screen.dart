@@ -6,6 +6,8 @@ import '../constants/nutrition_constants.dart';
 import '../l10n/l10n.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/guest_sign_in_dialog.dart';
+import '../widgets/motion_widgets.dart';
 
 class RewardsScreen extends StatelessWidget {
   const RewardsScreen({super.key});
@@ -69,113 +71,127 @@ class RewardsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            body: ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-              children: [
-                _StreakHero(
-                  streak: app.currentStreak,
-                  todayTracked: app.loggedDays.contains(todayOnly),
-                  longest: app.longestStreak,
-                ),
-                const SizedBox(height: 16),
-                _SectionTitle(l10n.yourNextMilestone),
-                _MilestoneCard(
-                  streak: app.currentStreak,
-                  target: nextMilestone,
-                  reward: NutritionConstants
-                          .streakMilestoneRewards[nextMilestone] ??
-                      0,
-                  progress: milestoneProgress,
-                ),
-                const SizedBox(height: 17),
-                _SectionTitle(l10n.thisWeek),
-                _WeekActivity(
-                  monday: monday,
-                  loggedDays: app.streakDays,
-                  locale: locale,
-                ),
-                const SizedBox(height: 17),
-                _SectionTitle(l10n.todaysDiamondChests),
-                Text(
-                  l10n.chestsHint,
-                  style: TextStyle(color: p.textSecondary, height: 1.4),
-                ),
-                const SizedBox(height: 10),
-                for (final chest in chests)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 9),
-                    child: _ChestCard(
-                      title: chest.title,
-                      subtitle: chest.subtitle,
-                      unlocked: app.chestUnlocked(todayOnly, chest.id),
-                      claimed: app.chestClaimed(todayOnly, chest.id),
-                      onClaim: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        try {
-                          final claimed =
-                              await app.claimChest(todayOnly, chest.id);
-                          if (claimed) {
+            body: app.isGuestMode
+                ? ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+                    children: [
+                      GuestAccountNoticeCard(
+                        featureTitle: l10n.guestFeatureRewards,
+                      ),
+                    ],
+                  )
+                : ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                    children: [
+                      _StreakHero(
+                        streak: app.currentStreak,
+                        todayTracked: app.loggedDays.contains(todayOnly),
+                        longest: app.longestStreak,
+                      ),
+                      const SizedBox(height: 16),
+                      _SectionTitle(l10n.yourNextMilestone),
+                      _MilestoneCard(
+                        streak: app.currentStreak,
+                        target: nextMilestone,
+                        reward: NutritionConstants
+                                .streakMilestoneRewards[nextMilestone] ??
+                            0,
+                        progress: milestoneProgress,
+                      ),
+                      const SizedBox(height: 17),
+                      _SectionTitle(l10n.thisWeek),
+                      _WeekActivity(
+                        monday: monday,
+                        loggedDays: app.streakDays,
+                        locale: locale,
+                      ),
+                      const SizedBox(height: 17),
+                      _SectionTitle(l10n.todaysDiamondChests),
+                      Text(
+                        l10n.chestsHint,
+                        style: TextStyle(color: p.textSecondary, height: 1.4),
+                      ),
+                      const SizedBox(height: 10),
+                      for (final chest in chests)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 9),
+                          child: _ChestCard(
+                            title: chest.title,
+                            subtitle: chest.subtitle,
+                            unlocked: app.chestUnlocked(todayOnly, chest.id),
+                            claimed: app.chestClaimed(todayOnly, chest.id),
+                            onClaim: () async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              try {
+                                final claimed =
+                                    await app.claimChest(todayOnly, chest.id);
+                                if (claimed) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                        content: Text(l10n.chestClaimedToast)),
+                                  );
+                                }
+                              } catch (error) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content:
+                                        Text(L10nHelpers.apiError(l10n, error)),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      _SectionTitle(l10n.streakShop),
+                      _ShopCard(
+                        inventory: app.streakFreezers,
+                        balance: app.diamonds,
+                        onBuy: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          if (app.streakFreezers >= 2) {
                             messenger.showSnackBar(
-                              SnackBar(content: Text(l10n.chestClaimedToast)),
+                              SnackBar(content: Text(l10n.shieldLimitToast)),
+                            );
+                            return;
+                          }
+                          if (app.diamonds < 60) {
+                            messenger.showSnackBar(
+                              SnackBar(
+                                  content: Text(l10n.shieldNeedDiamondsToast)),
+                            );
+                            return;
+                          }
+                          try {
+                            final bought = await app.buyStreakFreezer();
+                            if (bought) {
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(l10n.shieldAddedToast)),
+                              );
+                            }
+                          } catch (error) {
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content:
+                                    Text(L10nHelpers.apiError(l10n, error)),
+                              ),
                             );
                           }
-                        } catch (error) {
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(L10nHelpers.apiError(l10n, error)),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                _SectionTitle(l10n.streakShop),
-                _ShopCard(
-                  inventory: app.streakFreezers,
-                  balance: app.diamonds,
-                  onBuy: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    if (app.streakFreezers >= 2) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(l10n.shieldLimitToast)),
-                      );
-                      return;
-                    }
-                    if (app.diamonds < 60) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(l10n.shieldNeedDiamondsToast)),
-                      );
-                      return;
-                    }
-                    try {
-                      final bought = await app.buyStreakFreezer();
-                      if (bought) {
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(l10n.shieldAddedToast)),
-                        );
-                      }
-                    } catch (error) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(L10nHelpers.apiError(l10n, error)),
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.rewardsSyncNote,
+                        style: TextStyle(
+                          color: p.textSecondary,
+                          fontSize: 11,
+                          height: 1.35,
                         ),
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.rewardsSyncNote,
-                  style: TextStyle(
-                    color: p.textSecondary,
-                    fontSize: 11,
-                    height: 1.35,
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           );
         },
       );
@@ -553,7 +569,7 @@ class _ChestCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 if (ready)
-                  InkWell(
+                  BounceTapScale(
                     onTap: onClaim,
                     borderRadius: BorderRadius.circular(8),
                     child: ConstrainedBox(

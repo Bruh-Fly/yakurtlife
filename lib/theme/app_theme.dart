@@ -460,6 +460,15 @@ class AppTheme {
       ),
       bottomAppBarTheme: BottomAppBarThemeData(color: p.surface, elevation: 0),
       dividerTheme: DividerThemeData(color: p.outline, thickness: 1, space: 1),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 }

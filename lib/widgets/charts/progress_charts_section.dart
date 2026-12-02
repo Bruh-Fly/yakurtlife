@@ -8,6 +8,7 @@ import '../../providers/app_provider.dart';
 import '../../providers/lifestyle_provider.dart';
 import '../../services/analytics_service.dart';
 import '../../services/app_database.dart';
+import '../skeleton_loader.dart';
 import 'nutrition_trend_chart.dart';
 import 'weight_trend_chart.dart';
 
@@ -79,10 +80,7 @@ class _ProgressChartsSectionState extends State<ProgressChartsSection> {
         ),
         const SizedBox(height: 12),
         if (_loading && snap == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
-          )
+          const ChartCardSkeleton()
         else if (snap != null) ...[
           NutritionTrendChartCard(
             summary: _selectedDays == 7 ? snap.nutrition7d : snap.nutrition30d,
